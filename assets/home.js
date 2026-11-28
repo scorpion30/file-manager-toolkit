@@ -43,6 +43,24 @@
     if (big) big.hidden = filter !== 'all' || !!q;
     const none = document.getElementById('noResults');
     if (none) none.hidden = shown > 0;
+    if (q && !shown) reportMiss();
+  }
+
+  // A search that finds no tool is a request: send the words (nothing else personal) to the Search Radar sheet,
+  // once per word per visit, after the visitor stops typing.
+  const MISS_API = 'https://script.google.com/macros/s/AKfycbyCnBkRcDDEacfhfqEE1KKnFHkFFXRaTmgkp_YiOiTrU2fKCtFFm4Ml6KKCEZUtu4vf/exec';
+  const missSent = new Set();
+  let missTimer = 0;
+  function reportMiss() {
+    clearTimeout(missTimer);
+    missTimer = setTimeout(() => {
+      const raw = (document.getElementById('toolSearch')?.value || '').trim().slice(0, 100);
+      if (raw.length < 3 || missSent.has(raw.toLowerCase()) || navigator.webdriver) return;
+      if (document.querySelector('.all-tools .tool-wrap:not([hidden])')) return;
+      missSent.add(raw.toLowerCase());
+      const qs = new URLSearchParams({ action: 'miss', q: raw, lang: document.documentElement.lang || '', page: location.pathname, site: 'fmt' });
+      fetch(MISS_API + '?' + qs.toString(), { mode: 'no-cors' }).catch(() => {});
+    }, 1800);
   }
 
   function wrapCards() {
