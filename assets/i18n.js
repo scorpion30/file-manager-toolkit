@@ -2762,6 +2762,18 @@
   );
   AR['Construction calculators'] = 'حاسبات البناء';
   AR['Square footage, concrete, roof pitch, linear feet'] = 'المساحة والخرسانة وميل السقف والأطوال';
+  Object.entries({
+    'Change case, count words': 'تغيير حالة الحروف وعدّ الكلمات',
+    'Links, Wi-Fi. Never expires': 'لينكات وواي فاي. مابينتهيش',
+    'Length, area, Hijri dates': 'الطول والمساحة والتاريخ الهجري',
+    'For construction': 'للبناء والتشييد',
+    'Site calculators and project documents, in feet or meters': 'حاسبات الموقع ومستندات المشروع، بالقدم أو بالمتر',
+    'Rooms and L-shapes': 'غرف وأشكال L',
+    'Yards and bags': 'ياردات وشكاير',
+    'Rafters, squares': 'المرين والـ squares',
+    'Boards and cut list': 'الألواح وخطة القص',
+    'Excel log and RFI form': 'سجل Excel ونموذج RFI',
+  }).forEach(([k, v]) => { if (!(k in AR)) AR[k] = v; });
   // ----- RFI log (rfilog.js) -----
   Object.entries({
     'RFI Log': 'سجل RFI',

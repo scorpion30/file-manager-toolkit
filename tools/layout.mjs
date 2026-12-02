@@ -111,16 +111,35 @@ function grid() {
       <!-- grid:end -->`;
 }
 
-// Three big coloured buttons between the search box and the grid, for the everyday tools people look for most.
+// Compact coloured buttons between the search box and the grid, in two rows:
+//   1. everyday tools people look for most (Arab visitors: VAT, percentages, Hijri, QR)
+//   2. "For construction": site calculators and project documents (US visitors), filled in as the tools are built.
 const BIG = [
-  ['text-case.html', 'Text tools', 'Change case, clean up, count words and characters'],
-  ['qr-code.html', 'QR Code Generator', 'Links, Wi-Fi, WhatsApp. Never expires'],
-  ['unit-converter.html', 'Unit Converter', 'Length, weight, area, temperature, Hijri dates'],
-  ['square-footage-calculator.html', 'Construction calculators', 'Square footage, concrete, roof pitch, linear feet'],
+  ['text-case.html', 'Text tools', 'Change case, count words'],
+  ['qr-code.html', 'QR Code Generator', 'Links, Wi-Fi. Never expires'],
+  ['unit-converter.html', 'Unit Converter', 'Length, area, Hijri dates'],
+  ['percentage-calculator.html', 'Calculators', 'Percentages, discounts and VAT'],
+];
+const CONSTRUCTION = [
+  ['square-footage-calculator.html', 'Square footage', 'Rooms and L-shapes'],
+  ['concrete-calculator.html', 'Concrete', 'Yards and bags'],
+  ['roof-pitch-calculator.html', 'Roof pitch', 'Rafters, squares'],
+  ['linear-feet-calculator.html', 'Linear feet', 'Boards and cut list'],
+  ['rfi-log-template.html', 'RFI Log', 'Excel log and RFI form'],
 ];
 function big() {
-  return `<div class="big-tools" id="bigTools">
-        ${BIG.map(([href, name, sub]) => { const t = byHref(href); return `<a class="big-tool cat-${t.cat}" href="${href}"><span class="bt-icon">${icon(t.icon)}</span><span class="bt-text"><b>${name}</b><small>${sub}</small></span><span class="bt-go" aria-hidden="true">→</span></a>`; }).join('\n        ')}
+  const btn = ([href, name, sub], cat) => { const t = byHref(href); return `<a class="big-tool cat-${cat || t.cat}" href="${href}"><span class="bt-icon">${icon(t.icon)}</span><span class="bt-text"><b>${name}</b><small>${sub}</small></span><span class="bt-go" aria-hidden="true">→</span></a>`; };
+  return `<div class="big-wrap" id="bigTools">
+        <div class="big-tools">
+        ${BIG.map((b) => btn(b)).join('\n        ')}
+        </div>
+        <div class="big-head">
+          <span class="bh-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg></span>
+          <span class="bh-text"><b>For construction</b><small>Site calculators and project documents, in feet or meters</small></span>
+        </div>
+        <div class="big-tools big-con">
+        ${CONSTRUCTION.map((b) => btn(b, 'eng')).join('\n        ')}
+        </div>
       </div>`;
 }
 

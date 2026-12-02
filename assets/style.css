@@ -2124,3 +2124,25 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
   .rp-box { display: inline-block; width: 11px; height: 11px; border: 1px solid #111827; text-align: center; line-height: 11px; font-size: 9pt; vertical-align: middle; }
   .rp-sign > div { border-bottom: 1px solid #111827; height: 46px; margin-top: 14px; }
 }
+
+/* Home: compact coloured buttons in two rows, the second under a "For construction" header */
+.big-wrap { margin: 0 0 26px; }
+.big-wrap[hidden] { display: none; }
+.big-wrap .big-tools { margin: 0; gap: 12px; }
+.big-wrap .big-tool { padding: 10px 14px; gap: 10px; border-radius: 14px; box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 25%, transparent); }
+.big-wrap .bt-icon { width: 36px; height: 36px; border-radius: 10px; }
+.big-wrap .bt-icon svg { width: 21px; height: 21px; }
+.big-wrap .bt-text b { font-size: 15px; line-height: 1.2; }
+.big-wrap .bt-text small { font-size: 12px; line-height: 1.3; }
+.big-wrap .bt-go { font-size: 17px; }
+.big-con { grid-template-columns: repeat(5, 1fr); }
+.big-head { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; padding-top: 14px; border-top: 1px solid var(--line, #e5e7eb); }
+.bh-icon { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--cat-eng-soft); color: var(--cat-eng); display: grid; place-items: center; }
+.bh-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bh-text { display: flex; flex-direction: column; }
+.bh-text b { font: 800 16px Manrope, sans-serif; color: var(--text, #111827); }
+[dir="rtl"] .bh-text b { font-family: inherit; }
+.bh-text small { font-size: 13px; color: var(--muted, #6b7280); }
+@media (max-width: 1100px) { .big-con { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 860px) { .big-wrap .big-tool { padding: 9px 12px; } .big-wrap .bt-icon { width: 32px; height: 32px; } }
+@media (max-width: 600px) { .big-wrap .big-tools, .big-con { grid-template-columns: 1fr 1fr; gap: 8px; } .big-wrap .bt-go { display: none; } .big-wrap .bt-text small { font-size: 11px; } }
