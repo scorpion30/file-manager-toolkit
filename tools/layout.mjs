@@ -59,7 +59,7 @@ function footer(up) {
       ${col('Security &amp; files', ['security', 'files'])}
       ${col('For engineers', ['eng'])}
       ${col('Everyday tools', EVERYDAY)}
-      <div class="f-col"><h4>Guides</h4>${guides}<h4 style="margin-top:14px">About</h4><a href="https://www.paypal.com/paypalme/FileManagerApp/5" target="_blank" rel="noopener">Donate</a><a href="https://github.com/scorpion30/file-manager-toolkit" target="_blank" rel="noopener">Source code</a></div>
+      <div class="f-col"><h4>Guides</h4>${guides}<h4 style="margin-top:14px">About</h4><a href="${up}about.html">About us</a><a href="${up}privacy.html">Privacy Policy</a><a href="${up}contact.html">Contact</a><a href="https://www.paypal.com/paypalme/FileManagerApp/5" target="_blank" rel="noopener">Donate</a><a href="https://github.com/scorpion30/file-manager-toolkit" target="_blank" rel="noopener">Source code</a></div>
     </div>
     <div class="f-bottom">© File Manager Toolkit · All processing happens locally in your browser.</div>
   </footer>`;

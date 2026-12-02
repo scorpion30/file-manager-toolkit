@@ -693,6 +693,8 @@ const slug = (file) => file.replace(/\.html$/, '').replace(/\//g, '-');
 const up = (file) => '../'.repeat(file.split('/').length - 1);
 const assetsOf = (file, lang) => (lang === 'en' ? '' : '../') + up(file) + 'assets/';
 
+const ADSENSE = 'ca-pub-3538487117000150';
+
 function seoBlock(page, lang, desc, jsonLd) {
   const p = page[lang];
   const assets = assetsOf(page.file, lang);
@@ -717,6 +719,9 @@ function seoBlock(page, lang, desc, jsonLd) {
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
+    // Google AdSense: account meta + the ads script (which ads show is chosen in AdSense itself).
+    `<meta name="google-adsense-account" content="${ADSENSE}">`,
+    `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>`,
     `<script src="${assets}analytics.js" defer></script>`,
     `<script src="${assets}backend.js" defer></script>`,
     ...(jsonLd || []).map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`),
