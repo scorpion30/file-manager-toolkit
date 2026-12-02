@@ -297,6 +297,14 @@ const PAGES = [
     },
   },
   {
+    file: 'rfi-log-template.html', cat: 'qa',
+    en: { title: `Free RFI Log Template: Online Tracker, Excel Log and RFI Form | ${BRAND}`, name: 'RFI Log', pitch: 'RFI tracker with an Excel log, overdue flags and the RFI form' },
+    ar: {
+      title: `سجل RFI مجاني: متابعة طلبات الاستيضاح أونلاين، شيت Excel ونموذج RFI | ${BRAND}`, name: 'سجل طلبات الاستيضاح RFI', pitch: 'تابع الـ RFIs، وطلّع سجل Excel بالمتأخر ونموذج RFI',
+      desc: 'تابع طلبات الاستيضاح (RFI) أونلاين ونزّل سجل Excel فيه الأيام المفتوحة والمتأخر وملخص بيفضل شغال في Excel. اطبع نموذج الـ RFI PDF. مجاني، من غير إيميل ومن غير تسجيل.',
+    },
+  },
+  {
     file: 'square-footage-calculator.html', cat: 'qa',
     en: { title: `Square Footage Calculator: Rooms, L-Shapes, Feet and Inches | ${BRAND}`, name: 'Square Footage Calculator', pitch: 'Every room in one list, waste, boxes and cost' },
     ar: {

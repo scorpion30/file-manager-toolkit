@@ -389,6 +389,71 @@ const bcLinks = linkRow('More construction calculators', [['square-footage-calcu
 const bcFaqCommon = ['Is it free? Do I need an account?', 'Free, no sign-up, no pop-ups over the calculator. It works in your browser, even offline once the page has loaded. Nothing you type is sent anywhere.'];
 const bcFaqShare = ['Can I save or send the calculation?', 'Yes. Download Excel gives a sheet with every row and the totals. Copy link gives a link that opens the calculator with the same numbers, for a client, a supplier or yourself on the job site.'];
 
+
+// ------------------------------------------------------------------ RFI log (rfilog.js)
+function rfiBody() {
+  const inp = (id, l, extra = '') => `<label class="opt"><span class="opt-label">${l}</span><input type="text" id="${id}" dir="auto" autocomplete="off"${extra}></label>`;
+  const dt = (id, l) => `<label class="opt"><span class="opt-label">${l}</span><input type="date" id="${id}"></label>`;
+  const area = (id, l, rows, ph = '') => `<label class="opt"><span class="opt-label">${l}</span><textarea id="${id}" rows="${rows}" dir="auto"${ph ? ` placeholder="${ph}"` : ''}></textarea></label>`;
+  const sel = (id, l, opts) => `<label class="opt"><span class="opt-label">${l}</span><select id="${id}">${opts.map((o) => `<option value="${o}">${o}</option>`).join('')}</select></label>`;
+  const imp = ['No', 'Maybe', 'Yes'];
+  return `<section class="panel util-box rfi" data-rfi>
+      <details class="rf-proj" open><summary>Project details</summary>
+        <div class="rf-grid">
+          ${inp('rfProj', 'Project name')}${inp('rfProjNo', 'Project number (optional)')}
+          ${inp('rfFrom', 'Your company (who asks)')}
+          <div class="rf-grid2">${inp('rfPrefix', 'RFI number starts with', ' value="RFI-" dir="ltr"')}<label class="opt"><span class="opt-label">Days to answer</span><input type="text" id="rfDays" value="7" inputmode="numeric" dir="ltr"></label></div>
+        </div>
+      </details>
+      <div class="rf-editor" id="rfEditor">
+        <div class="rf-edhead"><b id="rfNo" dir="ltr" translate="no">RFI-001</b><button type="button" class="btn ghost sm" id="rfNew">+ New RFI</button></div>
+        ${inp('rfSubj', 'Subject (a few words)')}
+        ${area('rfQ', 'Question (one question only)', 3)}
+        <div class="rf-grid">
+          ${inp('rfRef', 'Drawing / spec reference')}
+          ${inp('rfTo', 'Sent to (who must answer)', ' list="rfToList"')}
+        </div>
+        ${area('rfSol', 'Suggested answer', 2)}
+        <div id="rfCheck" class="rf-check" aria-live="polite"></div>
+        <div class="rf-grid rf-grid4">
+          ${dt('rfSent', 'Date sent')}${dt('rfDue', 'Answer needed by')}
+          ${sel('rfCost', 'Cost impact', imp)}${sel('rfTime', 'Time impact', imp)}
+        </div>
+        <details class="rf-answer" id="rfAnswer"><summary>Answer (when it comes back)</summary>
+          ${area('rfAns', 'Answer', 3)}
+          <div class="rf-grid rf-grid3">${inp('rfAnsBy', 'Answered by')}${dt('rfAnsOn', 'Date answered')}${sel('rfStatus', 'Status', ['Open', 'Answered', 'Closed', 'Void'])}</div>
+        </details>
+        <div class="bc-actions">
+          <button type="button" class="btn primary" id="rfSave">Add to the log</button>
+          <button type="button" class="btn" id="rfPrint">Print RFI form (PDF)</button>
+          <button type="button" class="btn" id="rfEmail">Copy as email</button>
+          <button type="button" class="btn ghost" id="rfDel" hidden>Delete</button>
+        </div>
+      </div>
+      <div class="rf-log">
+        <div class="rf-loghead"><h2>RFI log</h2>
+          <div class="chips rf-filters">
+            <button type="button" class="chip" data-f="all">All <b>0</b></button>
+            <button type="button" class="chip" data-f="open"><span data-st="Open">Open</span> <b>0</b></button>
+            <button type="button" class="chip" data-f="over">Overdue <b>0</b></button>
+            <button type="button" class="chip" data-f="done">Answered <b>0</b></button>
+          </div>
+        </div>
+        <p class="hint" id="rfEmpty">No RFIs yet. Fill in the form above and press “Add to the log”, or <a href="#" id="rfExampleLink">see an example</a>.</p>
+        <div class="table-wrap" id="rfTableWrap" hidden><table class="rf-table"><thead><tr><th>No</th><th>Subject</th><th>Sent to</th><th>Needed by</th><th>Days open</th><th>Status</th></tr></thead><tbody id="rfRows"></tbody></table></div>
+        <div class="bc-actions">
+          <button type="button" class="btn primary" id="rfXlsx">Download Excel log</button>
+          <button type="button" class="btn" id="rfOpen">Open an Excel log</button><input type="file" id="rfFile" accept=".xlsx" hidden>
+          <button type="button" class="btn ghost" id="rfExample">Example</button>
+          <button type="button" class="btn ghost" id="rfReset">Start over</button>
+        </div>
+        <p class="hint">Your log stays in this browser, on this device. Nothing is uploaded. Download the Excel to share it or keep a copy.</p>
+      </div>
+      <datalist id="rfToList"><option value="Architect"><option value="Structural engineer"><option value="MEP engineer"><option value="Client"><option value="Consultant"></datalist>
+    </section>`;
+}
+
+const rfiLinks = linkRow('More tools for project documents', [['guides/document-transmittal-template-excel.html', 'Transmittal template'], ['guides/drawing-register-template-excel.html', 'Drawing register template'], ['comments.html', 'PDF Comments to Excel'], ['preflight.html', 'Pre-flight Check'], ['list.html', 'Files to Excel']]);
 const PAGES = [
   {
     file: 'text-case.html', script: 'textcase.js', cat: 'text', icon: 'textcase',
@@ -716,6 +781,23 @@ const PAGES = [
       ['How many square metres is one qirat?', 'One qirat is 175.03 square metres. It is 1/24 of a feddan (4,200.83 m²).'],
       ['How many sahm are in a qirat?', '24 sahm. One sahm is about 7.29 m².'],
       convFaqCommon,
+    ],
+  },
+  {
+    file: 'rfi-log-template.html', script: 'rfilog.js', cat: 'eng', icon: 'rfi',
+    title: 'Free RFI Log Template: Online Tracker, Excel Log and RFI Form',
+    desc: 'Track RFIs online and download an Excel RFI log with days open, overdue flags and a summary that keep working in Excel. Print the RFI form as PDF. Free, no email, no sign-up.',
+    h1: 'RFI Log', sub: 'Type each RFI in a short form. Get the Excel log, the printed RFI form and the email, all from one place.',
+    body: rfiBody(), extra: rfiLinks,
+    howto: ['<b>Type the subject and the question</b>, the drawing reference and who must answer. The answer date fills in by itself.', '<b>Read the quality check</b> under the question: it warns about two questions in one RFI, a missing reference or no suggested answer.', '<b>Print the RFI form</b> or copy it as an email, then <b>download the Excel log</b>. When the answer comes back, open the RFI and type it in.'],
+    faq: [
+      ['What is an RFI log?', 'A list of every Request for Information on a project: what was asked, who must answer, when the answer is needed, when it came back and what it changed. It shows at a glance which questions are holding up the work.'],
+      ['What columns should an RFI log have?', 'RFI number, subject, question, drawing or spec reference, suggested answer, sent to (ball in court), date sent, answer needed by, date answered, answer, answered by, cost impact, time impact, status, days open and overdue. The Excel you download has all of them.'],
+      ['Does the Excel keep working after I download it?', 'Yes. Days open and overdue are Excel formulas, so they update every day. Status and impact have drop-down lists, overdue rows turn red, and the Summary sheet counts open, overdue and late RFIs as you add rows. No macros.'],
+      ['Why does the page warn me about my question?', 'The usual reasons an RFI waits for weeks: two questions in one RFI, no drawing reference, or no suggested answer for the designer to approve. The check catches these while you type, plus a subject that repeats an earlier RFI.'],
+      ['How do I keep the log and the emails in step?', 'Use “Copy as email”. The subject line starts with the RFI number, so every reply in the thread carries it, and you can find the email from the log and the log from the email.'],
+      ['Can I continue a log I already have in Excel?', 'Yes. Press “Open an Excel log” and choose the file. It reads the log you downloaded here, and most other RFI logs with headers like Subject, Question, Sent to and Status.'],
+      ['Is it free? Where is my data?', 'Free, no email, no sign-up, no limit on the number of RFIs. The log stays in your browser on this device and is never uploaded. Download the Excel to share it with your team.'],
     ],
   },
   {
