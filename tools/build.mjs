@@ -297,6 +297,54 @@ const PAGES = [
     },
   },
   {
+    file: 'square-footage-calculator.html', cat: 'qa',
+    en: { title: `Square Footage Calculator: Rooms, L-Shapes, Feet and Inches | ${BRAND}`, name: 'Square Footage Calculator', pitch: 'Every room in one list, waste, boxes and cost' },
+    ar: {
+      title: `حاسبة المساحة بالقدم المربع والمتر: غرف وأشكال L | ${BRAND}`, name: 'حاسبة المساحة', pitch: 'كل الغرف في قايمة واحدة، مع الهالك وعدد الكراتين والتكلفة',
+      desc: 'احسب مساحة كل الغرف بالقدم المربع أو المتر المربع: مستطيل، شكل L، مثلث بأطواله الثلاثة، دائرة وشبه منحرف، مع خصم الفتحات. نسبة الهالك وعدد الكراتين والتكلفة وتنزيل Excel. مجاني.',
+    },
+  },
+  {
+    file: 'concrete-calculator.html', cat: 'qa',
+    en: { title: `Concrete Calculator: Yards and Bags for Slabs, Footings, Stairs | ${BRAND}`, name: 'Concrete Calculator', pitch: 'Slabs, footings, columns and stairs in one order' },
+    ar: {
+      title: `حاسبة الخرسانة: كمية الخرسانة بالمتر المكعب والشكاير | ${BRAND}`, name: 'حاسبة الخرسانة', pitch: 'بلاطات وقواعد وأعمدة وسلالم في طلبية واحدة',
+      desc: 'احسب كمية الخرسانة للبلاطة والقواعد والأعمدة الدائرية والسلالم في طلبية واحدة: المتر المكعب مع نسبة الهالك، مقرّب للي المصنع بيبيعه، وعدد الشكاير. مجاني.',
+    },
+  },
+  {
+    file: 'roof-pitch-calculator.html', cat: 'qa',
+    en: { title: `Roof Pitch Calculator: Angle, Rafter Length, Squares, Bundles | ${BRAND}`, name: 'Roof Pitch Calculator', pitch: 'Pitch, angle, rafters, squares and bundles' },
+    ar: {
+      title: `حاسبة ميل السقف: الزاوية وطول المرين ومساحة السقف | ${BRAND}`, name: 'حاسبة ميل السقف', pitch: 'الميل والزاوية وطول المرين ومساحة السقف',
+      desc: 'حوّل ميل السقف لزاوية والعكس، واحسب طول المرين من غير البروز ومعاه، ومساحة السقف المائل وعدد الـ squares وربطات الشينجل. وقيس الميل بموبايلك. مجاني.',
+    },
+  },
+  {
+    file: 'linear-feet-calculator.html', cat: 'qa',
+    en: { title: `Linear Feet Calculator: Boards to Buy, Cut List, Board Feet | ${BRAND}`, name: 'Linear Feet Calculator', pitch: 'Total length, boards to buy and a cut list' },
+    ar: {
+      title: `حاسبة الطول الطولي: عدد الألواح وخطة القص | ${BRAND}`, name: 'حاسبة الطول الطولي', pitch: 'الطول الكلي وعدد الألواح وخطة القص',
+      desc: 'اجمع أطوال القطع بالقدم والبوصة أو المتر، واعرف عدد الألواح اللي هتشتريها مع خطة قص لكل لوح، وحوّل المساحة لطول طولي، واحسب الـ board feet. مجاني.',
+    },
+  },
+  {
+    file: 'acres-to-square-feet.html', cat: 'files',
+    en: { title: `Acres to Square Feet: 1 Acre = 43,560 sq ft, with Table | ${BRAND}`, name: 'Acres to Square Feet', pitch: '1 acre = 43,560 sq ft, with a ready table' },
+    ar: {
+      title: `تحويل فدان أمريكي (acre) إلى قدم مربع مع جدول | ${BRAND}`, name: 'أكر إلى قدم مربع', pitch: '1 أكر = 43,560 قدم مربع، مع جدول جاهز',
+      desc: 'حوّل الأكر (acre) إلى قدم مربع والعكس للأراضي وقطع الأرض. 1 أكر = 43,560 قدم مربع = 4,046.86 م²، مع جدول جاهز. مجاني.',
+    },
+  },
+  {
+    file: 'square-feet-to-acres.html', cat: 'files',
+    en: { title: `Square Feet to Acres: sq ft to Acres Converter, with Table | ${BRAND}`, name: 'Square Feet to Acres', pitch: 'Divide square feet by 43,560, with a table' },
+    ar: {
+      title: `تحويل قدم مربع إلى أكر (acre) مع جدول | ${BRAND}`, name: 'قدم مربع إلى أكر', pitch: 'اقسم القدم المربع على 43,560، مع جدول',
+      desc: 'حوّل القدم المربع إلى أكر (acre) للأراضي والحدائق. اقسم على 43,560، مع جدول جاهز من 1,000 لـ 435,600 قدم مربع. مجاني.',
+    },
+  },
+  {
     file: 'vat-calculator-uae.html', cat: 'qa',
     en: { title: `UAE VAT Calculator 5%: Add or Remove VAT in AED | ${BRAND}`, name: 'UAE VAT Calculator (5%)', pitch: 'Add or remove 5% VAT, in dirhams' },
     ar: {

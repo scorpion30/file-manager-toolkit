@@ -274,6 +274,121 @@ function vatCountry(o) {
   };
 }
 
+// ------------------------------------------------------------------ construction calculators (buildcalc.js)
+function bcNav(cur) {
+  const L = [['square-footage-calculator.html', 'Square footage'], ['concrete-calculator.html', 'Concrete'], ['roof-pitch-calculator.html', 'Roof pitch'], ['linear-feet-calculator.html', 'Linear feet']];
+  return `<nav class="seg calc-nav bc-nav" aria-label="Construction calculators">${L.map(([h, n]) => h === cur ? `<a href="${h}" aria-current="page">${n}</a>` : `<a href="${h}">${n}</a>`).join('')}</nav>`;
+}
+const bcT = (i, m) => `<span class="bc-t" data-i="${i}" data-m="${m}">${i}</span>`;
+const bcU = (i, m) => `<span class="bc-u" data-i="${i}" data-m="${m}" translate="no">${i}</span>`;
+const bcUnits = `<div class="bc-top"><span class="opt-label">Units</span>${seg('bcUnits', [['i', 'Feet and inches', true], ['m', 'Meters']])}</div>`;
+const qa = (v) => String(v).replace(/"/g, '&quot;');
+const bcIn = (id, label, val = '', unit = '', extra = '') => `<label class="bc-f"><span>${label}${unit ? ` <small>(${unit})</small>` : ''}</span><input type="text" id="${id}" value="${qa(val)}" inputmode="decimal" dir="ltr" autocomplete="off" data-save${extra}></label>`;
+const bcLen = (id, label, val, base) => `<label class="bc-f"><span>${label} <small>(${bcU(base, base === 'ft' ? 'm' : 'cm')})</small></span><input type="text" id="${id}" value="${qa(val)}" dir="ltr" autocomplete="off" spellcheck="false" data-len="${base}" data-save></label>`;
+const bcChips = (id, list) => `<div class="chips bc-chips">${list.map(([v, l, vm]) => `<button type="button" class="chip" data-set="${id}" ${vm !== undefined ? `data-val-i="${qa(v)}" data-val-m="${vm}"` : `data-val="${qa(v)}"`}>${l}</button>`).join('')}</div>`;
+const bcActions = `<div class="bc-actions">
+        <button type="button" class="btn primary" id="bcXlsx">Download Excel</button>
+        <button type="button" class="btn" id="bcLink">Copy link to this calculation</button>
+        <button type="button" class="btn ghost" id="bcReset">Start over</button>
+      </div>`;
+const bcTip = '<p class="hint bc-tip">Type feet and inches any way you like: <code>12\' 6"</code>, <code>12 6</code>, <code>12.5</code> or <code>6 1/2"</code>. Or switch to meters.</p>';
+
+function areaBody() {
+  return `${bcNav('square-footage-calculator.html')}
+    <section class="panel util-box bc" data-bc="area">
+      ${bcUnits}
+      <div id="bcRows" class="bc-rows"></div>
+      <div class="bc-addbar"><button type="button" class="btn" id="bcAdd">+ Add another room or area</button><button type="button" class="btn ghost" id="bcAddL">+ Add an L-shaped room</button></div>
+      ${bcTip}
+      <div class="bc-set">
+        <div>${bcIn('bcWaste', 'Extra for waste', '', '%')}${bcChips('bcWaste', [['0', 'None'], ['5', '5%'], ['10', '10%'], ['15', '15%']])}<p class="hint">Flooring and tile: 10%. Diagonal or patterned layouts: 15%.</p></div>
+        <div>${bcIn('bcBox', 'Coverage of one box or bundle', '', bcU('sq ft', 'm²'), ' data-conv="area"')}<p class="hint">Printed on the box, for example 20 sq ft.</p></div>
+        <div>${bcIn('bcPrice', bcT('Price per sq ft', 'Price per m²'), '', '', ' data-conv="areaPrice"')}</div>
+      </div>
+      <div id="bcOut" class="bc-out" aria-live="polite"></div>
+      ${bcActions}
+    </section>`;
+}
+
+function concreteBody() {
+  const bag = (sys, sizes, d) => `<div class="seg" role="radiogroup" data-bags="${sys}">${sizes.map((s) => `<label><input type="radio" name="bcBag" value="${s}" data-sys="${sys}"${s === d ? ' data-def checked' : ''} data-save><span translate="no">${s} ${sys === 'i' ? 'lb' : 'kg'}</span></label>`).join('')}</div>`;
+  return `${bcNav('concrete-calculator.html')}
+    <section class="panel util-box bc" data-bc="concrete">
+      ${bcUnits}
+      <div id="bcRows" class="bc-rows"></div>
+      <div class="bc-addbar"><button type="button" class="btn" id="bcAdd">+ Add another pour (slab, footing, column, stairs)</button></div>
+      ${bcTip}
+      <div class="bc-set">
+        <div>${bcIn('bcWaste', 'Extra for waste and spillage', '10', '%')}${bcChips('bcWaste', [['5', '5%'], ['10', '10%'], ['15', '15%']])}<p class="hint">Flat slab on a good base: 5%. Most jobs: 10%. Uneven ground, steps or a pump: 15%.</p></div>
+        <div><span class="opt-label">Bag size</span>${bag('i', [40, 60, 80], 80)}${bag('m', [20, 25, 40], 25)}</div>
+        <div>${bcIn('bcPrice', bcT('Ready-mix price per yd³', 'Ready-mix price per m³'), '', '', ' data-conv="volPrice"')}</div>
+        <div>${bcIn('bcBagPrice', 'Price per bag')}</div>
+      </div>
+      <div id="bcOut" class="bc-out" aria-live="polite"></div>
+      ${bcActions}
+    </section>`;
+}
+
+function roofBody() {
+  return `${bcNav('roof-pitch-calculator.html')}
+    <section class="panel util-box bc" data-bc="roof">
+      ${bcUnits}
+      <div class="bc-set bc-roof">
+        <div class="bc-wide"><span class="opt-label">I know the</span>${seg('bcPitchMode', [['pitch', 'Pitch (x in 12)', true], ['angle', 'Angle'], ['rr', 'Rise and run']]).replace(/type="radio"/g, 'type="radio" data-save')}</div>
+        <div data-pm="pitch">${bcIn('bcPitch', 'Rise for every 12 of run', '6', '/12')}${bcChips('bcPitch', [['3', '3/12'], ['4', '4/12'], ['6', '6/12'], ['8', '8/12'], ['10', '10/12'], ['12', '12/12']])}</div>
+        <div data-pm="angle" hidden>${bcIn('bcAngle', 'Roof angle', '26.6', '°')}</div>
+        <div data-pm="rr" hidden>${bcLen('bcRise', 'Rise', '6"', 'in')}${bcLen('bcRun', 'Run', '12"', 'in')}</div>
+        <div class="bc-measure" id="bcMeasure" hidden>
+          <button type="button" class="btn" id="bcMeasureBtn">📱 Measure the pitch with your phone</button>
+          <div id="bcMeasureLive" hidden><p class="hint">Lay the phone flat on the roof or a rafter. Read the angle, then press Use.</p><b id="bcMeasureVal" dir="ltr" translate="no">–</b> <button type="button" class="btn sm primary" id="bcMeasureUse">Use this angle</button></div>
+        </div>
+        <div class="bc-wide"><span class="opt-label">Roof type</span>${seg('bcRoofType', [['gable', 'Gable (2 sides)', true], ['hip', 'Hip (4 sides)'], ['shed', 'Shed (1 side)']]).replace(/type="radio"/g, 'type="radio" data-save')}</div>
+        <div>${bcLen('bcSpan', 'Building width (wall to wall)', "30'", 'ft')}</div>
+        <div>${bcLen('bcLen', 'Building length (along the ridge)', "40'", 'ft')}</div>
+        <div>${bcLen('bcOh', 'Overhang (level distance past the wall)', '12"', 'in')}</div>
+        <div>${bcIn('bcWaste', 'Waste', '10', '%')}${bcChips('bcWaste', [['10', 'Gable 10%'], ['15', 'Hip 15%']])}</div>
+        <div>${bcIn('bcBps', 'Bundles per square', '3')}<p class="hint">Most 3-tab and architectural shingles: 3. Check the wrapper.</p></div>
+      </div>
+      <div id="bcOut" class="bc-out" aria-live="polite"></div>
+      ${bcActions}
+    </section>`;
+}
+function pitchTable() {
+  const rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18].map((r) => {
+    const a = Math.atan(r / 12) * 180 / Math.PI, m = Math.sqrt(1 + (r / 12) ** 2);
+    return `<tr><td>${r}/12</td><td>${a.toFixed(1)}°</td><td>${(r / 12 * 100).toFixed(1)}%</td><td>${m.toFixed(3)}</td></tr>`;
+  }).join('');
+  return `<section class="conv-table"><h2>Roof pitch chart: angle and rafter multiplier</h2>
+      <div class="table-wrap"><table><thead><tr><th>Pitch</th><th>Angle</th><th>Slope</th><th>Multiplier</th></tr></thead><tbody translate="no">${rows}</tbody></table></div>
+      <p class="hint">Rafter length = run × multiplier. Roof area = flat area (with overhangs) × multiplier.</p></section>`;
+}
+
+function linearBody() {
+  return `${bcNav('linear-feet-calculator.html')}
+    <section class="panel util-box bc" data-bc="linear">
+      ${bcUnits}
+      <div class="bc-top"><span class="opt-label">I want to</span>${seg('bcLinMode', [['pieces', 'Add up pieces and plan the boards', true], ['area', 'Cover an area with boards'], ['board', 'Work out board feet']]).replace(/type="radio"/g, 'type="radio" data-save')}</div>
+      <div data-lin="pieces board"><div id="bcRows" class="bc-rows"></div>
+        <div class="bc-addbar"><button type="button" class="btn" id="bcAdd">+ Add another piece</button></div>${bcTip}</div>
+      <div class="bc-set">
+        <div data-lin="area">${bcIn('bcArea', 'Area to cover', '120', bcU('sq ft', 'm²'), ' data-conv="area"')}</div>
+        <div data-lin="area">${bcLen('bcBw', 'Board width (what it covers)', '5 1/2"', 'in')}</div>
+        <div data-lin="area">${bcLen('bcGap', 'Gap between boards', '0', 'in')}</div>
+        <div data-lin="area">${bcIn('bcWaste', 'Waste', '10', '%')}${bcChips('bcWaste', [['5', '5%'], ['10', '10%'], ['15', '15%']])}</div>
+        <div data-lin="pieces area">${bcLen('bcStock', 'Board length you buy', "8'", 'ft')}${bcChips('bcStock', [["8'", "8'", '2.4'], ["10'", "10'", '3'], ["12'", "12'", '3.6'], ["16'", "16'", '4.8']])}</div>
+        <div data-lin="pieces">${bcLen('bcKerf', 'Saw cut (kerf)', '1/8"', 'in')}</div>
+        <div data-lin="pieces area">${bcIn('bcBoardPrice', 'Price per board')}</div>
+        <div data-lin="pieces area">${bcIn('bcLinPrice', bcT('Price per foot', 'Price per meter'), '', '', ' data-conv="lenPrice"')}</div>
+        <div data-lin="board">${bcIn('bcBfPrice', 'Price per board foot')}</div>
+      </div>
+      <div id="bcOut" class="bc-out" aria-live="polite"></div>
+      ${bcActions}
+    </section>`;
+}
+const bcLinks = linkRow('More construction calculators', [['square-footage-calculator.html', 'Square Footage Calculator'], ['concrete-calculator.html', 'Concrete Calculator'], ['roof-pitch-calculator.html', 'Roof Pitch Calculator'], ['linear-feet-calculator.html', 'Linear Feet Calculator'], ['acres-to-square-feet.html', 'Acres to Square Feet'], ['sqft-to-sqm.html', 'Square Feet to Square Meters']]);
+const bcFaqCommon = ['Is it free? Do I need an account?', 'Free, no sign-up, no pop-ups over the calculator. It works in your browser, even offline once the page has loaded. Nothing you type is sent anywhere.'];
+const bcFaqShare = ['Can I save or send the calculation?', 'Yes. Download Excel gives a sheet with every row and the totals. Copy link gives a link that opens the calculator with the same numbers, for a client, a supplier or yourself on the job site.'];
+
 const PAGES = [
   {
     file: 'text-case.html', script: 'textcase.js', cat: 'text', icon: 'textcase',
@@ -600,6 +715,100 @@ const PAGES = [
     faq: [
       ['How many square metres is one qirat?', 'One qirat is 175.03 square metres. It is 1/24 of a feddan (4,200.83 m²).'],
       ['How many sahm are in a qirat?', '24 sahm. One sahm is about 7.29 m².'],
+      convFaqCommon,
+    ],
+  },
+  {
+    file: 'square-footage-calculator.html', script: 'buildcalc.js', cat: 'calc', icon: 'sqft',
+    title: 'Square Footage Calculator: Rooms, L-Shapes, Feet and Inches',
+    desc: 'Add up the square feet of every room, L-shaped rooms, triangles and circles, in feet and inches or meters. Waste, boxes to buy and cost. Download Excel. Free, no pop-ups.',
+    h1: 'Square Footage Calculator', sub: 'Every room in one list, in feet and inches or meters. Waste, boxes and cost included.',
+    body: areaBody(), extra: bcLinks,
+    howto: ['<b>Type the length and width</b> of the first room. Feet and inches work any way: 12\' 6", 12 6 or 12.5.', '<b>Add more rooms</b>, or choose another shape: L-shape, triangle, circle, trapezoid. Use “Cut out” for a stair hole or a kitchen island.', '<b>Add waste and the box size</b> to see how much flooring to buy, then download Excel or copy the link.'],
+    faq: [
+      ['How do I work out square feet?', 'Length × width, in feet. A room 12 ft 6 in by 10 ft 3 in is 12.5 × 10.25 = 128.1 sq ft. Watch the inches: 6 inches is 0.5 ft, not 0.6 ft. This calculator does that for you.'],
+      ['How do I measure an L-shaped room?', 'Choose L-shape and type the overall length and width, then the size of the missing corner. Or add the room as two rectangles. Both give the same answer.'],
+      ['How do I measure a lot or a room with no right angles?', 'Split it into triangles and measure the three sides of each one. The “Triangle (3 sides)” shape works out the area from the sides alone, no angles needed.'],
+      ['How much extra flooring should I buy?', 'About 10% for straight layouts and 15% for diagonal or herringbone. Tile and laminate come in boxes, so type the coverage of one box and the calculator rounds up to whole boxes.'],
+      ['Does the square footage of a house include the garage?', 'Not for listings and appraisals in the US. The ANSI Z765 standard counts finished, heated space above ground. Garages, unfinished basements and open porches are listed apart.'],
+      bcFaqShare,
+      bcFaqCommon,
+    ],
+  },
+  {
+    file: 'concrete-calculator.html', script: 'buildcalc.js', cat: 'calc', icon: 'concrete',
+    title: 'Concrete Calculator: Yards and Bags for Slabs, Footings, Stairs',
+    desc: 'How much concrete for a slab, footing, post holes, a round slab or stairs, all in one order. Cubic yards with waste, rounded to what the plant sells, and 40, 60 or 80 lb bags. Free.',
+    h1: 'Concrete Calculator', sub: 'Slabs, footings, columns and stairs in one order. Yards rounded the way the plant sells, and bags.',
+    body: concreteBody(), extra: bcLinks,
+    howto: ['<b>Type the size of the slab or footing</b>: length and width in feet, thickness in inches.', '<b>Add every other pour</b> on the job, such as post holes, a round slab or steps, so you order once.', '<b>Check the waste</b> (10% is the usual margin) and read the yards to order, or the number of bags.'],
+    faq: [
+      ['How many yards of concrete do I need for a slab?', 'Length × width × thickness, all in feet, divided by 27. A 10 × 10 ft slab 4 inches thick is 10 × 10 × 0.333 ÷ 27 = 1.23 yd³, about 1.36 yd³ with 10% extra.'],
+      ['How much extra concrete should I order?', 'About 10%. Forms bow, the ground is never perfectly flat and some spills. Running short costs more than a little left over: a second truck, a short-load fee and a weak joint where the two pours meet.'],
+      ['Why does the order round up to a quarter yard?', 'Most ready-mix plants sell in steps of 1/4 yard (0.25 m³ in metric). The calculator rounds up so the number is one you can actually order.'],
+      ['How many bags of concrete make a yard?', 'About 45 bags of 80 lb, 60 bags of 60 lb or 90 bags of 40 lb. An 80 lb bag makes about 0.6 cubic feet.'],
+      ['Bags or a ready-mix truck?', 'Under about 1 yard, bags are usually cheaper because plants charge a short-load fee for small orders. Above that, order a truck: mixing 50+ bags by hand takes hours and the batches may not bond.'],
+      ['How do I work out concrete for stairs?', 'Choose Stairs and type the number of steps, the rise and run of each step and the width. The calculator adds up each step as a solid block down to the ground, plus a top landing if you have one.'],
+      bcFaqShare,
+      bcFaqCommon,
+    ],
+  },
+  {
+    file: 'roof-pitch-calculator.html', script: 'buildcalc.js', cat: 'calc', icon: 'roof',
+    title: 'Roof Pitch Calculator: Angle, Rafter Length, Squares, Bundles',
+    desc: 'Roof pitch to angle and back, rafter length with and without overhang, hip rafters, roof area, squares and shingle bundles. Measure the pitch with your phone. Free.',
+    h1: 'Roof Pitch Calculator', sub: 'Pitch, angle, rafter length with and without overhang, squares and bundles.',
+    body: roofBody(), extra: pitchTable() + bcLinks,
+    howto: ['<b>Type the pitch</b> (like 6 in 12), the angle, or the rise and run you measured. On a phone you can measure it with the phone itself.', '<b>Add the building width and length</b> and the overhang.', '<b>Read the rafter length</b>, shown both without and with the overhang, the roof area, squares and bundles.'],
+    faq: [
+      ['What does a 6/12 roof pitch mean?', 'The roof rises 6 inches for every 12 inches it runs level. That is an angle of 26.6° and a slope of 50%.'],
+      ['How do I turn a roof pitch into degrees?', 'Angle = arctan(rise ÷ 12). 4/12 is 18.4°, 6/12 is 26.6°, 8/12 is 33.7°, 12/12 is 45°. See the chart below the calculator.'],
+      ['Does the rafter length include the overhang?', 'Calculators differ, and that causes miscut rafters. This one shows both: the length from the wall to the ridge, and the length with the overhang measured along the slope. Seat cuts and ridge board thickness are up to you.'],
+      ['How many squares is my roof?', 'A square is 100 sq ft of roof. The calculator takes the flat area with the overhangs, multiplies by the pitch factor, and divides by 100. Add 10% waste for a gable roof and about 15% for a hip roof.'],
+      ['How many bundles of shingles per square?', 'Most shingles come 3 bundles to a square. Some heavy architectural shingles come 4 or 5, so check the wrapper and change the number.'],
+      ['How do I measure the pitch with my phone?', 'Open this page on your phone, press “Measure the pitch with your phone” and lay the phone flat on the roof or along a rafter. It reads the angle from the phone’s tilt sensor. Be safe on the roof.'],
+      bcFaqShare,
+      bcFaqCommon,
+    ],
+  },
+  {
+    file: 'linear-feet-calculator.html', script: 'buildcalc.js', cat: 'calc', icon: 'ruler',
+    title: 'Linear Feet Calculator: Boards to Buy, Cut List, Board Feet',
+    desc: 'Add up linear feet in feet and inches, plan the boards to buy with a cut list, turn square feet into linear feet for decking or flooring, and work out board feet. Free.',
+    h1: 'Linear Feet Calculator', sub: 'Total length, how many boards to buy with a cut list, and board feet.',
+    body: linearBody(), extra: bcLinks,
+    howto: ['<b>Choose what you need</b>: add up pieces, cover an area with boards, or board feet.', '<b>Type the pieces</b> with their length and how many, or the area and the board width.', '<b>Pick the board length you buy</b> (8, 10, 12, 16 ft). You get the number of boards and a cut list for each one.'],
+    faq: [
+      ['What is a linear foot?', 'Just a foot of length, measured along the board, whatever its width or thickness. Trim, baseboard, fencing and lumber are often priced by the linear foot.'],
+      ['Linear feet, square feet and board feet: what is the difference?', 'Linear feet measure length. Square feet measure area (length × width). Board feet measure volume of wood: 1 board foot is 12 × 12 × 1 inch. A 2×6 that is 8 ft long is 8 linear feet and 8 board feet.'],
+      ['How do I turn square feet into linear feet?', 'Divide the area by the board width in feet. 120 sq ft of 5½-inch decking is 120 ÷ 0.458 = 262 linear feet, plus waste.'],
+      ['How many boards do I need?', 'Not just the total length ÷ board length: offcuts are wasted. The cut list puts the longest pieces first and fits the short ones into the offcuts, and allows for the saw cut.'],
+      ['Why is a 2×4 not 2 inches by 4 inches?', '2×4 is the nominal size before drying and planing. It really measures 1½ × 3½ inches. Board feet are still worked out with the nominal size.'],
+      bcFaqShare,
+      bcFaqCommon,
+    ],
+  },
+  {
+    file: 'acres-to-square-feet.html', cat: 'units', icon: 'area', conv: { cat: 'area', from: 'ac', to: 'ft2', table: [0.1, 0.125, 0.15, 0.2, 0.25, 0.3, 0.33, 0.4, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 5, 10, 20, 40, 100], table2: [1000, 2000, 5000, 7500, 10000, 15000, 20000, 43560, 50000, 87120, 100000] },
+    title: 'Acres to Square Feet: 1 Acre = 43,560 sq ft, with Table',
+    desc: 'Convert acres to square feet for lots and land. 1 acre = 43,560 sq ft. Ready table from 0.1 to 100 acres, and square feet back to acres. Free.',
+    h1: 'Acres to Square Feet', sub: 'Acres to sq ft and back. 1 acre = 43,560 square feet.', extra: bcLinks,
+    faq: [
+      ['How many square feet are in an acre?', '43,560 square feet. A quarter acre is 10,890 sq ft and half an acre is 21,780 sq ft.'],
+      ['How big is an acre?', 'About 208.7 × 208.7 feet if it were square, or roughly 90% of an American football field without the end zones. In metric it is 4,046.86 m².'],
+      ['How do I find the acreage of an odd-shaped lot?', 'Split the lot into triangles, measure the three sides of each, and add them in the Square Footage Calculator with the “Triangle (3 sides)” shape. It also shows the total in acres.'],
+      convFaqCommon,
+    ],
+  },
+  {
+    file: 'square-feet-to-acres.html', cat: 'units', icon: 'area', conv: { cat: 'area', from: 'ft2', to: 'ac', table: [1000, 2000, 2500, 5000, 7000, 7500, 8000, 10000, 10890, 12000, 15000, 20000, 21780, 25000, 30000, 43560, 50000, 87120, 100000, 435600], table2: [0.1, 0.25, 0.5, 1, 2, 5, 10] },
+    title: 'Square Feet to Acres: sq ft to Acres Converter, with Table',
+    desc: 'Convert square feet to acres for lots, yards and land. 1 sq ft = 0.0000229568 acres. Ready table from 1,000 to 435,600 sq ft. Free.',
+    h1: 'Square Feet to Acres', sub: 'sq ft to acres and back. Divide square feet by 43,560.', extra: bcLinks,
+    faq: [
+      ['How do I change square feet to acres?', 'Divide by 43,560. A 10,000 sq ft lot is 10,000 ÷ 43,560 = 0.23 acres.'],
+      ['How many acres is a typical house lot?', 'In many US suburbs a lot is 5,000 to 10,000 sq ft, about 0.11 to 0.23 acres. A quarter-acre lot is 10,890 sq ft.'],
+      ['My lot is not a rectangle. How do I get the square feet?', 'Use the Square Footage Calculator: add the lot as rectangles and triangles (3 sides each). It gives the total in square feet and acres.'],
       convFaqCommon,
     ],
   },
