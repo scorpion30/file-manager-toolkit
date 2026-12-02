@@ -62,6 +62,7 @@ const I = {
   password: '<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/><path d="M8 15.5h.01M12 15.5h.01M16 15.5h.01"/>',
   invoice: '<path d="M6 2h9l5 5v15H6Z"/><path d="M15 2v5h5"/><path d="M9 12h7M9 16h7M9 8h3"/>',
   qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4v-3M14 20v.01"/>',
+  submittal: '<path d="M4 4h10l4 4v12H4Z"/><path d="M14 4v4h4"/><path d="m8 14 2.5 2.5L16 11"/>',
   rfi: '<path d="M5 3h14v18H5Z"/><path d="M9 8h6M9 12h6M9 16h3"/><circle cx="16.5" cy="16.5" r="0.6"/>',
   midp: '<path d="M4 4h10l6 6v10H4Z"/><path d="M14 4v6h6"/><path d="m8 15 2.5 2.5L16 12"/>',
 };
@@ -88,6 +89,7 @@ export const TOOLS = [
   { href: 'crop.html', cat: 'edit', icon: 'crop', name: 'Crop PDF', desc: 'Draw the area to keep, or trim the white margins automatically.', drop: 'pdf' },
   { href: 'compare.html', cat: 'edit', icon: 'compare', name: 'Compare PDF', desc: 'Two versions laid over each other: what was removed and what was added.' },
   { href: 'rfi-log-template.html', cat: 'eng', icon: 'rfi', name: 'RFI Log', desc: 'Track RFIs in a short form. Excel log with overdue flags, printed RFI form and email.', unique: true },
+  { href: 'submittal-log-template.html', cat: 'eng', icon: 'submittal', name: 'Submittal Register', desc: 'Submittal log that works back from the site date to the latest day to submit and order. Excel with revisions.', unique: true },
   { href: 'rename.html', cat: 'files', icon: 'rename', name: 'Rename Files', desc: 'Prefix, suffix, find and replace in hundreds of names, with undo.', drop: 'folder', unique: true },
   { href: 'edit.html', cat: 'edit', icon: 'edit', name: 'Edit PDF Text', desc: 'Replace a value inside an area, across many PDFs at once.', drop: 'pdf', unique: true },
   { href: 'list.html', cat: 'files', icon: 'list', name: 'Files to Excel', desc: 'Every file in a folder and its subfolders, listed in Excel.', drop: 'folder', unique: true },

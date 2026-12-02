@@ -453,6 +453,72 @@ function rfiBody() {
     </section>`;
 }
 
+// ------------------------------------------------------------------ Submittal register (submittal.js)
+function subBody() {
+  const inp = (id, l, extra = '') => `<label class="opt"><span class="opt-label">${l}</span><input type="text" id="${id}" dir="auto" autocomplete="off"${extra}></label>`;
+  const dt = (id, l) => `<label class="opt"><span class="opt-label">${l}</span><input type="date" id="${id}"></label>`;
+  const sel = (id, l, opts) => `<label class="opt"><span class="opt-label">${l}</span><select id="${id}">${opts.map((o) => `<option value="${o}">${o}</option>`).join('')}</select></label>`;
+  const types = ['Shop drawings', 'Product data', 'Samples', 'Mockup', 'Test report', 'Certificate', 'O&amp;M manual / closeout', 'Other'];
+  return `<section class="panel util-box rfi sub" data-sub>
+      <details class="rf-proj" open><summary>Project details</summary>
+        <div class="rf-grid">
+          ${inp('sbProj', 'Project name')}${inp('sbProjNo', 'Project number (optional)')}
+          ${inp('sbFrom', 'Your company (who submits)')}
+          <label class="opt"><span class="opt-label">Review time (days)</span><input type="text" id="sbDays" value="14" inputmode="numeric" dir="ltr"></label>
+        </div>
+      </details>
+      <div class="rf-editor" id="sbEditor">
+        <div class="rf-edhead"><b id="sbNo" dir="ltr" translate="no">SUB-001</b><button type="button" class="btn ghost sm" id="sbNew">+ New submittal</button></div>
+        <div class="rf-grid sb-top">
+          ${inp('sbSpec', 'Spec section', ' placeholder="05 12 00" dir="ltr"')}
+          ${sel('sbType', 'Type', types)}
+        </div>
+        ${inp('sbTitle', 'What is it? (title)')}
+        <div class="rf-grid">
+          ${inp('sbBy', 'Prepared by (sub or supplier)')}
+          ${inp('sbTo', 'Reviewer (ball in court)', ' list="sbToList"')}
+        </div>
+        <div class="rf-grid rf-grid3">
+          ${dt('sbNeed', 'Needed on site')}
+          <label class="opt"><span class="opt-label">Lead time (weeks)</span><input type="text" id="sbLead" inputmode="decimal" dir="ltr" placeholder="6"></label>
+          ${dt('sbSub', 'Date submitted')}
+        </div>
+        <div id="sbPlan" class="sb-plan" aria-live="polite"></div>
+        <div id="sbCheck" class="rf-check" aria-live="polite"></div>
+        <details class="rf-answer" id="sbReview"><summary>Review (when it comes back)</summary>
+          <div class="rf-grid rf-grid3">${sel('sbResult', 'Result', ['Pending', 'Approved', 'Approved as noted', 'Revise and resubmit', 'Rejected', 'For information only'])}${dt('sbRet', 'Date returned')}${dt('sbRel', 'Released for order')}</div>
+          <label class="opt"><span class="opt-label">Notes</span><textarea id="sbNotes" rows="2" dir="auto"></textarea></label>
+        </details>
+        <div class="bc-actions">
+          <button type="button" class="btn primary" id="sbSave">Add to the register</button>
+          <button type="button" class="btn" id="sbResub" hidden>Resubmit (new revision)</button>
+          <button type="button" class="btn" id="sbPrint">Print cover sheet (PDF)</button>
+          <button type="button" class="btn ghost" id="sbDel" hidden>Delete</button>
+        </div>
+      </div>
+      <div class="rf-log">
+        <div class="rf-loghead"><h2>Submittal register</h2>
+          <div class="chips rf-filters">
+            <button type="button" class="chip" data-f="all">All <b>0</b></button>
+            <button type="button" class="chip" data-f="open">Not approved yet <b>0</b></button>
+            <button type="button" class="chip" data-f="late">Late <b>0</b></button>
+            <button type="button" class="chip" data-f="done">Approved <b>0</b></button>
+          </div>
+        </div>
+        <p class="hint" id="sbEmpty">No submittals yet. Fill in the form above and press “Add to the register”, or <a href="#" id="sbExampleLink">see an example</a>.</p>
+        <div class="table-wrap" id="sbTableWrap" hidden><table class="rf-table"><thead><tr><th>No</th><th>Title</th><th>Reviewer</th><th>Next date</th><th>Status</th></tr></thead><tbody id="sbRows"></tbody></table></div>
+        <div class="bc-actions">
+          <button type="button" class="btn primary" id="sbXlsx">Download Excel register</button>
+          <button type="button" class="btn" id="sbOpen">Open an Excel register</button><input type="file" id="sbFile" accept=".xlsx" hidden>
+          <button type="button" class="btn ghost" id="sbExample">Example</button>
+          <button type="button" class="btn ghost" id="sbReset">Start over</button>
+        </div>
+        <p class="hint">Your register stays in this browser, on this device. Nothing is uploaded. Download the Excel to share it or keep a copy.</p>
+      </div>
+      <datalist id="sbToList"><option value="Architect"><option value="Structural engineer"><option value="MEP engineer"><option value="Client"><option value="Consultant"></datalist>
+    </section>`;
+}
+
 const rfiLinks = linkRow('More tools for project documents', [['guides/document-transmittal-template-excel.html', 'Transmittal template'], ['guides/drawing-register-template-excel.html', 'Drawing register template'], ['comments.html', 'PDF Comments to Excel'], ['preflight.html', 'Pre-flight Check'], ['list.html', 'Files to Excel']]);
 const PAGES = [
   {
@@ -798,6 +864,23 @@ const PAGES = [
       ['How do I keep the log and the emails in step?', 'Use “Copy as email”. The subject line starts with the RFI number, so every reply in the thread carries it, and you can find the email from the log and the log from the email.'],
       ['Can I continue a log I already have in Excel?', 'Yes. Press “Open an Excel log” and choose the file. It reads the log you downloaded here, and most other RFI logs with headers like Subject, Question, Sent to and Status.'],
       ['Is it free? Where is my data?', 'Free, no email, no sign-up, no limit on the number of RFIs. The log stays in your browser on this device and is never uploaded. Download the Excel to share it with your team.'],
+    ],
+  },
+  {
+    file: 'submittal-log-template.html', script: 'submittal.js', cat: 'eng', icon: 'submittal',
+    title: 'Free Submittal Log Template: Register with Submit-By and Order-By Dates',
+    desc: 'A submittal register that works back from the date each item is needed on site: lead time and review time give the latest date to submit and to order. Excel with formulas, revisions, cover sheet. Free, no sign-up.',
+    h1: 'Submittal Register', sub: 'Type when each item is needed on site and its lead time. See the latest date to submit and to order, before it is too late.',
+    body: subBody(), extra: rfiLinks,
+    howto: ['<b>Type the spec section and what the submittal is</b>, who prepares it and who reviews it.', '<b>Add the date it is needed on site and the lead time.</b> The page works back and shows the latest date to submit and the latest date to order, with time for one resubmission.', '<b>When the review comes back</b>, pick the result. If it says revise and resubmit, press “Resubmit”: a new revision line starts and the old one is kept. Then <b>download the Excel register</b>.'],
+    faq: [
+      ['What is a submittal log?', 'A list of every submittal on a project (shop drawings, product data, samples, mockups, test reports, closeout documents) with who prepares it, who reviews it, when it went out, when it came back and what the result was. It shows which items are holding up procurement.'],
+      ['Why does it ask when the item is needed on site?', 'Because most late submittals were on time for review but too late for the factory. A steel package approved on its review date can still arrive weeks late if the mill needs six weeks. From the site date and the lead time, the page works back to the latest date to order and the latest date to submit, and flags them when they pass.'],
+      ['How is the “submit by” date worked out?', 'Needed on site, minus the lead time, gives the order-by date. Minus two review periods (the first review and one resubmission) gives the submit-by date. Change the review time in the project details to match your contract.'],
+      ['What happens when a submittal comes back “revise and resubmit”?', 'Open it and press “Resubmit”. A new line with the next revision number starts, dated today. The earlier revision is kept, marked superseded, so the history is never overwritten.'],
+      ['Does the Excel keep working after I download it?', 'Yes. Review due, order by, submit by, days in review and the flag column are Excel formulas, so they update every day. Late rows turn red, resubmissions yellow, superseded revisions grey. The Summary sheet counts late, overdue and in-review items per reviewer. No macros.'],
+      ['Can I continue a register I already have in Excel?', 'Yes. Press “Open an Excel register” and choose the file. It reads the register you downloaded here, and most other submittal logs with headers like Spec section, Title, Status and Date submitted.'],
+      ['Is it free? Where is my data?', 'Free, no email, no sign-up, no limit on the number of submittals. The register stays in your browser on this device and is never uploaded. Download the Excel to share it with your team.'],
     ],
   },
   {

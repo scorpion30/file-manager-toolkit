@@ -305,6 +305,14 @@ const PAGES = [
     },
   },
   {
+    file: 'submittal-log-template.html', cat: 'qa',
+    en: { title: `Free Submittal Log Template: Register with Submit-By and Order-By Dates | ${BRAND}`, name: 'Submittal Register', pitch: 'Submittal log that works back from the site date to submit-by and order-by' },
+    ar: {
+      title: `سجل الـ Submittals مجاني: آخر موعد للتقديم والطلب من تاريخ الموقع | ${BRAND}`, name: 'سجل الـ Submittals', pitch: 'سجل اعتمادات يحسب آخر موعد للتقديم والطلب من تاريخ الاحتياج في الموقع',
+      desc: 'سجل Submittals بيحسب بالعكس من تاريخ احتياج كل بند في الموقع: مدة التوريد ومدة المراجعة بيدّوك آخر يوم للتقديم وآخر يوم للطلب. شيت Excel بمعادلات، ومراجعات، وصفحة غلاف. مجاني ومن غير تسجيل.',
+    },
+  },
+  {
     file: 'square-footage-calculator.html', cat: 'qa',
     en: { title: `Square Footage Calculator: Rooms, L-Shapes, Feet and Inches | ${BRAND}`, name: 'Square Footage Calculator', pitch: 'Every room in one list, waste, boxes and cost' },
     ar: {

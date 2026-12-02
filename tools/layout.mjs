@@ -126,6 +126,7 @@ const CONSTRUCTION = [
   ['roof-pitch-calculator.html', 'Roof pitch', 'Rafters, squares'],
   ['linear-feet-calculator.html', 'Linear feet', 'Boards and cut list'],
   ['rfi-log-template.html', 'RFI Log', 'Excel log and RFI form'],
+  ['submittal-log-template.html', 'Submittals', 'Submit-by and order-by'],
 ];
 function big() {
   const btn = ([href, name, sub], cat) => { const t = byHref(href); return `<a class="big-tool cat-${cat || t.cat}" href="${href}"><span class="bt-icon">${icon(t.icon)}</span><span class="bt-text"><b>${name}</b><small>${sub}</small></span><span class="bt-go" aria-hidden="true">→</span></a>`; };
