@@ -1340,3 +1340,35 @@
 1339|Kalkulator PPN Arab Saudi (15%)
 1340|Kalkulator PPN Mesir (14%)
 1341|Kalkulator PPN, tarif apa pun
+1342|Folder memerlukan komputer
+1343|Ponsel tidak mengizinkan situs membuka seluruh folder. Buka halaman ini di komputer, di Chrome atau Edge, untuk memakai file Anda sendiri. Gratis, tanpa daftar.
+1344|Anda tetap bisa mencobanya di sini dengan file contoh kami.
+1345|Coba contohnya
+1346|🔍 Carikan untuk saya
+1347|✓ Nomor gambar ditemukan:
+1348|dan judulnya:
+1349|Periksa kotak di gambar (geser untuk memperbaiki), lalu tekan
+1350|Nomor gambar tidak dapat ditemukan secara otomatis.
+1351|Tarik kotak di sekelilingnya pada gambar (biasanya kanan bawah), lalu tekan
+1352|✓ Ditemukan di kop gambar:
+1353|No. gambar
+1354|Revisi
+1355|Periksa kotak-kotak di gambar (geser untuk memperbaiki, atau tambah lagi), lalu tekan
+1356|Kop gambar tidak dapat ditemukan secara otomatis.
+1357|Tarik kotak di sekeliling setiap nilai yang Anda inginkan (nomor gambar, judul…), lalu tekan
+1358|Tidak ada gambar PDF di folder ini
+1359|Folder ini tidak berisi file PDF, bahkan di subfoldernya.
+1360|Pilih folder yang berisi gambar PDF itu sendiri, lalu coba lagi.
+1361|Pilih folder lain
+1362|Folder itu tidak berisi file PDF, bahkan di subfoldernya.
+1363|Pilih folder yang berisi gambar PDF itu sendiri, atau tekan “Tambah file PDF” untuk memilihnya satu per satu.
+1364|Tidak ada yang terbaca dari kotak.
+1365|Kembali dan pastikan kotak menutupi nomor gambar dengan sedikit ruang di sekitarnya.
+1366|Periksa juga gambar yang kosong (pilih di “Ditampilkan”).
+1367|Untuk gambar hasil pindai, buka “Opsi pembacaan”, pilih bahasa OCR, lalu tekan “Baca ulang”.
+1368|← Perbaiki kotak
+1369|Pastikan setiap kotak menutupi nilainya dengan sedikit ruang di sekitarnya.
+1370|Periksa juga gambar dengan sel kosong (pilih di “Ditampilkan”).
+1371|Untuk gambar hasil pindai, buka “Opsi pembacaan”, pilih bahasa OCR dan DPI lebih tinggi, lalu tekan “Baca ulang”.
+1372|Anda juga bisa mengetik nilai yang hilang langsung di tabel.
+1373|← Perbaiki kotak

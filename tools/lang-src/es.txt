@@ -1340,3 +1340,35 @@
 1339|Calculadora de IVA Arabia Saudita (15 %)
 1340|Calculadora de IVA Egipto (14 %)
 1341|Calculadora de IVA, cualquier tasa
+1342|Las carpetas necesitan un ordenador
+1343|Los teléfonos no permiten que los sitios abran una carpeta entera. Abre esta página en un ordenador, en Chrome o Edge, para usar tus propios archivos. Gratis, sin registro.
+1344|Aun así puedes probarlo aquí con nuestros archivos de ejemplo.
+1345|Probar el ejemplo
+1346|🔍 Encuéntralo por mí
+1347|✓ Número de plano encontrado:
+1348|y el título:
+1349|Revisa el recuadro en el plano (arrástralo para corregir) y pulsa
+1350|No se pudo encontrar el número de plano automáticamente.
+1351|Dibuja un recuadro a su alrededor en el plano (suele estar abajo a la derecha) y pulsa
+1352|✓ Encontrado en el cajetín:
+1353|N.º de plano
+1354|Revisión
+1355|Revisa los recuadros en el plano (arrástralos para corregir o añade más) y pulsa
+1356|No se pudo encontrar el cajetín automáticamente.
+1357|Dibuja un recuadro alrededor de cada valor que quieras (número de plano, título…) y pulsa
+1358|No hay planos PDF en esta carpeta
+1359|Esta carpeta no tiene archivos PDF, ni siquiera en sus subcarpetas.
+1360|Elige la carpeta que contiene los propios planos PDF y vuelve a intentarlo.
+1361|Elegir otra carpeta
+1362|Esa carpeta no tiene archivos PDF, ni siquiera en sus subcarpetas.
+1363|Elige la carpeta que contiene los propios planos PDF, o pulsa «Añadir archivos PDF» para elegirlos uno a uno.
+1364|No se leyó nada en los recuadros.
+1365|Vuelve atrás y asegúrate de que el recuadro cubre el número de plano con un poco de margen.
+1366|Revisa también los planos vacíos (elígelos en «Mostrando»).
+1367|Para planos escaneados, abre «Opciones de lectura», elige el idioma de OCR y pulsa «Leer de nuevo».
+1368|← Corregir el recuadro
+1369|Asegúrate de que cada recuadro cubre su valor con un poco de margen.
+1370|Revisa también los planos con celdas vacías (elígelos en «Mostrando»).
+1371|Para planos escaneados, abre «Opciones de lectura», elige el idioma de OCR y un DPI más alto, y pulsa «Leer de nuevo».
+1372|También puedes escribir un valor que falte directamente en la tabla.
+1373|← Corregir los recuadros

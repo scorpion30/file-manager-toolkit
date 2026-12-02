@@ -611,6 +611,9 @@ td.name, td.orig, td.folder, .fname, .preview-list li, .log span, .folder-name s
 .howto { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 14px; }
 .howto b { color: var(--accent); }
 .howto .big { font-size: 20px; line-height: 1; }
+.auto-note { padding: 12px 14px; border-radius: 10px; font-size: 14px; background: var(--success-soft, var(--accent-soft)); border: 1px solid var(--success, var(--accent)); }
+.auto-note.miss { background: var(--warning-soft); border-color: var(--warning); }
+.auto-note b { color: inherit; }
 .work { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
 .work .side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 72px; }
 @media (max-width: 900px) { .work { grid-template-columns: minmax(0, 1fr); } .work .side { position: static; } .work .pv-scroll { height: 60vh; } }

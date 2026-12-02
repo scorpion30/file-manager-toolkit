@@ -1340,3 +1340,35 @@
 1339|Calculadora de IVA Arábia Saudita (15%)
 1340|Calculadora de IVA Egito (14%)
 1341|Calculadora de IVA, qualquer taxa
+1342|Pastas precisam de um computador
+1343|Celulares não deixam sites abrirem uma pasta inteira. Abra esta página em um computador, no Chrome ou Edge, para usar seus próprios arquivos. Grátis, sem cadastro.
+1344|Você ainda pode testar aqui com nossos arquivos de exemplo.
+1345|Testar o exemplo
+1346|🔍 Encontrar para mim
+1347|✓ Número do desenho encontrado:
+1348|e o título:
+1349|Confira a caixa no desenho (arraste para ajustar) e clique em
+1350|Não foi possível encontrar o número do desenho automaticamente.
+1351|Desenhe uma caixa em volta dele no desenho (geralmente no canto inferior direito) e clique em
+1352|✓ Encontrado no carimbo:
+1353|N.º do desenho
+1354|Revisão
+1355|Confira as caixas no desenho (arraste para ajustar ou adicione mais) e clique em
+1356|Não foi possível encontrar o carimbo automaticamente.
+1357|Desenhe uma caixa em volta de cada valor que quiser (número do desenho, título…) e clique em
+1358|Nenhum desenho PDF nesta pasta
+1359|Esta pasta não tem arquivos PDF, nem mesmo nas subpastas.
+1360|Escolha a pasta que contém os próprios desenhos PDF e tente de novo.
+1361|Escolher outra pasta
+1362|Essa pasta não tem arquivos PDF, nem mesmo nas subpastas.
+1363|Escolha a pasta que contém os próprios desenhos PDF, ou clique em “Adicionar PDFs” para escolhê-los um a um.
+1364|Nada foi lido nas caixas.
+1365|Volte e confira se a caixa cobre o número do desenho com um pouco de folga.
+1366|Confira também os desenhos vazios (escolha-os em “Mostrando”).
+1367|Para desenhos escaneados, abra “Opções de leitura”, escolha o idioma do OCR e clique em “Ler de novo”.
+1368|← Ajustar a caixa
+1369|Confira se cada caixa cobre seu valor com um pouco de folga.
+1370|Confira também os desenhos com células vazias (escolha-os em “Mostrando”).
+1371|Para desenhos escaneados, abra “Opções de leitura”, escolha o idioma do OCR e um DPI maior e clique em “Ler de novo”.
+1372|Você também pode digitar um valor que falta direto na tabela.
+1373|← Ajustar as caixas

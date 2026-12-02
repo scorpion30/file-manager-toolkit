@@ -1340,3 +1340,35 @@
 1339|Suudi Arabistan KDV Hesaplama (%15)
 1340|Mısır KDV Hesaplama (%14)
 1341|KDV Hesaplama, her oran
+1342|Klasörler için bilgisayar gerekir
+1343|Telefonlar sitelerin bütün bir klasörü açmasına izin vermez. Kendi dosyalarınız için bu sayfayı bilgisayarda Chrome veya Edge ile açın. Ücretsiz, kayıt yok.
+1344|Yine de burada örnek dosyalarımızla deneyebilirsiniz.
+1345|Örneği dene
+1346|🔍 Benim için bul
+1347|✓ Pafta numarası bulundu:
+1348|ve başlık:
+1349|Paftadaki kutuyu kontrol edin (düzeltmek için sürükleyin), sonra şuna basın:
+1350|Pafta numarası otomatik olarak bulunamadı.
+1351|Paftada etrafına bir kutu çizin (genellikle sağ altta), sonra şuna basın:
+1352|✓ Antette bulundu:
+1353|Pafta No
+1354|Revizyon
+1355|Paftadaki kutuları kontrol edin (düzeltmek için sürükleyin veya yenilerini ekleyin), sonra şuna basın:
+1356|Antet otomatik olarak bulunamadı.
+1357|İstediğiniz her değerin etrafına bir kutu çizin (pafta numarası, başlık…), sonra şuna basın:
+1358|Bu klasörde PDF pafta yok
+1359|Bu klasörde, alt klasörleri dahil hiç PDF dosyası yok.
+1360|PDF paftaların bulunduğu klasörü seçip tekrar deneyin.
+1361|Başka klasör seç
+1362|O klasörde, alt klasörleri dahil hiç PDF dosyası yok.
+1363|PDF paftaların bulunduğu klasörü seçin veya tek tek seçmek için “PDF dosyası ekle”ye basın.
+1364|Kutulardan hiçbir şey okunamadı.
+1365|Geri dönün ve kutunun pafta numarasını biraz boşlukla kapsadığından emin olun.
+1366|Boş çıkan paftalara da bakın (“Gösterilen”den seçin).
+1367|Taranmış paftalar için “Okuma seçenekleri”ni açıp OCR dilini seçin, sonra “Yeniden oku”ya basın.
+1368|← Kutuyu düzelt
+1369|Her kutunun değerini biraz boşlukla kapsadığından emin olun.
+1370|Boş hücreli paftalara da bakın (“Gösterilen”den seçin).
+1371|Taranmış paftalar için “Okuma seçenekleri”ni açıp OCR dilini ve daha yüksek bir DPI seçin, sonra “Yeniden oku”ya basın.
+1372|Eksik bir değeri doğrudan tabloya da yazabilirsiniz.
+1373|← Kutuları düzelt

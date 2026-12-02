@@ -1340,3 +1340,35 @@
 1339|Calculateur de TVA Arabie saoudite (15 %)
 1340|Calculateur de TVA Égypte (14 %)
 1341|Calculateur de TVA, tout taux
+1342|Les dossiers nécessitent un ordinateur
+1343|Les téléphones ne permettent pas aux sites d'ouvrir un dossier entier. Ouvrez cette page sur un ordinateur, dans Chrome ou Edge, pour utiliser vos propres fichiers. Gratuit, sans inscription.
+1344|Vous pouvez quand même l'essayer ici avec nos fichiers d'exemple.
+1345|Essayer l'exemple
+1346|🔍 Le trouver pour moi
+1347|✓ Numéro de plan trouvé :
+1348|et le titre :
+1349|Vérifiez le cadre sur le plan (faites-le glisser pour corriger), puis appuyez sur
+1350|Impossible de trouver le numéro de plan automatiquement.
+1351|Tracez un cadre autour sur le plan (souvent en bas à droite), puis appuyez sur
+1352|✓ Trouvé dans le cartouche :
+1353|N° de plan
+1354|Révision
+1355|Vérifiez les cadres sur le plan (faites-les glisser pour corriger, ou ajoutez-en), puis appuyez sur
+1356|Impossible de trouver le cartouche automatiquement.
+1357|Tracez un cadre autour de chaque valeur voulue (numéro de plan, titre…), puis appuyez sur
+1358|Aucun plan PDF dans ce dossier
+1359|Ce dossier ne contient aucun fichier PDF, même dans ses sous-dossiers.
+1360|Choisissez le dossier qui contient les plans PDF eux-mêmes, puis réessayez.
+1361|Choisir un autre dossier
+1362|Ce dossier ne contient aucun fichier PDF, même dans ses sous-dossiers.
+1363|Choisissez le dossier qui contient les plans PDF eux-mêmes, ou appuyez sur « Ajouter des PDF » pour les choisir un par un.
+1364|Rien n'a été lu dans les cadres.
+1365|Revenez en arrière et vérifiez que le cadre couvre le numéro de plan avec un peu de marge.
+1366|Vérifiez aussi les plans vides (choisissez-les dans « Affiché »).
+1367|Pour les plans scannés, ouvrez « Options de lecture », choisissez la langue OCR, puis appuyez sur « Relire ».
+1368|← Corriger le cadre
+1369|Vérifiez que chaque cadre couvre sa valeur avec un peu de marge.
+1370|Vérifiez aussi les plans avec des cellules vides (choisissez-les dans « Affiché »).
+1371|Pour les plans scannés, ouvrez « Options de lecture », choisissez la langue OCR et un DPI plus élevé, puis appuyez sur « Relire ».
+1372|Vous pouvez aussi saisir une valeur manquante directement dans le tableau.
+1373|← Corriger les cadres

@@ -110,6 +110,7 @@
 
   // ---------- loading a folder ----------
   async function pickFolder() {
+    if (!canDirectAccess && FM.isPhone()) { FM.phoneFolderNotice(); return; }
     if (canDirectAccess) {
       try {
         const handle = await window.showDirectoryPicker({ id: 'rename-files', mode: 'readwrite' });

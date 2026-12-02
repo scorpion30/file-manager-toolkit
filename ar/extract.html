@@ -33,9 +33,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" id="fm-ar-font">
-  <link rel="stylesheet" href="../assets/style.css?v=1ab480ff">
+  <link rel="stylesheet" href="../assets/style.css?v=b3b63978">
   <script src="../assets/theme.js?v=1cd1a16e"></script>
-  <script src="../assets/i18n.js?v=842dd351"></script>
+  <script src="../assets/i18n.js?v=f3ca4ac1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -137,11 +137,13 @@
               <button class="btn sm" id="sampleMarkBtn" type="button">حدّدهم إنت</button></div>
           </div>
           <div class="howto"><span class="big">✍</span><span><b>اسحب على اللوحة</b> لرسم مربع حول كل قيمة تريدها، مثل رقم اللوحة والعنوان. كل مربع يصبح عموداً في Excel.</span></div>
+          <div class="auto-note" id="autoNote" hidden></div>
           <div class="card">
             <h2>المناطق</h2>
             <ul class="rect-list" id="rectList"></ul>
             <p class="hint" id="noAreas">لا توجد مناطق بعد. اسحب على اللوحة لإضافة منطقة.</p>
             <button class="btn ghost" id="clearRectsBtn">إزالة كل المناطق</button>
+            <button class="btn" id="autoFindBtn" type="button" hidden>🔍 دوّرلي عليه</button>
           </div>
           <div class="card">
             <div class="field"><label for="previewFile">المعروض</label><select id="previewFile"></select></div>
@@ -159,6 +161,7 @@
         <div><b>كل اللوحات اتقرت.</b> راجع الجدول، وبعدين دوس <b>نزّل الإكسل</b> وهتاخد الـ Drawing register بتاعك.</div>
       </section>
       <section class="sample-done" id="sampleDone" hidden></section>
+      <div class="notice" id="readHelp" hidden></div>
       <section class="panel">
         <div class="result-bar">
           <button class="btn success lg" id="exportBtn">⬇ تنزيل ملف Excel</button>
@@ -270,10 +273,10 @@
     <div class="f-bottom">© File Manager Toolkit · كل المعالجة تتم على جهازك داخل المتصفح.</div>
   </footer>
 
-  <script src="../assets/common.js?v=c7ed8bdd"></script>
+  <script src="../assets/common.js?v=a9932b00"></script>
   <script src="../assets/pdfview.js?v=91e3dba0"></script>
-  <script src="../assets/pdfread.js?v=074bc6ca"></script>
+  <script src="../assets/pdfread.js?v=d184ac57"></script>
   <script src="../assets/demo.js?v=24717fe8" defer></script>
-  <script src="../assets/extract.js?v=a064ed3d"></script>
+  <script src="../assets/extract.js?v=bbd09586"></script>
 </body>
 </html>

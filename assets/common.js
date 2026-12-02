@@ -192,6 +192,7 @@
       input.addEventListener('cancel', () => resolve(null));
       input.click();
     });
+    if (!canDirectAccess && isPhone()) { phoneFolderNotice(); return Promise.resolve(null); }
     if (!canDirectAccess) return viaInput();
     return window.showDirectoryPicker({ id, mode: write ? 'readwrite' : 'read' })
       .then((handle) => ({ mode: 'fs', handle }))
@@ -201,6 +202,36 @@
         throw e;
       });
   }
+
+  // Phones cannot hand a whole folder to a web page (the folder input does nothing there),
+  // so say so instead of leaving the button dead.
+  async function phoneFolderNotice() {
+    log('phone-folder');
+    const link = location.href.split('#')[0].split('?')[0];
+    const wa = 'https://wa.me/?text=' + encodeURIComponent(link);
+    const hasSample = !!document.getElementById('sampleBtn');
+    const ok = await dialog({
+      title: 'Folders need a computer',
+      html: `<p>Phones don't let websites open a whole folder. Open this page on a computer, in Chrome or Edge, to use your own files. Free, no sign-up.</p>
+        ${hasSample ? '<p>You can still try it here with our example files.</p>' : ''}
+        <div class="sd-actions" style="margin-top:12px">
+          <a class="btn primary" href="${wa}" target="_blank" rel="noopener" id="pfWaBtn">Send the link to myself on WhatsApp</a>
+          <button class="btn" type="button" id="pfCopyBtn">Copy the link</button>
+        </div>`,
+      okText: hasSample ? 'Try the example' : 'OK',
+      cancel: hasSample,
+      cancelText: 'Close',
+    });
+    if (ok && hasSample) document.getElementById('sampleBtn').click();
+  }
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest && e.target.closest('#pfCopyBtn, #pfWaBtn');
+    if (!t) return;
+    if (t.id === 'pfWaBtn') { log('phone-folder-wa'); return; }
+    log('phone-folder-copy');
+    const link = location.href.split('#')[0].split('?')[0];
+    try { await navigator.clipboard.writeText(link); toast('Link copied.', 'success'); } catch { toast(link); }
+  });
 
   async function ensurePermission(handle, mode = 'readwrite') {
     if (!handle.queryPermission) return true;
@@ -368,7 +399,9 @@
     if (!source) return [];
     const listing = source.mode === 'fs' ? await scanDirectory(source.handle) : scanFileList(source.fileList);
     const pdfs = listing.files.filter((f) => /\.pdf$/i.test(f.name));
-    return Promise.all(pdfs.map((f) => fileOf(f)));
+    const files = await Promise.all(pdfs.map((f) => fileOf(f)));
+    files.picked = true; // a folder was chosen (empty or not), not cancelled
+    return files;
   }
 
   /**
@@ -581,6 +614,6 @@
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,
     cleanText, removeDuplicateWords,
-    log, isPhone, sampleDone, samplePdfs, SAMPLE_BOXES,
+    log, isPhone, phoneFolderNotice, sampleDone, samplePdfs, SAMPLE_BOXES,
   };
 })();

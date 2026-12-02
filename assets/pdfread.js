@@ -284,6 +284,124 @@
     return null;
   }
 
+  /**
+   * Looks for the drawing number, title and revision on a page with real text and
+   * returns boxes for them as page fractions: { no, title, rev } (each may be null).
+   * First by their labels ("DRAWING NO.", "DRAWING TITLE", "REV"), then, for the
+   * number only, by the biggest code-like text (A-101, P-AR-0012) in the bottom-right.
+   */
+  function findTitleBlock(page) {
+    const chars = PdfView.pageChars(page);
+    if (!chars.length) return { no: null, title: null, rev: null };
+    const [, , pw, ph] = page.getBounds();
+    const flat = chars.filter((c) => Math.abs(c.dir[1]) < 0.2 && c.dir[0] > 0);
+    const runs = [];
+    for (const line of PdfView.linesInRect(flat, [0, 0, pw, ph])) {
+      let run = null;
+      for (const ch of line) {
+        // a new run at a wide gap, or where the text size jumps (a big sheet number next to a small label)
+        const sz = ch.size || 10;
+        if (run && ((ch.along - ch.width / 2) - run.end > Math.min(sz, run.last || sz) * 1.5 ||
+          Math.max(sz, run.last || sz) > Math.min(sz, run.last || sz) * 1.6)) run = null;
+        if (!run) { run = { text: '', x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, end: 0, size: 0 }; runs.push(run); }
+        run.text += ch.c;
+        run.x0 = Math.min(run.x0, ch.x0); run.y0 = Math.min(run.y0, ch.y0);
+        run.x1 = Math.max(run.x1, ch.x1); run.y1 = Math.max(run.y1, ch.y1);
+        run.end = ch.along + ch.width / 2;
+        run.size = Math.max(run.size, ch.size || 0);
+        run.last = sz;
+      }
+    }
+    for (const r of runs) r.t = r.text.replace(/\s+/g, ' ').trim();
+    const all = runs.filter((r) => r.t);
+    const midY = (r) => (r.y0 + r.y1) / 2;
+    const sameLine = (a, b) => Math.abs(midY(a) - midY(b)) < Math.max(a.y1 - a.y0, b.y1 - b.y0) * 0.6;
+    const isDate = (t) => /\b\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}\b/.test(t);
+    const isScale = (t) => /^(scale\s*)?1\s*:\s*\d+|^\d+\/\d+"?\s*=/i.test(t);
+    const isCode = (t) => {
+      const v = t.replace(/\s+/g, '');
+      return v.length >= 3 && v.length <= 40 && /\d/.test(v) && /^[A-Z0-9]+([-_./][A-Z0-9]+)*$/i.test(v) &&
+        /[A-Z]/i.test(v) && !isDate(t) && !isScale(t);
+    };
+    const NO = /^(DRAWING|DWG|SHEET|DRG)\.?\s*(NO|NUMBER|NUM|#)\.?\s*:?$|^رقم\s*(اللوحة|الرسم)/i;
+    const TITLE = /^((DRAWING|DWG|SHEET)\s*)?TITLE\s*:?$|^عنوان\s*(اللوحة|الرسم)/i;
+    const REV = /^REV(ISION)?\.?\s*(NO\.?)?\s*:?$|^المراجعة/i;
+    // the value under a label (or on its line to the right)
+    const valueOf = (label, ok) => {
+      const lh = label.y1 - label.y0;
+      const right = all.filter((r) => r !== label && sameLine(r, label) && r.x0 > label.x1 && r.x0 - label.x1 < lh * 12 && ok(r.t))
+        .sort((a, b) => a.x0 - b.x0)[0];
+      const below = all.filter((r) => r !== label && r.y0 >= label.y1 - 1 && r.y0 - label.y1 < Math.max(lh * 5, 40) &&
+        r.x0 < label.x1 + lh && r.x1 > label.x0 - lh && Math.abs(r.x0 - label.x0) < Math.max(lh * 8, 60) && ok(r.t))
+        .sort((a, b) => a.y0 - b.y0 || Math.abs(a.x0 - label.x0) - Math.abs(b.x0 - label.x0))[0];
+      return below || right || null;
+    };
+    const lastOf = (re) => all.filter((r) => re.test(r.t)).sort((a, b) => (b.y0 + b.x0 * 0.2) - (a.y0 + a.x0 * 0.2));
+    // a box around a value, wider to the right for longer values on other sheets, never into the next value
+    const boxOf = (v, label, extraLines = [], wide = false) => {
+      const parts = [v, ...extraLines];
+      let x0 = Math.min(...parts.map((r) => r.x0)), y0 = Math.min(...parts.map((r) => r.y0));
+      let x1 = Math.max(...parts.map((r) => r.x1)), y1 = Math.max(...parts.map((r) => r.y1));
+      const h = v.y1 - v.y0, pad = Math.max(2, Math.min(h * 0.15, 6));
+      // the next text to the right that shares any height with the value
+      const next = all.filter((r) => !parts.includes(r) && r.x0 >= x1 - 1 &&
+        parts.some((p) => Math.min(r.y1, p.y1) - Math.max(r.y0, p.y0) > Math.min(r.y1 - r.y0, p.y1 - p.y0) * 0.3)).sort((a, b) => a.x0 - b.x0)[0];
+      const limit = next ? next.x0 - 1 : pw - 4;
+      let grow = x1 + Math.max((x1 - x0) * 0.4, h * 1.5);
+      if (wide && !next) {
+        // titles differ in length from sheet to sheet: reach the right of the title block's column
+        const col = all.filter((r) => r.x0 > x0 - h * 2 && Math.abs(midY(r) - midY(v)) < h * 8);
+        grow = Math.max(grow, ...col.map((r) => r.x1 + h));
+      }
+      x1 = Math.min(limit, grow);
+      x0 = Math.max(0, Math.min(x0, label ? label.x0 : x0) - pad);
+      y0 = Math.max(0, y0 - pad); y1 = Math.min(ph, y1 + pad);
+      return { x1: x0 / pw, y1: y0 / ph, x2: x1 / pw, y2: y1 / ph };
+    };
+
+    let no = null, title = null, rev = null, noRun = null;
+    for (const l of lastOf(NO)) {
+      const v = valueOf(l, isCode);
+      if (v) { noRun = v; no = { ...boxOf(v, l), label: 'Drawing No' }; break; }
+    }
+    if (!no) {
+      // biggest code-like text in the bottom-right part of the sheet
+      // not the value of another field ("Project Number 7765328-33-A", "PLOT NO." above it)
+      const OTHER = /PROJECT|JOB|PLOT|SECTOR|DATE|SCALE|FILE|CONTRACT|PERMIT|ZONE|CLIENT|TEL|FAX|P\.?O\.?\s*BOX/i;
+      const otherField = (r) => {
+        const h = r.y1 - r.y0;
+        return all.some((o) => o !== r && OTHER.test(o.t) && !NO.test(o.t) && (
+          (sameLine(o, r) && o.x1 <= r.x0 + 1 && r.x0 - o.x1 < Math.max(h * 6, 40)) ||
+          (o.y1 <= r.y0 + 1 && r.y0 - o.y1 < Math.max(h * 2, 20) && o.x0 < r.x1 && o.x1 > r.x0)));
+      };
+      const cand = all.filter((r) => r.x0 > pw * 0.45 && r.y0 > ph * 0.5 && isCode(r.t) && !otherField(r))
+        .sort((a, b) => b.size - a.size || b.y0 - a.y0)[0];
+      if (cand) { noRun = cand; no = { ...boxOf(cand, null), label: 'Drawing No' }; }
+    }
+    const isTitle = (t) => /[A-Za-z؀-ۿ]{3}/.test(t) && !NO.test(t) && !REV.test(t) && !TITLE.test(t) && !isDate(t) && !isScale(t) && t.length <= 80;
+    for (const l of lastOf(TITLE)) {
+      const v = valueOf(l, isTitle);
+      if (!v) continue;
+      // a title often runs onto a second line of the same size
+      const more = [];
+      let prev = v;
+      for (;;) {
+        const n = all.find((r) => r !== prev && !more.includes(r) && r.y0 >= prev.y1 - 1 && r.y0 - prev.y1 < (prev.y1 - prev.y0) * 0.8 &&
+          Math.abs(r.x0 - v.x0) < (v.y1 - v.y0) * 2 && Math.abs(r.size - v.size) < 1.5 && isTitle(r.t));
+        if (!n || more.length >= 2) break;
+        more.push(n); prev = n;
+      }
+      title = { ...boxOf(v, l, more, true), label: 'Title' };
+      break;
+    }
+    const isRev = (t) => /^[A-Z]?\d{0,2}$/i.test(t.replace(/\s/g, '')) && t.replace(/\s/g, '').length >= 1 && t.replace(/\s/g, '').length <= 3;
+    for (const l of lastOf(REV)) {
+      const v = valueOf(l, isRev);
+      if (v && v !== noRun) { rev = { ...boxOf(v, l), label: 'Revision' }; break; }
+    }
+    return { no, title, rev };
+  }
+
   /** "DRAWING TITLE" → "Drawing Title"; mixed case and Arabic stay as they are. */
   function titleCase(t) {
     if (t !== t.toUpperCase()) return t;
@@ -299,5 +417,5 @@
     return out || value;
   }
 
-  window.PdfRead = { readAreas, readPage, learnAnchors, clean, guessLabel, stripLabel };
+  window.PdfRead = { readAreas, readPage, learnAnchors, clean, guessLabel, stripLabel, findTitleBlock };
 })();

@@ -52,6 +52,38 @@
   tbBtn.onclick = () => { FM.log('zoom-tb'); zoomToTitleBlock(); };
   $('viewer').querySelector('[data-z="fit"]').after(tbBtn);
 
+  // ---------- finding the title block ----------
+  let autoTried = '';
+  async function autoFind(manual = false) {
+    const note = $('autoNote');
+    for (let i = 0; i < 50 && !view.page; i++) await new Promise((r) => setTimeout(r, 100));
+    const page = view.page;
+    if (!page) return;
+    let found = { no: null, title: null, rev: null };
+    try { found = PdfRead.findTitleBlock(page); } catch { /* no text layer */ }
+    if (!found.no) {
+      FM.log(manual ? 'autofind-miss-btn' : 'autofind-miss');
+      note.className = 'auto-note miss';
+      note.innerHTML = `<b>Couldn't find the title block automatically.</b> <span>Drag a box around each value you want (drawing number, title…), then press</span> <b>Next</b>.`;
+      note.hidden = false;
+      return;
+    }
+    const rects = [found.no, found.title, found.rev].filter(Boolean).map((r) => ({ ...r, named: true, strip: '' }));
+    view.setRects(rects);
+    renderRects();
+    FM.log(manual ? 'autofind-btn' : 'autofind');
+    const chars = PdfView.pageChars(page);
+    const read = (r) => PdfView.textInRect(chars, PdfView.toPageRect(page, r)).replace(/\s+/g, ' ').trim();
+    note.className = 'auto-note';
+    note.innerHTML = `<b>✓ Found in the title block:</b> ` +
+      rects.map((r) => `<span>${esc(r.label)}</span> <code>${esc(read(r))}</code>`).join(' · ') +
+      `<br><span>Check the boxes on the drawing (drag to fix, or add more), then press</span> <b>Next</b>.`;
+    note.hidden = false;
+    // show the found boxes, not just the corner
+    zoomedOnce = true;
+    requestAnimationFrame(zoomToTitleBlock);
+  }
+
   // ---------- files ----------
   function addFiles(files) {
     if (!state.sample) FM.log('own-files');
@@ -197,6 +229,7 @@
         await new Promise((r) => setTimeout(r));
       }
       log('Processing complete!', 'good');
+      showReadHelp();
       const empty = state.results.reduce((n, r) => n + r.values.filter((v) => !v).length, 0);
       if (empty) {
         log(`${empty} cell(s) came back empty (marked in the table). Check that the box covers the value on every sheet, ` +
@@ -213,6 +246,24 @@
     }
   }
   $('processBtn').onclick = process;
+  $('autoFindBtn').onclick = () => autoFind(true);
+
+  // Say so above the table when boxes read nothing, instead of only in the log at the bottom.
+  function showReadHelp() {
+    const box = $('readHelp');
+    const rows = state.results.filter((r) => !r.error);
+    const emptyRows = rows.filter((r) => r.values.some((v) => !v));
+    if (!rows.length || !emptyRows.length) { box.hidden = true; return; }
+    const allEmpty = rows.every((r) => r.values.every((v) => !v));
+    box.innerHTML = `<div><b>${allEmpty ? 'Nothing was read from the boxes.' : `Some cells came back empty on ${emptyRows.length} of ${rows.length} drawings (marked in the table).`}</b>
+      <span>Make sure each box covers its value with a little space around it.</span>
+      ${allEmpty ? '' : '<span>Check the drawings with empty cells too (pick them in “Showing”).</span>'}
+      <span>For scanned drawings, open “Reading options”, pick the OCR language and a higher DPI, then press “Read again”.</span>
+      <span>You can also type a missing value straight into the table.</span>
+      <br><button class="btn sm" type="button" id="readHelpBack" style="margin-top:8px">← Fix the boxes</button></div>`;
+    box.hidden = false;
+    box.querySelector('#readHelpBack').onclick = () => steps.go(1);
+  }
 
   // ---------- results ----------
   const baseName = (name) => FM.splitName(name).base;
@@ -441,15 +492,32 @@
     });
   }
 
-  $('addFilesBtn').onclick = async () => { const f = await FM.choosePdfFiles(); if (f.length) addFiles(f); };
+  // Own files picked: go straight on to the drawing, with the title block found when it can be.
+  function addOwn(files) {
+    const first = !state.files.length;
+    if (state.sample) $('clearBtn').click();
+    addFiles(files);
+    if (first && state.files.length) steps.go(1);
+  }
+  $('addFilesBtn').onclick = async () => { const f = await FM.choosePdfFiles(); if (f.length) addOwn(f); };
   $('addFolderBtn').onclick = async () => {
     try {
       const f = await FM.choosePdfFolder();
-      if (f.length) addFiles(f); else toast('No PDF files in that folder.');
+      if (f.length) addOwn(f);
+      else if (f.picked) {
+        FM.log('own-folder-empty');
+        FM.dialog({
+          title: 'No PDF drawings in this folder',
+          html: '<p>That folder has no PDF files, not even in its subfolders.</p><p>Choose the folder that holds the PDF drawings themselves, or press “Add PDF files” to pick them one by one.</p>',
+          cancel: false,
+        });
+      }
     } catch (e) { toast(e.message, 'error'); }
   };
   $('clearBtn').onclick = () => {
     state.sample = false;
+    $('readHelp').hidden = true;
+    $('autoNote').hidden = true;
     $('sampleGuide').hidden = true;
     $('sampleGuide2').hidden = true;
     state.files = [];
@@ -470,6 +538,13 @@
     onEnter: (i) => {
       if (i === 1 && state.viewingId === null && state.files.length) showFile(state.files[0].id);
       if (i === 1) { view.layout(); maybeZoom(); }
+      if (i === 1) {
+        $('autoFindBtn').hidden = !!state.sample;
+        if (state.sample) $('autoNote').hidden = true;
+        const key = state.files.map((f) => f.id).join(',');
+        // once per set of own files, only while no box is drawn
+        if (!state.sample && !view.rects.length && autoTried !== key) { autoTried = key; autoFind(); }
+      }
       if (i === 2) {
         // Column names may have changed without needing a new read.
         state.labels = view.rects.map((r, k) => r.label.trim() || `Column ${k + 1}`);
