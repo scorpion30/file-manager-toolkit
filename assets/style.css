@@ -2073,12 +2073,12 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .rfi .opt { display: flex; flex-direction: column; gap: 4px; margin: 0; }
 .rfi .opt input, .rfi .opt textarea, .rfi .opt select { width: 100%; box-sizing: border-box; }
 .rfi textarea { resize: vertical; }
-.rf-editor { border: 1px solid var(--line, #e5e7eb); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.rf-editor { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
 .rf-edhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .rf-edhead b { font-size: 1.15rem; }
 .rf-check { display: grid; gap: 6px; }
 .rf-check:empty { display: none; }
-.rf-tip { margin: 0; padding: 7px 10px; border-radius: 8px; font-size: .9rem; background: var(--soft, #f3f4f6); }
+.rf-tip { margin: 0; padding: 7px 10px; border-radius: 8px; font-size: .9rem; background: var(--surface-2); }
 .rf-tip.warn { background: #fef3c7; color: #78350f; }
 .rf-tip.ok { background: #dcfce7; color: #14532d; }
 .rf-loghead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2086,9 +2086,9 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .rf-filters .chip b { margin-inline-start: 4px; }
 .rf-filters .chip.on { background: var(--accent, #2563eb); color: #fff; border-color: transparent; }
 .rf-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-.rf-table th, .rf-table td { padding: 7px 8px; border-bottom: 1px solid var(--line, #e5e7eb); text-align: start; vertical-align: top; }
+.rf-table th, .rf-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
 .rf-table tbody tr { cursor: pointer; }
-.rf-table tbody tr:hover, .rf-table tbody tr.cur { background: var(--soft, #f3f4f6); }
+.rf-table tbody tr:hover, .rf-table tbody tr.cur { background: var(--surface-2); }
 .rf-table tr.od td { color: #9b1c1c; }
 .rf-subj { max-width: 340px; }
 .rf-st { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .82rem; background: #e0e7ff; color: #3730a3; white-space: nowrap; }
@@ -2136,13 +2136,22 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .big-wrap .bt-text small { font-size: 12px; line-height: 1.3; }
 .big-wrap .bt-go { font-size: 17px; }
 .big-con { grid-template-columns: repeat(5, 1fr); }
-.big-head { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; padding-top: 14px; border-top: 1px solid var(--line, #e5e7eb); }
+.big-head { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; padding-top: 14px; border-top: 1px solid var(--border); }
 .bh-icon { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--cat-eng-soft); color: var(--cat-eng); display: grid; place-items: center; }
 .bh-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bh-text { display: flex; flex-direction: column; }
-.bh-text b { font: 800 16px Manrope, sans-serif; color: var(--text, #111827); }
+.bh-text b { font: 800 16px Manrope, sans-serif; color: var(--text); }
 [dir="rtl"] .bh-text b { font-family: inherit; }
-.bh-text small { font-size: 13px; color: var(--muted, #6b7280); }
+.bh-text small { font-size: 13px; color: var(--muted); }
 @media (max-width: 1100px) { .big-con { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 860px) { .big-wrap .big-tool { padding: 9px 12px; } .big-wrap .bt-icon { width: 32px; height: 32px; } }
 @media (max-width: 600px) { .big-wrap .big-tools, .big-con { grid-template-columns: 1fr 1fr; gap: 8px; } .big-wrap .bt-go { display: none; } .big-wrap .bt-text small { font-size: 11px; } }
+/* Home buttons: solid and calm, one colour per row (blue = everyday tools, teal = construction). No gradients. */
+#bigTools .big-tool { --c: #185fa5; background: var(--c); box-shadow: none; }
+#bigTools .big-con .big-tool { --c: #0f6e56; }
+#bigTools .big-tool:hover { background: color-mix(in srgb, var(--c) 88%, #000); box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 30%, transparent); }
+#bigTools .bt-icon { background: rgba(255, 255, 255, .16); }
+#bigTools .bt-text small { opacity: .85; }
+#bigTools .bh-icon { background: #e1f5ee; color: #0f6e56; }
+:root[data-theme="dark"] #bigTools .bh-icon { background: #085041; color: #9fe1cb; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #bigTools .bh-icon { background: #085041; color: #9fe1cb; } }
