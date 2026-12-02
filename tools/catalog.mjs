@@ -87,6 +87,7 @@ export const TOOLS = [
   { href: 'ocr.html', cat: 'optimize', icon: 'ocr', name: 'OCR PDF', desc: 'Make scanned PDFs searchable and copyable, in English and Arabic.', drop: 'pdf' },
   { href: 'crop.html', cat: 'edit', icon: 'crop', name: 'Crop PDF', desc: 'Draw the area to keep, or trim the white margins automatically.', drop: 'pdf' },
   { href: 'compare.html', cat: 'edit', icon: 'compare', name: 'Compare PDF', desc: 'Two versions laid over each other: what was removed and what was added.' },
+  { href: 'rfi-log-template.html', cat: 'eng', icon: 'rfi', name: 'RFI Log', desc: 'Track RFIs in a short form. Excel log with overdue flags, printed RFI form and email.', unique: true },
   { href: 'rename.html', cat: 'files', icon: 'rename', name: 'Rename Files', desc: 'Prefix, suffix, find and replace in hundreds of names, with undo.', drop: 'folder', unique: true },
   { href: 'edit.html', cat: 'edit', icon: 'edit', name: 'Edit PDF Text', desc: 'Replace a value inside an area, across many PDFs at once.', drop: 'pdf', unique: true },
   { href: 'list.html', cat: 'files', icon: 'list', name: 'Files to Excel', desc: 'Every file in a folder and its subfolders, listed in Excel.', drop: 'folder', unique: true },
@@ -97,7 +98,6 @@ export const TOOLS = [
   { href: 'comments.html', cat: 'eng', icon: 'comments', name: 'PDF Comments to Excel', desc: 'Review comments to an Excel response sheet, with a picture of each.', unique: true },
   { href: 'preflight.html', cat: 'eng', icon: 'preflight', name: 'Pre-flight Check', desc: 'Duplicate numbers, wrong names and missing drawings, before you send.', unique: true },
   { href: 'midp.html', cat: 'eng', icon: 'midp', name: 'MIDP Check', desc: 'A whole submission against the MIDP and TIDPs: missing, extra, wrong revisions.', unique: true },
-  { href: 'rfi-log-template.html', cat: 'eng', icon: 'rfi', name: 'RFI Log', desc: 'Track RFIs in a short form. Excel log with overdue flags, printed RFI form and email.' },
   // everyday tools (EVERYDAY categories)
   { href: 'text-case.html', cat: 'text', icon: 'textcase', name: 'Text Case Converter', desc: 'UPPERCASE, lowercase, Title Case, clean-ups, and a word and character counter.' },
   { href: 'word-counter.html', hidden: true, cat: 'text', icon: 'counter', name: 'Word Counter', desc: 'Words, characters, sentences, lines and reading time, as you type.' },

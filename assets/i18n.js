@@ -2760,6 +2760,8 @@
     [/^Shingle bundles \(([\d.,]+) per square\)$/, 'حزم الشينجل ($1 لكل square)'],
     [/^(Room|Pour|Piece|Board) (\d+)$/, (w, n) => `${({ Room: 'غرفة', Pour: 'صبة', Piece: 'قطعة', Board: 'لوح' })[w]} ${n}`],
   );
+  AR['Construction calculators'] = 'حاسبات البناء';
+  AR['Square footage, concrete, roof pitch, linear feet'] = 'المساحة والخرسانة وميل السقف والأطوال';
   // ----- RFI log (rfilog.js) -----
   Object.entries({
     'RFI Log': 'سجل RFI',
