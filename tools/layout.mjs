@@ -17,8 +17,8 @@ function header(up) {
   const cols = CATS.map((c) => {
     if (c.key === 'calc') {
       // One entry for all calculators, then its groups (CALC_GROUPS in catalog.mjs).
-      const links = `<a href="${up}${CALC_HUB}"><span class="mi cat-calc">${icon('calc')}</span>All calculators</a>` +
-        CALC_GROUPS.map((g) => `<a href="${up}${CALC_HUB}#${g.key}" class="mi-sub">${esc(g.name)}</a>`).join('');
+      const links = `<a href="${up}${CALC_HUB}"><span class="mi cat-calc">${icon('calc')}</span>Calculators</a>` +
+        CALC_GROUPS.map((g) => `<a href="${up}${g.items[0][0]}" class="mi-sub">${esc(g.name)}</a>`).join('');
       return `<div class="mega-col"><h4>${esc(c.name)}</h4>${links}</div>`;
     }
     const links = TOOLS.filter((t) => t.cat === c.key)
@@ -115,15 +115,16 @@ function grid() {
           <h3>${esc(t.name)}</h3>
           <p>${esc(t.desc)}</p>
         </a>`;
-  const calcCards = () => CALC_GROUPS.map((g) => `<a class="tool-card cat-calc calc-group-card" href="${CALC_HUB}#${g.key}" data-cat="calc" data-group="calc">
-          <span class="icon">${icon(byHref(g.items[0][0]).icon)}</span>
-          <h3>${esc(g.name)}</h3>
-          <p>${esc(g.desc)}</p>
-          <span class="cg-list">${g.items.map(([, n]) => `<span>${esc(n)}</span>`).join('')}</span>
-        </a>`).join('\n        ');
+  // One card for all calculators: it opens the VAT calculator, and the tabs on top lead to the rest.
+  const calcCards = () => `<a class="tool-card cat-calc calc-group-card" href="${CALC_HUB}" data-cat="calc" data-group="calc">
+          <span class="icon">${icon('calc')}</span>
+          <h3>Calculators</h3>
+          <p>VAT, percentages, square footage, concrete, roof pitch and linear feet.</p>
+          <span class="cg-list">${CALC_GROUPS.map((g) => `<span>${esc(g.name)}</span>`).join('')}</span>
+        </a>`;
   const sections = HOME_GROUPS.map((g) => {
     const cards = g.key === 'calc' ? calcCards() : TOOLS.filter((t) => g.cats.includes(t.cat)).map(card).join('\n        ');
-    const more = g.key === 'calc' ? `<a class="sec-more" href="${CALC_HUB}">All calculators →</a>` : '';
+    const more = '';
     return `<section class="home-sec" id="sec-${g.key}" data-group="${g.key}" aria-labelledby="h-${g.key}">
         <div class="sec-head"><h2 id="h-${g.key}">${esc(g.name)}</h2>${more}</div>
         <div class="tool-grid all-tools">

@@ -2765,6 +2765,7 @@
   // ----- all calculators under one button (calculators.html) and the home sections -----
   Object.entries({
     'All calculators': 'كل الحاسبات',
+    'VAT, percentages, square footage, concrete, roof pitch and linear feet.': 'ضريبة القيمة المضافة والنسب المئوية والمساحة والخرسانة وميل السقف والأطوال.',
     'All calculators →': 'كل الحاسبات →',
     'Business & Money': 'المال والأعمال',
     'Construction': 'المقاولات والبناء',

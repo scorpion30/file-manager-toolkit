@@ -116,7 +116,6 @@ export const TOOLS = [
   { href: 'celsius-to-fahrenheit.html', hidden: true, cat: 'units', icon: 'temp', name: 'Celsius to Fahrenheit', desc: '°C to °F and back, with the formula and a ready table.' },
   { href: 'liters-to-gallons.html', hidden: true, cat: 'units', icon: 'volume', name: 'Liters to Gallons', desc: 'Litres to US or UK gallons and back.' },
   { href: 'hijri-converter.html', hidden: true, cat: 'units', icon: 'hijri', name: 'Hijri Date Converter', desc: 'Hijri to Gregorian and back, and today’s date in both calendars.' },
-  { href: 'calculators.html', cat: 'calc', icon: 'calc', name: 'Calculators', desc: 'Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.' },
   { href: 'percentage-calculator.html', cat: 'calc', icon: 'percent', name: 'Percentage Calculator', desc: 'X% of Y, what percent, increase, decrease and discounts. Answers as you type.' },
   { href: 'vat-calculator.html', cat: 'calc', icon: 'vat', name: 'VAT Calculator', desc: 'Add VAT to a price or take it out. 5%, 14%, 15% or any rate.' },
   { href: 'square-footage-calculator.html', cat: 'calc', icon: 'sqft', name: 'Square Footage Calculator', desc: 'Rooms, L-shapes, triangles and circles in feet and inches. Waste, boxes and cost.' },
@@ -143,7 +142,7 @@ export const TOOLS = [
 
 export const byHref = (href) => TOOLS.find((t) => t.href === href);
 
-// All calculators live under one "Calculators" button (calculators.html), in these groups.
+// All calculators live under one "Calculators" button that opens the first one (VAT), with these groups as tabs on top.
 // The tab bar on every calculator page, the calculators page, the home page and the menu are built from this list.
 // To add a group (e.g. personal expenses, delivery driver earnings): add one entry here with its calculators
 // (each calculator page must also be in TOOLS above with cat: 'calc'), then run util-pages, layout and build.
@@ -159,7 +158,8 @@ export const CALC_GROUPS = [
     items: [['square-footage-calculator.html', 'Square footage'], ['concrete-calculator.html', 'Concrete'], ['roof-pitch-calculator.html', 'Roof pitch'], ['linear-feet-calculator.html', 'Linear feet']],
   },
 ];
-export const CALC_HUB = 'calculators.html';
+// The Calculators button (header, menu, home card) opens this page. calculators.html only forwards here (build.mjs).
+export const CALC_HUB = CALC_GROUPS[0].items[0][0];
 
 // The tab bar on top of every calculator page: groups side by side, each with its own tabs.
 // On phones it becomes a row of group names with the tabs of the current group under it (style.css .calc-groups).
@@ -170,5 +170,5 @@ export function calcGroupsNav(cur) {
     const tabs = g.items.map(([h, n]) => `<a href="${h}"${h === curPage ? ' aria-current="page"' : ''}>${n}</a>`).join('');
     return `<div class="cg${on ? ' on' : ''}" data-g="${g.key}"><a class="cg-name" href="${g.items[0][0]}">${g.name}</a><div class="seg calc-nav">${tabs}</div></div>`;
   }).join('');
-  return `<nav class="calc-groups" aria-label="Calculators"><a class="cg-all" href="${CALC_HUB}"${cur === CALC_HUB ? ' aria-current="page"' : ''}>${icon('calc')}<span>All calculators</span></a>${groups}</nav>`;
+  return `<nav class="calc-groups" aria-label="Calculators">${groups}</nav>`;
 }

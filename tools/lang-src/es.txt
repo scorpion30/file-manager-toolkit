@@ -1414,3 +1414,4 @@
 1413|Todas nuestras calculadoras gratis en un solo lugar, por grupo: IVA y porcentajes para negocios y dinero, y pies cuadrados, concreto, pendiente de techo y pies lineales para construcción. Sin registro, sin ventanas emergentes.
 1414|Calculadoras gratis en línea: IVA, porcentaje, pies cuadrados, concreto | File Manager Toolkit
 1415|Todas las calculadoras en un solo lugar, por grupo: IVA y porcentajes, pies cuadrados, concreto, pendiente de techo y más.
+1416|IVA, porcentajes, metros cuadrados, hormigón, pendiente de techo y pies lineales.

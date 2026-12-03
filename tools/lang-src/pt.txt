@@ -1414,3 +1414,4 @@
 1413|Todas as nossas calculadoras grátis em um só lugar, por grupo: impostos e porcentagens para negócios e dinheiro, e área, concreto, inclinação do telhado e pés lineares para construção. Sem cadastro, sem pop-ups.
 1414|Calculadoras grátis online: imposto, porcentagem, área, concreto | File Manager Toolkit
 1415|Todas as calculadoras em um só lugar, por grupo: impostos e porcentagens, área, concreto, inclinação do telhado e mais.
+1416|IVA, porcentagens, metragem quadrada, concreto, inclinação do telhado e pés lineares.

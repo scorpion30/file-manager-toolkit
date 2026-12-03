@@ -1416,7 +1416,8 @@
    "Yes. New groups are on the way. Press Feedback and tell us which calculator you need.": "Ya. Grup baru sedang disiapkan. Tekan Masukan dan beri tahu kalkulator yang Anda butuhkan.",
    "All our free calculators in one place, by group: VAT and percentages for business and money, and square footage, concrete, roof pitch and linear feet for construction. No sign-up, no pop-ups.": "Semua kalkulator gratis kami di satu tempat, per grup: PPN dan persentase untuk bisnis dan keuangan, serta luas, beton, kemiringan atap, dan kaki linear untuk konstruksi. Tanpa daftar, tanpa pop-up.",
    "Free Online Calculators: VAT, Percentage, Square Footage, Concrete | File Manager Toolkit": "Kalkulator Online Gratis: PPN, Persentase, Luas, Beton | File Manager Toolkit",
-   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "Semua kalkulator di satu tempat, per grup: PPN dan persentase, luas, beton, kemiringan atap, dan lainnya."
+   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "Semua kalkulator di satu tempat, per grup: PPN dan persentase, luas, beton, kemiringan atap, dan lainnya.",
+   "VAT, percentages, square footage, concrete, roof pitch and linear feet.": "PPN, persentase, luas, beton, kemiringan atap, dan kaki linear."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

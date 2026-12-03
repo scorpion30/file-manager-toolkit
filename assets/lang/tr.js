@@ -1416,7 +1416,8 @@
    "Yes. New groups are on the way. Press Feedback and tell us which calculator you need.": "Evet. Yeni gruplar yolda. Görüş düğmesine basın ve hangi hesap makinesine ihtiyacınız olduğunu yazın.",
    "All our free calculators in one place, by group: VAT and percentages for business and money, and square footage, concrete, roof pitch and linear feet for construction. No sign-up, no pop-ups.": "Tüm ücretsiz hesap makinelerimiz tek yerde, gruplara ayrılmış: iş ve para için KDV ve yüzdeler, inşaat için alan, beton, çatı eğimi ve doğrusal feet. Kayıt yok, açılır pencere yok.",
    "Free Online Calculators: VAT, Percentage, Square Footage, Concrete | File Manager Toolkit": "Ücretsiz Online Hesap Makineleri: KDV, Yüzde, Alan, Beton | File Manager Toolkit",
-   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "Tüm hesap makineleri tek yerde, gruplara ayrılmış: KDV ve yüzdeler, alan, beton, çatı eğimi ve daha fazlası."
+   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "Tüm hesap makineleri tek yerde, gruplara ayrılmış: KDV ve yüzdeler, alan, beton, çatı eğimi ve daha fazlası.",
+   "VAT, percentages, square footage, concrete, roof pitch and linear feet.": "KDV, yüzdeler, metrekare, beton, çatı eğimi ve doğrusal ölçü."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

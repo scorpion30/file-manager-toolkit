@@ -1414,3 +1414,4 @@
 1413|Semua kalkulator gratis kami di satu tempat, per grup: PPN dan persentase untuk bisnis dan keuangan, serta luas, beton, kemiringan atap, dan kaki linear untuk konstruksi. Tanpa daftar, tanpa pop-up.
 1414|Kalkulator Online Gratis: PPN, Persentase, Luas, Beton | File Manager Toolkit
 1415|Semua kalkulator di satu tempat, per grup: PPN dan persentase, luas, beton, kemiringan atap, dan lainnya.
+1416|PPN, persentase, luas, beton, kemiringan atap, dan kaki linear.

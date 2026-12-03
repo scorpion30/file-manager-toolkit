@@ -1414,3 +1414,4 @@
 1413|Tüm ücretsiz hesap makinelerimiz tek yerde, gruplara ayrılmış: iş ve para için KDV ve yüzdeler, inşaat için alan, beton, çatı eğimi ve doğrusal feet. Kayıt yok, açılır pencere yok.
 1414|Ücretsiz Online Hesap Makineleri: KDV, Yüzde, Alan, Beton | File Manager Toolkit
 1415|Tüm hesap makineleri tek yerde, gruplara ayrılmış: KDV ve yüzdeler, alan, beton, çatı eğimi ve daha fazlası.
+1416|KDV, yüzdeler, metrekare, beton, çatı eğimi ve doğrusal ölçü.

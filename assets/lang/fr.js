@@ -1416,7 +1416,8 @@
    "Yes. New groups are on the way. Press Feedback and tell us which calculator you need.": "Oui. De nouveaux groupes arrivent. Appuyez sur Avis et dites-nous de quelle calculatrice vous avez besoin.",
    "All our free calculators in one place, by group: VAT and percentages for business and money, and square footage, concrete, roof pitch and linear feet for construction. No sign-up, no pop-ups.": "Toutes nos calculatrices gratuites au même endroit, par groupe : TVA et pourcentages pour le commerce et l'argent, surface, béton, pente de toit et pieds linéaires pour la construction. Sans inscription, sans pop-up.",
    "Free Online Calculators: VAT, Percentage, Square Footage, Concrete | File Manager Toolkit": "Calculatrices gratuites en ligne : TVA, pourcentage, surface, béton | File Manager Toolkit",
-   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "Toutes les calculatrices au même endroit, par groupe : TVA et pourcentages, surface, béton, pente de toit et plus."
+   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "Toutes les calculatrices au même endroit, par groupe : TVA et pourcentages, surface, béton, pente de toit et plus.",
+   "VAT, percentages, square footage, concrete, roof pitch and linear feet.": "TVA, pourcentages, surface, béton, pente de toit et mètres linéaires."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],

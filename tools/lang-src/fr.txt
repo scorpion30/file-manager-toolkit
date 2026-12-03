@@ -1414,3 +1414,4 @@
 1413|Toutes nos calculatrices gratuites au même endroit, par groupe : TVA et pourcentages pour le commerce et l'argent, surface, béton, pente de toit et pieds linéaires pour la construction. Sans inscription, sans pop-up.
 1414|Calculatrices gratuites en ligne : TVA, pourcentage, surface, béton | File Manager Toolkit
 1415|Toutes les calculatrices au même endroit, par groupe : TVA et pourcentages, surface, béton, pente de toit et plus.
+1416|TVA, pourcentages, surface, béton, pente de toit et mètres linéaires.

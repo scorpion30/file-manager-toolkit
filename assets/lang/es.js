@@ -1416,7 +1416,8 @@
    "Yes. New groups are on the way. Press Feedback and tell us which calculator you need.": "Sí. Vienen nuevos grupos. Pulsa Opinión y dinos qué calculadora necesitas.",
    "All our free calculators in one place, by group: VAT and percentages for business and money, and square footage, concrete, roof pitch and linear feet for construction. No sign-up, no pop-ups.": "Todas nuestras calculadoras gratis en un solo lugar, por grupo: IVA y porcentajes para negocios y dinero, y pies cuadrados, concreto, pendiente de techo y pies lineales para construcción. Sin registro, sin ventanas emergentes.",
    "Free Online Calculators: VAT, Percentage, Square Footage, Concrete | File Manager Toolkit": "Calculadoras gratis en línea: IVA, porcentaje, pies cuadrados, concreto | File Manager Toolkit",
-   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "Todas las calculadoras en un solo lugar, por grupo: IVA y porcentajes, pies cuadrados, concreto, pendiente de techo y más."
+   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "Todas las calculadoras en un solo lugar, por grupo: IVA y porcentajes, pies cuadrados, concreto, pendiente de techo y más.",
+   "VAT, percentages, square footage, concrete, roof pitch and linear feet.": "IVA, porcentajes, metros cuadrados, hormigón, pendiente de techo y pies lineales."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],

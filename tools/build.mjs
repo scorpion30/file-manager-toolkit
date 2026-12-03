@@ -40,7 +40,7 @@ const CORE = new Set(['index.html', 'merge.html', 'compress.html', 'pdf-to-word.
   'crop.html', 'compare.html', 'remove-bg.html',
   'text-case.html', 'word-counter.html', 'unit-converter.html', 'kg-to-lbs.html', 'cm-to-inches.html', 'meters-to-feet.html', 'km-to-miles.html',
   'sqm-to-sqft.html', 'feddan-to-sqm.html', 'celsius-to-fahrenheit.html', 'liters-to-gallons.html', 'hijri-converter.html', 'qr-code.html',
-  'percentage-calculator.html', 'vat-calculator.html', 'invoice-generator.html', 'password-generator.html', 'calculators.html']);
+  'percentage-calculator.html', 'vat-calculator.html', 'invoice-generator.html', 'password-generator.html']);
 const LOCALE = { en: 'en_US', ar: 'ar_AR', ...LANGS };
 const FONTS = { ar: 'Noto+Sans+Arabic', hi: 'Noto+Sans+Devanagari' };
 const langsOf = (file) => ['en', 'ar', ...(CORE.has(file) ? Object.keys(LANGS) : [])];
@@ -246,14 +246,6 @@ const PAGES = [
     ar: {
       title: `تحويل التاريخ من هجري إلى ميلادي والعكس | ${BRAND}`, name: 'تحويل التاريخ الهجري', pitch: 'هجري وميلادي، وتاريخ النهارده بالتقويمين',
       desc: 'حوّل التاريخ من هجري لميلادي ومن ميلادي لهجري بتقويم أم القرى، واعرف تاريخ النهارده هجري ويوم الأسبوع. مجاني.',
-    },
-  },
-  {
-    file: 'calculators.html', cat: 'qa',
-    en: { title: `Free Online Calculators: VAT, Percentage, Square Footage, Concrete | ${BRAND}`, name: 'Calculators', pitch: 'Every calculator in one place, by group' },
-    ar: {
-      title: `حاسبات مجانية: ضريبة القيمة المضافة، النسبة المئوية، المساحة، الخرسانة | ${BRAND}`, name: 'الحاسبات', pitch: 'كل الحاسبات في مكان واحد، مقسّمة لمجموعات',
-      desc: 'كل الحاسبات المجانية في مكان واحد: ضريبة القيمة المضافة والنسبة المئوية للمال والأعمال، والمساحة والخرسانة وميل السقف والأطوال للمقاولات والبناء. من غير تسجيل ومن غير إعلانات فوق الحاسبة.',
     },
   },
   {
@@ -972,6 +964,19 @@ for (const page of PAGES) {
 }
 sitemap.push('</urlset>', '');
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap.join('\n'));
+// calculators.html (the old "all calculators" page) now just opens the first calculator, VAT, in the same language.
+// Kept so links and search results that point to it still work.
+for (const l of ['en', 'ar', ...Object.keys(LANGS)]) {
+  const dir = l === 'en' ? ROOT : path.join(ROOT, l);
+  fs.writeFileSync(path.join(dir, 'calculators.html'), `<!DOCTYPE html>
+<html lang="${l}"><head><meta charset="utf-8"><title>Calculators</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="${urlOf('vat-calculator.html', l)}">
+<meta http-equiv="refresh" content="0; url=vat-calculator.html">
+<script>location.replace('vat-calculator.html' + location.search)</script>
+</head><body><p><a href="vat-calculator.html">Open the calculators</a></p></body></html>
+`);
+}
 // robots.txt: everyone may crawl. The AI crawlers are also named one by one, so it is clear they are welcome
 // (ChatGPT, Claude, Perplexity, Gemini, Copilot/Bing, Apple, Grok, DeepSeek, Meta, and Common Crawl, which many models learn from).
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai',

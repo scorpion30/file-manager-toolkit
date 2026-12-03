@@ -1416,7 +1416,8 @@
    "Yes. New groups are on the way. Press Feedback and tell us which calculator you need.": "हाँ। नए ग्रुप आ रहे हैं। फ़ीडबैक दबाइए और बताइए आपको कौन-सा कैलकुलेटर चाहिए।",
    "All our free calculators in one place, by group: VAT and percentages for business and money, and square footage, concrete, roof pitch and linear feet for construction. No sign-up, no pop-ups.": "हमारे सभी मुफ़्त कैलकुलेटर एक जगह, ग्रुप के हिसाब से: बिज़नेस और पैसे के लिए VAT और प्रतिशत, और निर्माण के लिए स्क्वेयर फ़ुटेज, कंक्रीट, छत का ढलान और लीनियर फ़ीट। बिना साइन-अप, बिना पॉप-अप।",
    "Free Online Calculators: VAT, Percentage, Square Footage, Concrete | File Manager Toolkit": "मुफ़्त ऑनलाइन कैलकुलेटर: VAT, प्रतिशत, स्क्वेयर फ़ुटेज, कंक्रीट | File Manager Toolkit",
-   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "सभी कैलकुलेटर एक जगह, ग्रुप के हिसाब से: VAT और प्रतिशत, स्क्वेयर फ़ुटेज, कंक्रीट, छत का ढलान और भी बहुत कुछ।"
+   "Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.": "सभी कैलकुलेटर एक जगह, ग्रुप के हिसाब से: VAT और प्रतिशत, स्क्वेयर फ़ुटेज, कंक्रीट, छत का ढलान और भी बहुत कुछ।",
+   "VAT, percentages, square footage, concrete, roof pitch and linear feet.": "वैट, प्रतिशत, स्क्वायर फुटेज, कंक्रीट, छत का ढलान और लीनियर फीट।"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],
