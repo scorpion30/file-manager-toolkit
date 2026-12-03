@@ -313,6 +313,14 @@ const PAGES = [
     },
   },
   {
+    file: 'punch-list-template.html', cat: 'qa',
+    en: { title: `Free Punch List Template: Photos, One List per Trade, Excel and PDF | ${BRAND}`, name: 'Punch List', pitch: 'Punch list with phone photos, one list per trade, Excel and PDF' },
+    ar: {
+      title: `قائمة ملاحظات التسليم (Punch List) مجانية: صور، قائمة لكل مقاول، Excel وPDF | ${BRAND}`, name: 'قائمة ملاحظات التسليم', pitch: 'ملاحظات الموقع بصور الموبايل، قائمة لكل مقاول، Excel وPDF',
+      desc: 'لف في الموقع وسجّل كل ملاحظة من الموبايل بالصورة. اطبع قائمة لكل مقاول، ونزّل شيت Excel فيه الصور والمتأخر، ومتقفلش الملاحظة غير بعد ما حد يراجعها. مجاني ومن غير تسجيل.',
+    },
+  },
+  {
     file: 'submittal-log-template.html', cat: 'qa',
     en: { title: `Free Submittal Log Template: Register with Submit-By and Order-By Dates | ${BRAND}`, name: 'Submittal Register', pitch: 'Submittal log that works back from the site date to submit-by and order-by' },
     ar: {

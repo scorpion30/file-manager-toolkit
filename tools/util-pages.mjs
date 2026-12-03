@@ -513,7 +513,77 @@ function subBody() {
     </section>`;
 }
 
-const rfiLinks = linkRow('More tools for project documents', [['guides/document-transmittal-template-excel.html', 'Transmittal template'], ['guides/drawing-register-template-excel.html', 'Drawing register template'], ['comments.html', 'PDF Comments to Excel'], ['preflight.html', 'Pre-flight Check'], ['list.html', 'Files to Excel']]);
+// ------------------------------------------------------------------ Punch list (punchlist.js)
+function punchBody() {
+  const inp = (id, l, extra = '') => `<label class="opt"><span class="opt-label">${l}</span><input type="text" id="${id}" dir="auto" autocomplete="off"${extra}></label>`;
+  const dt = (id, l) => `<label class="opt"><span class="opt-label">${l}</span><input type="date" id="${id}"></label>`;
+  const sel = (id, l, opts) => `<label class="opt"><span class="opt-label">${l}</span><select id="${id}">${opts.map((o) => `<option value="${o}">${o}</option>`).join('')}</select></label>`;
+  return `<section class="panel util-box rfi pl" data-punch>
+      <details class="rf-proj" open><summary>Project details</summary>
+        <div class="rf-grid">
+          ${inp('plProj', 'Project name')}${inp('plProjNo', 'Project number (optional)')}
+          ${inp('plBy', 'Inspected by')}
+          <label class="opt"><span class="opt-label">Days to fix (default)</span><input type="text" id="plDays" value="7" inputmode="numeric" dir="ltr"></label>
+        </div>
+      </details>
+      <div class="rf-editor" id="plEditor">
+        <div class="rf-edhead"><b id="plNo" dir="ltr" translate="no">#001</b><button type="button" class="btn ghost sm" id="plNew">+ New item</button></div>
+        <div class="rf-grid">
+          ${inp('plLoc', 'Location (level, room, gridline)', ' list="plLocList" placeholder="Level 2, Room 204"')}
+          ${inp('plTrade', 'Trade / who fixes it', ' list="plTradeList"')}
+        </div>
+        <label class="opt"><span class="opt-label">What is wrong?</span><textarea id="plDesc" rows="2" dir="auto" placeholder="Door 204 does not latch, strike plate misaligned"></textarea></label>
+        <label class="opt"><span class="opt-label">What should be done? (optional)</span><input type="text" id="plFix" dir="auto" autocomplete="off"></label>
+        <div class="rf-grid rf-grid3">
+          ${sel('plPri', 'Priority', ['Normal', 'High', 'Low'])}
+          ${dt('plFound', 'Date found')}
+          ${dt('plDue', 'Fix by')}
+        </div>
+        <div class="pl-photos">
+          <div class="pl-thumbs" id="plThumbs"></div>
+          <label class="btn" id="plPhotoBtn"><input type="file" id="plPhoto" accept="image/*" capture="environment" multiple hidden>📷 <span>Add photo</span></label>
+        </div>
+        <div id="plCheck" class="rf-check" aria-live="polite"></div>
+        <details class="rf-answer" id="plClose"><summary>Fixed and checked</summary>
+          <div class="pl-flow" id="plFlow"></div>
+          <div class="rf-grid rf-grid3">${dt('plFixed', 'Date fixed')}${inp('plVer', 'Checked by (name)')}${dt('plVerDate', 'Date checked')}</div>
+          <label class="opt"><span class="opt-label">Notes</span><textarea id="plNotes" rows="2" dir="auto"></textarea></label>
+        </details>
+        <div class="bc-actions">
+          <button type="button" class="btn primary" id="plSave">Add to the list</button>
+          <label class="pl-keep"><input type="checkbox" id="plKeep" checked> Keep location and trade for the next item</label>
+          <button type="button" class="btn ghost" id="plDel" hidden>Delete</button>
+        </div>
+      </div>
+      <div class="rf-log">
+        <div class="rf-loghead"><h2>Punch list</h2>
+          <div class="chips rf-filters">
+            <button type="button" class="chip" data-f="all">All <b>0</b></button>
+            <button type="button" class="chip" data-f="open">Open items <b>0</b></button>
+            <button type="button" class="chip" data-f="check">Ready to check <b>0</b></button>
+            <button type="button" class="chip" data-f="late">Overdue <b>0</b></button>
+            <button type="button" class="chip" data-f="done">Closed <b>0</b></button>
+          </div>
+        </div>
+        <label class="opt pl-tradef"><span class="opt-label">Trade</span><select id="plTradeF"><option value="">All trades</option></select></label>
+        <p class="hint" id="plEmpty">No items yet. Walk the site and add each item above (a photo from your phone helps), or <a href="#" id="plExampleLink">see an example</a>.</p>
+        <div class="table-wrap" id="plTableWrap" hidden><table class="rf-table"><thead><tr><th>#</th><th>Item</th><th>Trade</th><th>Fix by</th><th>Status</th></tr></thead><tbody id="plRows"></tbody></table></div>
+        <div class="bc-actions">
+          <button type="button" class="btn primary" id="plXlsx">Download Excel (with photos)</button>
+          <button type="button" class="btn" id="plPrintTrade">Print one list per trade (PDF)</button>
+          <button type="button" class="btn" id="plPrintAll">Print the full list (PDF)</button>
+          <button type="button" class="btn" id="plOpen">Open an Excel list</button><input type="file" id="plFile" accept=".xlsx" hidden>
+          <button type="button" class="btn ghost" id="plExample">Example</button>
+          <button type="button" class="btn ghost" id="plReset">Start over</button>
+        </div>
+        <p class="hint">Your list and photos stay in this browser, on this device. Nothing is uploaded. Download the Excel or the PDF to share it.</p>
+      </div>
+      <datalist id="plTradeList"><option value="General contractor"><option value="Drywall"><option value="Painting"><option value="Electrical"><option value="Plumbing"><option value="HVAC"><option value="Doors &amp; hardware"><option value="Flooring"><option value="Carpentry"><option value="Glazing"><option value="Roofing"><option value="Concrete"><option value="Landscaping"><option value="Cleaning"></datalist>
+      <datalist id="plLocList"></datalist>
+    </section>`;
+}
+
+const rfiLinks = linkRow('More tools for project documents', [['punch-list-template.html', 'Punch List'], ['rfi-log-template.html', 'RFI Log'], ['submittal-log-template.html', 'Submittal Register'], ['guides/document-transmittal-template-excel.html', 'Transmittal template'], ['guides/drawing-register-template-excel.html', 'Drawing register template'], ['comments.html', 'PDF Comments to Excel'], ['preflight.html', 'Pre-flight Check'], ['list.html', 'Files to Excel']]);
 
 // ------------------------------------------------------------------ calculators page (one button for all calculators)
 function hubBody() {
@@ -896,6 +966,23 @@ const PAGES = [
       ['How do I keep the log and the emails in step?', 'Use “Copy as email”. The subject line starts with the RFI number, so every reply in the thread carries it, and you can find the email from the log and the log from the email.'],
       ['Can I continue a log I already have in Excel?', 'Yes. Press “Open an Excel log” and choose the file. It reads the log you downloaded here, and most other RFI logs with headers like Subject, Question, Sent to and Status.'],
       ['Is it free? Where is my data?', 'Free, no email, no sign-up, no limit on the number of RFIs. The log stays in your browser on this device and is never uploaded. Download the Excel to share it with your team.'],
+    ],
+  },
+  {
+    file: 'punch-list-template.html', script: 'punchlist.js', cat: 'eng', icon: 'punch',
+    title: 'Free Punch List Template: Photos, One List per Trade, Excel and PDF',
+    desc: 'Walk the site and add punch items from your phone with photos. Get one printed list per trade, an Excel punch list with the photos in it and overdue flags, and close items only after they are checked. Free, no sign-up.',
+    h1: 'Punch List', sub: 'Add each item on the walk, with a photo from your phone. Send every trade its own list. Close items only after someone checks the fix.',
+    body: punchBody(), extra: rfiLinks,
+    howto: ['<b>Walk the site and add each item</b>: where it is, what is wrong and which trade fixes it. Take the photo right there, so it is attached to the right item. The location and trade stay filled in for the next item in the same room.', '<b>Print one list per trade</b> (each trade gets its own pages, with the photos), or download the Excel punch list with the photos inside it.', '<b>When a trade says it is fixed</b>, mark it “Ready to check”. An item is closed only when someone types their name as the person who checked it.'],
+    faq: [
+      ['What is a punch list?', 'A list of the work that is not finished or not right near the end of a construction project: damaged finishes, missing trim, doors that do not latch, fixtures that do not work. Each item says where it is, what is wrong, who fixes it and by when. The project is not closed out until the list is done.'],
+      ['Why add photos from the phone while walking?', 'Because the usual way loses time twice: notes on paper are typed up again at the desk, and the photos are matched to the items from memory. Here you take the photo on the item itself, so it can never end up on the wrong line, and it goes into the printed list and the Excel.'],
+      ['Why one list per trade?', 'The painter does not need the electrician’s items. “Print one list per trade” gives each trade its own pages with only its items and photos, and a sign-off line. Hand it over or send the PDF.'],
+      ['Why can I not close an item without a name?', 'An item a trade calls fixed is not closed yet. It goes to “Ready to check”, and it closes only when someone types their name as the person who checked the fix. That stops items being closed on someone’s word and coming back at the final walkthrough.'],
+      ['Does the Excel keep working after I download it?', 'Yes. Days open and the overdue flag are Excel formulas, so they update every day. Status and priority have drop-down lists, overdue rows turn red, and a Summary sheet counts open, ready to check, overdue and closed items for each trade. Each item’s first photo is inside the sheet. No macros.'],
+      ['Does it work on a phone and on site without signal?', 'Yes. The page works on a phone, the camera button takes the photo directly, and after the first visit it keeps working offline. Everything is saved in the phone’s browser as you go.'],
+      ['Is it free? Where are my photos?', 'Free, no email, no sign-up, no limit on items or photos. The list and the photos stay in your browser on this device and are never uploaded. Download the Excel or the PDF to share them.'],
     ],
   },
   {
