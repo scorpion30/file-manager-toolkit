@@ -1372,3 +1372,45 @@
 1371|Pour les plans scannés, ouvrez « Options de lecture », choisissez la langue OCR et un DPI plus élevé, puis appuyez sur « Relire ».
 1372|Vous pouvez aussi saisir une valeur manquante directement dans le tableau.
 1373|← Corriger les cadres
+1374|Registre RFI
+1375|Registre des soumissions
+1376|Toutes les calculatrices
+1377|Commerce et argent
+1378|Construction
+1379|Les plus utilisés
+1380|Fichiers et dossiers
+1381|Suivez les RFI avec un formulaire court. Registre Excel avec alertes de retard, formulaire RFI imprimable et e-mail.
+1382|Registre des soumissions qui part de la date de chantier pour donner la date limite de soumission et de commande. Excel avec révisions.
+1383|Toutes les calculatrices →
+1384|Prix, TVA, remises et pourcentages.
+1385|Quantités de chantier en pieds et pouces ou en mètres.
+1386|Surface
+1387|Béton
+1388|Pente de toit
+1389|Pieds linéaires
+1390|Calculateur de surface
+1391|Calculateur de béton
+1392|Calculateur de pente de toit
+1393|Calculateur de pieds linéaires
+1394|À propos
+1395|Politique de confidentialité
+1396|Toutes les calculatrices au même endroit. Choisissez un groupe, puis une calculatrice.
+1397|Pièces, formes en L, triangles et cercles en pieds et pouces. Pertes, boîtes et coût.
+1398|Dalles, semelles, poteaux et escaliers dans une seule commande. Yards, sacs et pertes.
+1399|Pente, angle, longueur de chevron avec et sans débord, carrés et paquets.
+1400|Longueur totale, planches à acheter avec plan de coupe, et board feet.
+1401|Besoin d'une autre calculatrice ?
+1402|Dites-nous ce que vous calculez à la main. Les calculatrices les plus demandées seront créées en premier.
+1403|Comment utiliser les calculatrices
+1404|Choisissez un groupe
+1405| : Commerce et argent ou Construction.
+1406|Ouvrez une calculatrice
+1407|. Les onglets en haut mènent aux autres calculatrices du même groupe.
+1408|. Les résultats s'affichent pendant la saisie, et rien n'est envoyé.
+1409|Les calculatrices sont-elles gratuites ?
+1410|Oui. Gratuites, sans inscription et sans limite. Elles fonctionnent dans votre navigateur, même hors ligne une fois la page chargée.
+1411|Allez-vous ajouter d'autres calculatrices ?
+1412|Oui. De nouveaux groupes arrivent. Appuyez sur Avis et dites-nous de quelle calculatrice vous avez besoin.
+1413|Toutes nos calculatrices gratuites au même endroit, par groupe : TVA et pourcentages pour le commerce et l'argent, surface, béton, pente de toit et pieds linéaires pour la construction. Sans inscription, sans pop-up.
+1414|Calculatrices gratuites en ligne : TVA, pourcentage, surface, béton | File Manager Toolkit
+1415|Toutes les calculatrices au même endroit, par groupe : TVA et pourcentages, surface, béton, pente de toit et plus.

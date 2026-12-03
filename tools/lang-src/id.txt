@@ -1372,3 +1372,45 @@
 1371|Untuk gambar hasil pindai, buka “Opsi pembacaan”, pilih bahasa OCR dan DPI lebih tinggi, lalu tekan “Baca ulang”.
 1372|Anda juga bisa mengetik nilai yang hilang langsung di tabel.
 1373|← Perbaiki kotak
+1374|Log RFI
+1375|Register Submittal
+1376|Semua kalkulator
+1377|Bisnis & Keuangan
+1378|Konstruksi
+1379|Paling sering dipakai
+1380|File & folder
+1381|Lacak RFI dengan formulir singkat. Log Excel dengan tanda terlambat, formulir RFI cetak, dan email.
+1382|Log submittal yang menghitung mundur dari tanggal di lapangan ke batas akhir kirim dan pesan. Excel dengan revisi.
+1383|Semua kalkulator →
+1384|Harga, PPN, diskon, dan persentase.
+1385|Kuantitas lapangan dalam kaki dan inci atau meter.
+1386|Luas
+1387|Beton
+1388|Kemiringan atap
+1389|Kaki linear
+1390|Kalkulator Luas (Kaki Persegi)
+1391|Kalkulator Beton
+1392|Kalkulator Kemiringan Atap
+1393|Kalkulator Kaki Linear
+1394|Tentang kami
+1395|Kebijakan Privasi
+1396|Semua kalkulator di satu tempat. Pilih grup, lalu kalkulatornya.
+1397|Ruangan, bentuk L, segitiga, dan lingkaran dalam kaki dan inci. Sisa bahan, dus, dan biaya.
+1398|Pelat, pondasi, kolom, dan tangga dalam satu pesanan. Yard, sak, dan sisa bahan.
+1399|Kemiringan, sudut, panjang kasau dengan dan tanpa overstek, square dan bundel.
+1400|Panjang total, papan yang dibeli dengan daftar potong, dan board feet.
+1401|Butuh kalkulator lain?
+1402|Beri tahu kami apa yang masih Anda hitung manual. Kalkulator yang paling banyak diminta dibuat lebih dulu.
+1403|Cara memakai kalkulator
+1404|Pilih grup
+1405|: Bisnis & Keuangan atau Konstruksi.
+1406|Buka kalkulator
+1407|. Tab di atas membawa Anda ke kalkulator lain di grup yang sama.
+1408|. Hasil muncul saat Anda mengetik, dan tidak ada yang dikirim.
+1409|Apakah kalkulatornya gratis?
+1410|Ya. Gratis, tanpa daftar dan tanpa batas. Berjalan di browser Anda, bahkan offline setelah halaman dimuat.
+1411|Apakah akan ada kalkulator lain?
+1412|Ya. Grup baru sedang disiapkan. Tekan Masukan dan beri tahu kalkulator yang Anda butuhkan.
+1413|Semua kalkulator gratis kami di satu tempat, per grup: PPN dan persentase untuk bisnis dan keuangan, serta luas, beton, kemiringan atap, dan kaki linear untuk konstruksi. Tanpa daftar, tanpa pop-up.
+1414|Kalkulator Online Gratis: PPN, Persentase, Luas, Beton | File Manager Toolkit
+1415|Semua kalkulator di satu tempat, per grup: PPN dan persentase, luas, beton, kemiringan atap, dan lainnya.

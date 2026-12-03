@@ -3,7 +3,8 @@
  * Favourites are kept in this browser only (localStorage). */
 (() => {
   'use strict';
-  const groups = { unique: 1, organize: 1, optimize: 1, convert: 1, edit: 1, security: 1, files: 1, eng: 1, text: 1, units: 1, calc: 1, generate: 1, pdf: 'organize', review: 'eng' };
+  // Filters: the home sections (data-group on each card) and, for old links like ./#organize, the tool categories (data-cat).
+  const groups = { unique: 1, pdf: 1, convert: 1, files: 1, eng: 1, calc: 1, everyday: 1, organize: 1, optimize: 1, edit: 1, security: 1, text: 1, units: 1, generate: 1, review: 'eng' };
   const KEY = 'fm-favs';
   const ar = document.documentElement.lang === 'ar';
   let filter = 'all';
@@ -24,23 +25,17 @@
       const card = w.querySelector('.tool-card');
       const href = card.getAttribute('href');
       const cat = card.dataset.cat;
-      const okFilter = filter === 'all' || filter === cat || (filter === 'fav' && favs.includes(href)) || (filter === 'unique' && card.dataset.unique);
+      const okFilter = filter === 'all' || filter === cat || filter === card.dataset.group || (filter === 'fav' && favs.includes(href)) || (filter === 'unique' && card.dataset.unique);
       const okSearch = !q || norm(card.innerText).includes(q);
       const show = okFilter && okSearch && !(filter !== 'all' && cat === 'request');
       w.hidden = !show;
       if (show) shown++;
     });
-    // Hide the "Only on File Manager Toolkit" column when none of its tools match.
-    document.querySelectorAll('.only-here-col, .everyday').forEach((col) => {
-      col.hidden = !col.querySelector('.tool-wrap:not([hidden])');
-      const split = col.closest('.tools-split');
-      const main = split?.querySelector('.main-tools');
-      if (main) main.hidden = !main.querySelector('.tool-wrap:not([hidden])');
-      split?.classList.toggle('one-col', col.hidden || !!main?.hidden);
-    });
-    // The three big everyday buttons only show on the full list, not while filtering or searching.
-    const big = document.getElementById('bigTools');
-    if (big) big.hidden = filter !== 'all' || !!q;
+    // Hide a home section when none of its tools match.
+    document.querySelectorAll('.home-sec').forEach((sec) => { sec.hidden = !sec.querySelector('.tool-wrap:not([hidden])'); });
+    // "Most used" only shows on the full list, not while filtering or searching.
+    const top = document.getElementById('topTools');
+    if (top) top.hidden = filter !== 'all' || !!q;
     const none = document.getElementById('noResults');
     if (none) none.hidden = shown > 0;
     if (q && !shown) reportMiss();
@@ -133,7 +128,7 @@
   const log = (k) => { try { window.FMlog && window.FMlog(k); } catch { /* ignore */ } };
 
   function wireCardDrop() {
-    const cards = [...document.querySelectorAll('.hx-cards .hx-card[data-drop], .all-tools .tool-card[data-drop]')];
+    const cards = [...document.querySelectorAll('.top-card[data-drop], .all-tools .tool-card[data-drop]')];
     if (!cards.length) return;
     const supported = typeof DataTransferItem !== 'undefined' && 'getAsFileSystemHandle' in DataTransferItem.prototype;
     const hasFiles = (e) => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes('Files');
@@ -146,7 +141,7 @@
       tip.className = 'hx-droptip';
       tip.innerHTML = T('<b>Tip:</b> drag a folder from your computer onto a card to open it straight in that tool.',
         '<b>نصيحة:</b> اسحب فولدر من جهازك وارميه على أي كارت، يفتح على طول في الأداة دي.');
-      (document.querySelector('.tools-split') || document.querySelector('.all-tools')).after(tip);
+      document.querySelector('.top-grid')?.after(tip);
     }
 
     cards.forEach((card) => {

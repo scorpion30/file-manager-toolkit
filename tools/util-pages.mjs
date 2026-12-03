@@ -3,7 +3,7 @@
 // Edit the page text here, not in the .html files (they are overwritten).
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { CATS, icon } from './catalog.mjs';
+import { CATS, icon, byHref, CALC_GROUPS, CALC_HUB, calcGroupsNav } from './catalog.mjs';
 
 const catName = (k) => CATS.find((c) => c.key === k).name;
 const sb = {}; sb.globalThis = sb; vm.createContext(sb);
@@ -138,11 +138,8 @@ function qrBody() {
 
 const num = (id, val = '', extra = '') => `<input type="text" inputmode="decimal" id="${id}" value="${val}" dir="ltr" translate="no" autocomplete="off"${extra}>`;
 
-// Percentage and VAT are two pages shown as one "Calculators" tool with link tabs on top.
-function calcNav(cur) {
-  const L = [['percentage-calculator.html', 'Percentage'], ['vat-calculator.html', 'VAT']];
-  return `<nav class="seg calc-nav" aria-label="Calculators">${L.map(([h, n]) => h === cur ? `<a href="${h}" aria-current="page">${n}</a>` : `<a href="${h}">${n}</a>`).join('')}</nav>`;
-}
+// Every calculator page starts with the grouped tab bar (groups are in tools/catalog.mjs CALC_GROUPS).
+const calcNav = (cur) => calcGroupsNav(cur);
 function percentBody() {
   const card = (k, q, out = '') => `<div class="pc-card" data-pc="${k}"><p class="pc-q">${q}</p><output class="pc-out" id="pc-${k}" role="status">${out}</output></div>`;
   return `${calcNav('percentage-calculator.html')}
@@ -275,10 +272,7 @@ function vatCountry(o) {
 }
 
 // ------------------------------------------------------------------ construction calculators (buildcalc.js)
-function bcNav(cur) {
-  const L = [['square-footage-calculator.html', 'Square footage'], ['concrete-calculator.html', 'Concrete'], ['roof-pitch-calculator.html', 'Roof pitch'], ['linear-feet-calculator.html', 'Linear feet']];
-  return `<nav class="seg calc-nav bc-nav" aria-label="Construction calculators">${L.map(([h, n]) => h === cur ? `<a href="${h}" aria-current="page">${n}</a>` : `<a href="${h}">${n}</a>`).join('')}</nav>`;
-}
+const bcNav = (cur) => calcGroupsNav(cur);
 const bcT = (i, m) => `<span class="bc-t" data-i="${i}" data-m="${m}">${i}</span>`;
 const bcU = (i, m) => `<span class="bc-u" data-i="${i}" data-m="${m}" translate="no">${i}</span>`;
 const bcUnits = `<div class="bc-top"><span class="opt-label">Units</span>${seg('bcUnits', [['i', 'Feet and inches', true], ['m', 'Meters']])}</div>`;
@@ -520,7 +514,45 @@ function subBody() {
 }
 
 const rfiLinks = linkRow('More tools for project documents', [['guides/document-transmittal-template-excel.html', 'Transmittal template'], ['guides/drawing-register-template-excel.html', 'Drawing register template'], ['comments.html', 'PDF Comments to Excel'], ['preflight.html', 'Pre-flight Check'], ['list.html', 'Files to Excel']]);
+
+// ------------------------------------------------------------------ calculators page (one button for all calculators)
+function hubBody() {
+  const card = (h) => { const t = byHref(h); return `<a class="tool-card cat-calc" href="${h}">
+          <span class="icon">${icon(t.icon)}</span>
+          <h3>${t.name}</h3>
+          <p>${t.desc}</p>
+        </a>`; };
+  const groups = CALC_GROUPS.map((g) => `<section class="calc-hub-group" id="${g.key}">
+      <h2>${g.name}</h2>
+      <p>${g.desc}</p>
+      <div class="tool-grid">
+        ${g.items.map(([h]) => card(h)).join('\n        ')}
+      </div>
+    </section>`).join('\n    ');
+  return `${calcGroupsNav(CALC_HUB)}
+    ${groups}
+    <section class="calc-hub-group calc-hub-ask">
+      <a class="tool-card request" href="#feedback" data-feedback="idea">
+        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+        <h3>Need another calculator?</h3>
+        <p>Tell us what you work out by hand. The most requested calculators get built next.</p>
+      </a>
+    </section>`;
+}
+
 const PAGES = [
+  {
+    file: CALC_HUB, cat: 'calc', icon: 'calc',
+    title: 'Free Online Calculators: VAT, Percentage, Square Footage, Concrete | File Manager Toolkit',
+    desc: 'All our free calculators in one place, by group: VAT and percentages for business and money, and square footage, concrete, roof pitch and linear feet for construction. No sign-up, no pop-ups.',
+    h1: 'Calculators', sub: 'Every calculator in one place. Pick a group, then a calculator.',
+    body: hubBody(),
+    howto: ['<b>Pick a group</b>: Business &amp; Money or Construction.', '<b>Open a calculator</b>. The tabs on top take you to the others in the same group.', '<b>Type your numbers</b>. Answers show as you type, and nothing is sent anywhere.'],
+    faq: [
+      ['Are the calculators free?', 'Yes. Free, with no sign-up and no limits. They work in your browser, even offline once the page has loaded.'],
+      ['Will you add more calculators?', 'Yes. New groups are on the way. Press Feedback and tell us which calculator you need.'],
+    ],
+  },
   {
     file: 'text-case.html', script: 'textcase.js', cat: 'text', icon: 'textcase',
     title: 'Text Case Converter: UPPERCASE, lowercase, Title Case, Free | File Manager Toolkit',
@@ -984,7 +1016,7 @@ function page(p) {
   const conv = p.conv;
   const body = conv ? convBody(conv) : p.body;
   const howto = p.howto || convHow;
-  const scripts = conv ? ['units-data.js', 'units.js', ...(p.extraScripts || [])] : [...(p.extraScripts || []), p.script];
+  const scripts = conv ? ['units-data.js', 'units.js', ...(p.extraScripts || [])] : [...(p.extraScripts || []), p.script].filter(Boolean);
   return `<!doctype html>
 <html lang="en" data-lang-page="en">
 <head>

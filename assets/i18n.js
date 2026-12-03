@@ -2762,6 +2762,34 @@
   );
   AR['Construction calculators'] = 'حاسبات البناء';
   AR['Square footage, concrete, roof pitch, linear feet'] = 'المساحة والخرسانة وميل السقف والأطوال';
+  // ----- all calculators under one button (calculators.html) and the home sections -----
+  Object.entries({
+    'All calculators': 'كل الحاسبات',
+    'All calculators →': 'كل الحاسبات →',
+    'Business & Money': 'المال والأعمال',
+    'Construction': 'المقاولات والبناء',
+    'Most used': 'الأكثر استخداماً',
+    'Files & folders': 'الملفات والفولدرات',
+    'Prices, VAT, discounts and percentages.': 'الأسعار والضريبة والخصومات والنسب.',
+    'Site quantities in feet and inches or meters.': 'كميات الموقع بالقدم والبوصة أو بالمتر.',
+    'Every calculator in one place. Pick a group, then a calculator.': 'كل الحاسبات في مكان واحد. اختار المجموعة، وبعدين الحاسبة.',
+    'Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.': 'كل الحاسبات في مكان واحد، مقسّمة لمجموعات: الضريبة والنسب، المساحة والخرسانة وميل السقف وغيرها.',
+    'Need another calculator?': 'محتاج حاسبة تانية؟',
+    'Tell us what you work out by hand. The most requested calculators get built next.': 'قولنا بتحسب إيه بإيدك. الحاسبات اللي تتطلب أكتر هتتعمل الأول.',
+    'How to use Calculators': 'إزاي تستخدم الحاسبات',
+    'Pick a group': 'اختار المجموعة',
+    ': Business & Money or Construction.': ': المال والأعمال أو المقاولات والبناء.',
+    'Open a calculator': 'افتح الحاسبة',
+    '. The tabs on top take you to the others in the same group.': '. التابات اللي فوق بتوديك لباقي حاسبات نفس المجموعة.',
+    '. Answers show as you type, and nothing is sent anywhere.': '. النتيجة بتظهر وأنت بتكتب، ومفيش حاجة بتتبعت لأي مكان.',
+    'Are the calculators free?': 'الحاسبات مجانية؟',
+    'Yes. Free, with no sign-up and no limits. They work in your browser, even offline once the page has loaded.': 'أيوه. مجانية، من غير تسجيل ومن غير حدود. بتشتغل في المتصفح، وكمان من غير إنترنت بعد ما الصفحة تفتح.',
+    'Will you add more calculators?': 'هتضيفوا حاسبات تانية؟',
+    'Yes. New groups are on the way. Press Feedback and tell us which calculator you need.': 'أيوه. فيه مجموعات جديدة جاية. دوس على رأيك وقولنا محتاج أنهي حاسبة.',
+    'Calculators': 'الحاسبات',
+    'About us': 'من نحن',
+    'Privacy Policy': 'سياسة الخصوصية',
+  }).forEach(([k, v]) => { if (!(k in AR)) AR[k] = v; });
   Object.entries({
     'Change case, count words': 'تغيير حالة الحروف وعدّ الكلمات',
     'Links, Wi-Fi. Never expires': 'لينكات وواي فاي. مابينتهيش',

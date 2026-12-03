@@ -57,6 +57,7 @@ const I = {
   temp: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 10v6"/>',
   volume: '<path d="M7 3h10M8 3v4l-3 5v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8l-3-5V3"/><path d="M5 14h14"/>',
   hijri: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M14.5 13.5a3 3 0 1 0 1 4.5 2.4 2.4 0 0 1-1-4.5Z"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h4"/>',
   percent: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
   vat: '<path d="M4 4h16v16l-2.5-1.5L15 20l-3-1.5L9 20l-2.5-1.5L4 20Z"/><path d="M15 8.5 9 14.5"/><circle cx="9.5" cy="9" r="1"/><circle cx="14.5" cy="14" r="1"/>',
   password: '<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/><path d="M8 15.5h.01M12 15.5h.01M16 15.5h.01"/>',
@@ -113,6 +114,7 @@ export const TOOLS = [
   { href: 'celsius-to-fahrenheit.html', hidden: true, cat: 'units', icon: 'temp', name: 'Celsius to Fahrenheit', desc: '°C to °F and back, with the formula and a ready table.' },
   { href: 'liters-to-gallons.html', hidden: true, cat: 'units', icon: 'volume', name: 'Liters to Gallons', desc: 'Litres to US or UK gallons and back.' },
   { href: 'hijri-converter.html', hidden: true, cat: 'units', icon: 'hijri', name: 'Hijri Date Converter', desc: 'Hijri to Gregorian and back, and today’s date in both calendars.' },
+  { href: 'calculators.html', cat: 'calc', icon: 'calc', name: 'Calculators', desc: 'Every calculator in one place, by group: VAT and percentages, square footage, concrete, roof pitch and more.' },
   { href: 'percentage-calculator.html', cat: 'calc', icon: 'percent', name: 'Percentage Calculator', desc: 'X% of Y, what percent, increase, decrease and discounts. Answers as you type.' },
   { href: 'vat-calculator.html', cat: 'calc', icon: 'vat', name: 'VAT Calculator', desc: 'Add VAT to a price or take it out. 5%, 14%, 15% or any rate.' },
   { href: 'square-footage-calculator.html', cat: 'calc', icon: 'sqft', name: 'Square Footage Calculator', desc: 'Rooms, L-shapes, triangles and circles in feet and inches. Waste, boxes and cost.' },
@@ -138,3 +140,33 @@ export const TOOLS = [
 ];
 
 export const byHref = (href) => TOOLS.find((t) => t.href === href);
+
+// All calculators live under one "Calculators" button (calculators.html), in these groups.
+// The tab bar on every calculator page, the calculators page, the home page and the menu are built from this list.
+// To add a group (e.g. personal expenses, delivery driver earnings): add one entry here with its calculators
+// (each calculator page must also be in TOOLS above with cat: 'calc'), then run util-pages, layout and build.
+// items: [page, short tab name]. also: other pages that show a tab as the current one (country VAT pages).
+export const CALC_GROUPS = [
+  {
+    key: 'money', name: 'Business & Money', desc: 'Prices, VAT, discounts and percentages.',
+    items: [['vat-calculator.html', 'VAT'], ['percentage-calculator.html', 'Percentage']],
+    also: { 'vat-calculator-uae.html': 'vat-calculator.html', 'vat-calculator-saudi.html': 'vat-calculator.html', 'vat-calculator-egypt.html': 'vat-calculator.html' },
+  },
+  {
+    key: 'build', name: 'Construction', desc: 'Site quantities in feet and inches or meters.',
+    items: [['square-footage-calculator.html', 'Square footage'], ['concrete-calculator.html', 'Concrete'], ['roof-pitch-calculator.html', 'Roof pitch'], ['linear-feet-calculator.html', 'Linear feet']],
+  },
+];
+export const CALC_HUB = 'calculators.html';
+
+// The tab bar on top of every calculator page: groups side by side, each with its own tabs.
+// On phones it becomes a row of group names with the tabs of the current group under it (style.css .calc-groups).
+export function calcGroupsNav(cur) {
+  const curPage = CALC_GROUPS.reduce((c, g) => (g.also && g.also[c]) || c, cur);
+  const groups = CALC_GROUPS.map((g) => {
+    const on = g.items.some(([h]) => h === curPage);
+    const tabs = g.items.map(([h, n]) => `<a href="${h}"${h === curPage ? ' aria-current="page"' : ''}>${n}</a>`).join('');
+    return `<div class="cg${on ? ' on' : ''}" data-g="${g.key}"><a class="cg-name" href="${g.items[0][0]}">${g.name}</a><div class="seg calc-nav">${tabs}</div></div>`;
+  }).join('');
+  return `<nav class="calc-groups" aria-label="Calculators"><a class="cg-all" href="${CALC_HUB}"${cur === CALC_HUB ? ' aria-current="page"' : ''}>${icon('calc')}<span>All calculators</span></a>${groups}</nav>`;
+}

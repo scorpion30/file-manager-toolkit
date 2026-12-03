@@ -5,7 +5,7 @@
 // Run from the repo root, before tools/build.mjs:   node tools/layout.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { CATS, TOOLS as ALL_TOOLS, icon, byHref, EVERYDAY } from './catalog.mjs';
+import { CATS, TOOLS as ALL_TOOLS, icon, byHref, EVERYDAY, CALC_GROUPS, CALC_HUB } from './catalog.mjs';
 
 // Tools shown in the menus and on the home page (hidden ones are search landing pages only).
 const TOOLS = ALL_TOOLS.filter((t) => !t.hidden);
@@ -15,6 +15,12 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 
 function header(up) {
   const cols = CATS.map((c) => {
+    if (c.key === 'calc') {
+      // One entry for all calculators, then its groups (CALC_GROUPS in catalog.mjs).
+      const links = `<a href="${up}${CALC_HUB}"><span class="mi cat-calc">${icon('calc')}</span>All calculators</a>` +
+        CALC_GROUPS.map((g) => `<a href="${up}${CALC_HUB}#${g.key}" class="mi-sub">${esc(g.name)}</a>`).join('');
+      return `<div class="mega-col"><h4>${esc(c.name)}</h4>${links}</div>`;
+    }
     const links = TOOLS.filter((t) => t.cat === c.key)
       .map((t) => `<a href="${up}${t.href}"><span class="mi cat-${t.cat}">${icon(t.icon)}</span>${esc(t.name)}</a>`).join('');
     return `<div class="mega-col"><h4>${esc(c.name)}${EVERYDAY.includes(c.key) ? '<span class="mini-new">New</span>' : ''}</h4>${links}</div>`;
@@ -27,6 +33,7 @@ function header(up) {
         <a href="${up}split.html" class="hide-md">Split PDF</a>
         <a href="${up}compress.html" class="hide-md">Compress PDF</a>
         <a href="${up}pdf-to-image.html" class="hide-md">PDF to JPG</a>
+        <a href="${up}${CALC_HUB}" class="nav-calc">${icon('calc')}<span>Calculators</span></a>
         <div class="mega-wrap">
           <button class="mega-btn" type="button" aria-expanded="false" aria-controls="megaMenu">All tools <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="mega" id="megaMenu" hidden>
@@ -65,83 +72,75 @@ function footer(up) {
   </footer>`;
 }
 
-// Home grid, split in two side by side:
-//   left  - the tools people search for most (what every PDF site has)
-//   right - our own tools that other PDF sites don't have, in a highlighted column with NEW badges
-// On phones the right column moves above the grid and scrolls sideways.
+// Home page, under the hero:
+//   1. "Most used" (<!-- top:start --> … <!-- top:end -->): Merge PDF as the big first card, then the next five.
+//      A visitor who came for one PDF job sees it on the first screen.
+//   2. Category buttons and search (in index.html), then the tools in sections, one per HOME_GROUPS entry
+//      (<!-- grid:start --> … <!-- grid:end -->). Calculators show one card per calculator group.
+const TOP = [
+  ['merge.html', 'Merge PDF'], ['pdf-to-word.html', 'PDF to Word'], ['compress.html', 'Compress PDF'],
+  ['split.html', 'Split PDF'], ['pdf-to-image.html', 'PDF to JPG'], ['image-to-pdf.html', 'JPG to PDF'],
+];
+const HOME_GROUPS = [
+  { key: 'pdf', name: 'PDF tools', cats: ['organize', 'optimize', 'edit', 'security'] },
+  { key: 'convert', name: 'Convert', cats: ['convert'] },
+  { key: 'files', name: 'Files & folders', cats: ['files'] },
+  { key: 'eng', name: 'For engineers', cats: ['eng'] },
+  { key: 'calc', name: 'Calculators', cats: ['calc'] },
+  { key: 'everyday', name: 'Everyday tools', cats: ['text', 'units', 'generate'] },
+];
+const groupOf = (cat) => (HOME_GROUPS.find((g) => g.cats.includes(cat)) || {}).key;
+
+function top() {
+  const [first, ...rest] = TOP.map(([h, n]) => ({ ...byHref(h), short: n }));
+  const small = (t) => `<a class="top-card cat-${t.cat}" href="${t.href}"${t.drop ? ` data-drop="${t.drop}"` : ''}><span class="icon">${icon(t.icon)}</span><b>${esc(t.short)}</b></a>`;
+  return `<!-- top:start -->
+  <section class="top-tools" id="topTools" aria-labelledby="topTitle">
+    <h2 id="topTitle" class="sec-title">Most used</h2>
+    <div class="top-grid">
+      <a class="top-card top-main cat-${first.cat}" href="${first.href}" data-drop="${first.drop}">
+        <span class="icon">${icon(first.icon)}</span>
+        <span class="tm-text"><b>${esc(first.short)}</b><small>${esc(first.desc)}</small></span>
+        <span class="btn primary tm-btn">Select PDF files</span>
+      </a>
+      ${rest.map(small).join('\n      ')}
+    </div>
+  </section>
+  <!-- top:end -->`;
+}
+
 function grid() {
-  const card = (t) => `<a class="tool-card cat-${t.cat}${t.unique ? ' unique' : ''}" href="${t.href}" data-cat="${t.cat}"${t.unique ? ' data-unique="1"' : ''}${t.drop ? ` data-drop="${t.drop}"` : ''}>
-          ${t.unique || EVERYDAY.includes(t.cat) ? '<span class="badge new-badge">New</span>' : ''}<span class="icon">${icon(t.icon)}</span>
+  const card = (t) => `<a class="tool-card cat-${t.cat}${t.unique ? ' unique' : ''}" href="${t.href}" data-cat="${t.cat}" data-group="${groupOf(t.cat)}"${t.unique ? ' data-unique="1"' : ''}${t.drop ? ` data-drop="${t.drop}"` : ''}>
+          ${t.unique ? '<span class="badge new-badge">New</span>' : ''}<span class="icon">${icon(t.icon)}</span>
           <h3>${esc(t.name)}</h3>
           <p>${esc(t.desc)}</p>
         </a>`;
-  const popular = TOOLS.filter((t) => !t.unique && !EVERYDAY.includes(t.cat)).map(card).join('\n        ');
-  const everyday = TOOLS.filter((t) => EVERYDAY.includes(t.cat)).map(card).join('\n          ');
-  const unique = TOOLS.filter((t) => t.unique).map(card).join('\n          ');
+  const calcCards = () => CALC_GROUPS.map((g) => `<a class="tool-card cat-calc calc-group-card" href="${CALC_HUB}#${g.key}" data-cat="calc" data-group="calc">
+          <span class="icon">${icon(byHref(g.items[0][0]).icon)}</span>
+          <h3>${esc(g.name)}</h3>
+          <p>${esc(g.desc)}</p>
+          <span class="cg-list">${g.items.map(([, n]) => `<span>${esc(n)}</span>`).join('')}</span>
+        </a>`).join('\n        ');
+  const sections = HOME_GROUPS.map((g) => {
+    const cards = g.key === 'calc' ? calcCards() : TOOLS.filter((t) => g.cats.includes(t.cat)).map(card).join('\n        ');
+    const more = g.key === 'calc' ? `<a class="sec-more" href="${CALC_HUB}">All calculators →</a>` : '';
+    return `<section class="home-sec" id="sec-${g.key}" data-group="${g.key}" aria-labelledby="h-${g.key}">
+        <div class="sec-head"><h2 id="h-${g.key}">${esc(g.name)}</h2>${more}</div>
+        <div class="tool-grid all-tools">
+        ${cards}
+        </div>
+      </section>`;
+  }).join('\n      ');
   return `<!-- grid:start -->
-      ${big()}
-      <div class="tools-split">
-      <div class="tool-grid all-tools main-tools">
-        ${popular}
+      ${sections}
+      <div class="tool-grid all-tools home-ask">
         <a class="tool-card request" href="#feedback" data-feedback="idea" data-cat="request">
           <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
           <h3>Need another tool?</h3>
           <p>Tell us what you still do by hand. The most requested tools get built next.</p>
         </a>
       </div>
-      <aside class="only-here-col" aria-labelledby="onlyHereTitle">
-        <div class="only-head">
-          <h2 id="onlyHereTitle"><span aria-hidden="true">✦</span> Only on File Manager Toolkit</h2>
-          <p>Tools you won't find on other PDF sites: whole folders, file names, Excel lists and drawing checks.</p>
-        </div>
-        <div class="tool-grid all-tools unique-list">
-          ${unique}
-        </div>
-      </aside>
-      </div>
-      <section class="everyday" id="everyday" aria-labelledby="everydayTitle">
-        <div class="everyday-head">
-          <h2 id="everydayTitle">Everyday tools</h2>
-          <p>Invoices, VAT and percentages, QR codes, passwords, unit converters, Hijri dates and text. Free, instant, nothing to install.</p>
-        </div>
-        <div class="tool-grid all-tools everyday-list">
-          ${everyday}
-        </div>
-      </section>
       <!-- grid:end -->`;
-}
-
-// Compact coloured buttons between the search box and the grid, in two rows:
-//   1. everyday tools people look for most (Arab visitors: VAT, percentages, Hijri, QR)
-//   2. "For construction": site calculators and project documents (US visitors), filled in as the tools are built.
-const BIG = [
-  ['text-case.html', 'Text tools', 'Change case, count words'],
-  ['qr-code.html', 'QR Code Generator', 'Links, Wi-Fi. Never expires'],
-  ['unit-converter.html', 'Unit Converter', 'Length, area, Hijri dates'],
-  ['percentage-calculator.html', 'Calculators', 'Percentages, discounts and VAT'],
-];
-const CONSTRUCTION = [
-  ['square-footage-calculator.html', 'Square footage', 'Rooms and L-shapes'],
-  ['concrete-calculator.html', 'Concrete', 'Yards and bags'],
-  ['roof-pitch-calculator.html', 'Roof pitch', 'Rafters, squares'],
-  ['linear-feet-calculator.html', 'Linear feet', 'Boards and cut list'],
-  ['rfi-log-template.html', 'RFI Log', 'Excel log and RFI form'],
-  ['submittal-log-template.html', 'Submittals', 'Submit-by and order-by'],
-];
-function big() {
-  const btn = ([href, name, sub], cat) => { const t = byHref(href); return `<a class="big-tool cat-${cat || t.cat}" href="${href}"><span class="bt-icon">${icon(t.icon)}</span><span class="bt-text"><b>${name}</b><small>${sub}</small></span><span class="bt-go" aria-hidden="true">→</span></a>`; };
-  return `<div class="big-wrap" id="bigTools">
-        <div class="big-tools">
-        ${BIG.map((b) => btn(b)).join('\n        ')}
-        </div>
-        <div class="big-head">
-          <span class="bh-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg></span>
-          <span class="bh-text"><b>For construction</b><small>Site calculators and project documents, in feet or meters</small></span>
-        </div>
-        <div class="big-tools big-con">
-        ${CONSTRUCTION.map((b) => btn(b, 'eng')).join('\n        ')}
-        </div>
-      </div>`;
 }
 
 // "Related tools" at the end of every tool page: the others in its category, then the most used ones.
@@ -177,7 +176,7 @@ for (const { file, up } of pages) {
   const before = html;
   html = html.replace(/<header class="site-header">[\s\S]*?<\/header>/, header(up));
   html = html.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, footer(up));
-  if (file === 'index.html') html = html.replace(/<!-- grid:start -->[\s\S]*?<!-- grid:end -->/, grid()).replace(/\n?\s*<!-- quick:start -->[\s\S]*?<!-- quick:end -->/, '');
+  if (file === 'index.html') html = html.replace(/<!-- grid:start -->[\s\S]*?<!-- grid:end -->/, grid()).replace(/<!-- top:start -->[\s\S]*?<!-- top:end -->/, top()).replace(/\n?\s*<!-- quick:start -->[\s\S]*?<!-- quick:end -->/, '');
   else if (byHref(file)) {
     html = html.replace(/\n?\s*<!-- related:start -->[\s\S]*?<!-- related:end -->/, '');
     html = html.replace(/(\n\s*)<\/main>/, (m, ws) => `\n    ${related(file)}${ws}</main>`);

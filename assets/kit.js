@@ -145,7 +145,7 @@
    *  key            short name for the usage log
    *  accept         'pdf' | 'image'
    *  multiple       more than one file (default true)
-   *  view           'grid' (thumbnails, default) | 'rows'
+   *  view           'grid' (thumbnails, default) | 'rows' (a list once there are more than 8 files; big thumbnails below that)
    *  sortable       drag to reorder (default: true when multiple)
    *  allowLocked    keep password-protected PDFs (Unlock PDF)
    *  runLabel       text of the main button
@@ -194,7 +194,8 @@
             const page = doc.loadPage(0);
             const b = page.getBounds();
             it.size0 = [b[2] - b[0], b[3] - b[1]];
-            const s = 180 / Math.max(it.size0[0], it.size0[1]);
+            // 300 px on the long side: sharp on high-DPI screens in the big grid, so text on simple pages shows.
+            const s = 300 / Math.max(it.size0[0], it.size0[1]);
             const pix = page.toPixmap(m.Matrix.scale(s, s), m.ColorSpace.DeviceRGB, false, true);
             it.thumb = URL.createObjectURL(new Blob([pix.asPNG().slice()], { type: 'image/png' }));
             if (doc.getMetaData('encryption') && doc.getMetaData('encryption') !== 'None') it.restricted = true;
@@ -234,7 +235,7 @@
       els.count.textContent = o.accept === 'pdf'
         ? `${items.length} file(s) · ${pages} page(s) · ${formatBytes(total)}`
         : `${items.length} image(s) · ${formatBytes(total)}`;
-      els.list.className = 'kit-files' + (o.view === 'rows' ? ' rows' : '');
+      els.list.className = 'kit-files' + (o.view === 'rows' && items.length > 8 ? ' rows' : '');
       els.list.innerHTML = items.map((it, i) => `<li class="kit-file" data-id="${it.id}" ${o.sortable ? 'draggable="true"' : ''}>
         ${o.multiple ? `<span class="kf-idx">${i + 1}</span>` : ''}
         <div class="kit-thumb">${it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy" style="${it.rot ? `transform:rotate(${it.rot}deg)` : ''}">` : `<span class="ph">${it.loaded ? (it.locked ? '🔒' : '') : '…'}</span>`}</div>

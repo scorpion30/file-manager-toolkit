@@ -1372,3 +1372,45 @@
 1371|Para desenhos escaneados, abra “Opções de leitura”, escolha o idioma do OCR e um DPI maior e clique em “Ler de novo”.
 1372|Você também pode digitar um valor que falta direto na tabela.
 1373|← Ajustar as caixas
+1374|Registro de RFI
+1375|Registro de submittals
+1376|Todas as calculadoras
+1377|Negócios e dinheiro
+1378|Construção
+1379|Mais usados
+1380|Arquivos e pastas
+1381|Acompanhe RFIs com um formulário curto. Registro em Excel com alertas de atraso, formulário RFI impresso e e-mail.
+1382|Registro de submittals que calcula, a partir da data da obra, o último dia para enviar e comprar. Excel com revisões.
+1383|Todas as calculadoras →
+1384|Preços, impostos, descontos e porcentagens.
+1385|Quantidades de obra em pés e polegadas ou em metros.
+1386|Área
+1387|Concreto
+1388|Inclinação do telhado
+1389|Pés lineares
+1390|Calculadora de área em pés quadrados
+1391|Calculadora de concreto
+1392|Calculadora de inclinação do telhado
+1393|Calculadora de pés lineares
+1394|Sobre nós
+1395|Política de privacidade
+1396|Todas as calculadoras em um só lugar. Escolha um grupo e depois uma calculadora.
+1397|Cômodos, formatos em L, triângulos e círculos em pés e polegadas. Perdas, caixas e custo.
+1398|Lajes, sapatas, pilares e escadas em um só pedido. Jardas, sacos e perdas.
+1399|Inclinação, ângulo, comprimento do caibro com e sem beiral, quadrados e fardos.
+1400|Comprimento total, tábuas a comprar com plano de corte, e board feet.
+1401|Precisa de outra calculadora?
+1402|Conte o que você calcula à mão. As calculadoras mais pedidas serão feitas primeiro.
+1403|Como usar as calculadoras
+1404|Escolha um grupo
+1405|: Negócios e dinheiro ou Construção.
+1406|Abra uma calculadora
+1407|. As abas no topo levam às outras do mesmo grupo.
+1408|. Os resultados aparecem enquanto você digita, e nada é enviado.
+1409|As calculadoras são grátis?
+1410|Sim. Grátis, sem cadastro e sem limites. Funcionam no navegador, até offline depois que a página carrega.
+1411|Vocês vão adicionar mais calculadoras?
+1412|Sim. Novos grupos estão chegando. Toque em Opinião e diga qual calculadora você precisa.
+1413|Todas as nossas calculadoras grátis em um só lugar, por grupo: impostos e porcentagens para negócios e dinheiro, e área, concreto, inclinação do telhado e pés lineares para construção. Sem cadastro, sem pop-ups.
+1414|Calculadoras grátis online: imposto, porcentagem, área, concreto | File Manager Toolkit
+1415|Todas as calculadoras em um só lugar, por grupo: impostos e porcentagens, área, concreto, inclinação do telhado e mais.

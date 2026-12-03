@@ -1372,3 +1372,45 @@
 1371|Para planos escaneados, abre «Opciones de lectura», elige el idioma de OCR y un DPI más alto, y pulsa «Leer de nuevo».
 1372|También puedes escribir un valor que falte directamente en la tabla.
 1373|← Corregir los recuadros
+1374|Registro de RFI
+1375|Registro de submittals
+1376|Todas las calculadoras
+1377|Negocios y dinero
+1378|Construcción
+1379|Lo más usado
+1380|Archivos y carpetas
+1381|Controla los RFI con un formulario corto. Registro en Excel con avisos de retraso, formulario RFI impreso y correo.
+1382|Registro de submittals que calcula desde la fecha de obra el último día para enviar y pedir. Excel con revisiones.
+1383|Todas las calculadoras →
+1384|Precios, IVA, descuentos y porcentajes.
+1385|Cantidades de obra en pies y pulgadas o en metros.
+1386|Superficie
+1387|Concreto
+1388|Pendiente de techo
+1389|Pies lineales
+1390|Calculadora de pies cuadrados
+1391|Calculadora de concreto
+1392|Calculadora de pendiente de techo
+1393|Calculadora de pies lineales
+1394|Quiénes somos
+1395|Política de privacidad
+1396|Todas las calculadoras en un solo lugar. Elige un grupo y luego una calculadora.
+1397|Habitaciones, formas en L, triángulos y círculos en pies y pulgadas. Desperdicio, cajas y costo.
+1398|Losas, zapatas, columnas y escaleras en un solo pedido. Yardas, bolsas y desperdicio.
+1399|Pendiente, ángulo, largo de cabio con y sin alero, cuadros y paquetes.
+1400|Largo total, tablas a comprar con plan de corte, y pies tablares.
+1401|¿Necesitas otra calculadora?
+1402|Cuéntanos qué calculas a mano. Las calculadoras más pedidas se harán primero.
+1403|Cómo usar las calculadoras
+1404|Elige un grupo
+1405|: Negocios y dinero o Construcción.
+1406|Abre una calculadora
+1407|. Las pestañas de arriba llevan a las demás del mismo grupo.
+1408|. Los resultados aparecen mientras escribes y no se envía nada.
+1409|¿Las calculadoras son gratis?
+1410|Sí. Gratis, sin registro y sin límites. Funcionan en tu navegador, incluso sin conexión una vez cargada la página.
+1411|¿Agregarán más calculadoras?
+1412|Sí. Vienen nuevos grupos. Pulsa Opinión y dinos qué calculadora necesitas.
+1413|Todas nuestras calculadoras gratis en un solo lugar, por grupo: IVA y porcentajes para negocios y dinero, y pies cuadrados, concreto, pendiente de techo y pies lineales para construcción. Sin registro, sin ventanas emergentes.
+1414|Calculadoras gratis en línea: IVA, porcentaje, pies cuadrados, concreto | File Manager Toolkit
+1415|Todas las calculadoras en un solo lugar, por grupo: IVA y porcentajes, pies cuadrados, concreto, pendiente de techo y más.
