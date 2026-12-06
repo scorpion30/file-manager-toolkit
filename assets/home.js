@@ -187,9 +187,55 @@
     });
   }
 
+  // ---------- "Most used" follows real use ----------
+  // assets/top-tools.json is refreshed every day from the usage sheet (tools/top-tools.mjs). When it lists other
+  // tools than the ones baked into this page, rebuild the cards from the matching cards in the tool grid below
+  // (already in this page's language). The first one is the big card.
+  let topLocked = false; // set once the cards are wired for drag and drop: too late to swap them then
+  async function freshTop() {
+    const grid = document.querySelector('#topTools .top-grid');
+    if (!grid) return;
+    const base = (document.querySelector('script[src*="home.js"]')?.getAttribute('src') || 'assets/home.js').replace(/assets\/home\.js.*$/, '');
+    let list;
+    try {
+      const r = await fetch(base + 'assets/top-tools.json', { cache: 'no-cache' });
+      list = (await r.json()).tools;
+    } catch { return; }
+    const now = [...grid.querySelectorAll('.top-card')].map((c) => c.getAttribute('href'));
+    if (!Array.isArray(list) || list.join() === now.join()) return;
+    const pick = list.map((h) => document.querySelector(`.all-tools .tool-card[href="${h}"]`)).filter(Boolean);
+    if (pick.length < 3) return;
+    const btnText = grid.querySelector('.tm-btn')?.textContent || '';
+    const cards = pick.slice(0, 6).map((src, i) => {
+      const a = document.createElement('a');
+      a.href = src.getAttribute('href');
+      a.className = 'top-card ' + [...src.classList].filter((c) => c.startsWith('cat-')).join(' ') + (i ? '' : ' top-main');
+      if (src.dataset.drop) a.dataset.drop = src.dataset.drop;
+      const ico = src.querySelector('.icon').cloneNode(true);
+      const name = src.querySelector('h3').textContent;
+      if (i) {
+        const b = document.createElement('b'); b.textContent = name;
+        a.append(ico, b);
+      } else {
+        const text = document.createElement('span'); text.className = 'tm-text';
+        const b = document.createElement('b'); b.textContent = name;
+        const sm = document.createElement('small'); sm.textContent = src.querySelector('p')?.textContent || '';
+        text.append(b, sm);
+        a.append(ico, text);
+        if (btnText && src.dataset.drop === 'pdf') {
+          const btn = document.createElement('span'); btn.className = 'btn primary tm-btn'; btn.textContent = btnText;
+          a.append(btn);
+        }
+      }
+      return a;
+    });
+    if (!topLocked) grid.replaceChildren(...cards);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     wrapCards();
-    wireCardDrop();
+    // Drop targets are wired once the "Most used" cards are final (or after 1.5 s at most).
+    Promise.race([freshTop(), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => { topLocked = true; wireCardDrop(); });
     document.querySelectorAll('.filter [data-filter]').forEach((b) => {
       b.addEventListener('click', () => {
         filter = b.dataset.filter;

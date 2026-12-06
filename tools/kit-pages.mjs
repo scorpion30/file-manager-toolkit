@@ -306,6 +306,8 @@ const PAGES = [
       ['Can it convert scanned PDFs?', 'Yes. Pages without text are read with OCR. Clear scans at 300 DPI give the best result. Check names and numbers after converting, as OCR can misread a letter.'],
       ['Will it look exactly like the PDF?', 'You get the text as clean, editable paragraphs, with headings kept bigger and bold. Tables, columns and pictures are not rebuilt yet, so complex layouts need some tidying in Word.'],
       ['Are my files uploaded?', 'No. Everything runs on your own computer, so private documents stay with you. There is no page or file limit.'],
+      ["Why does Arabic text come out reversed when I convert a PDF to Word?", "Many Arabic PDFs store the letters in drawing order, not reading order, so most converters give reversed words, \"لا\" turned into \"ال\" and numbers on the wrong side. This tool puts the text back in reading order, and re-reads the page with OCR when the text inside the PDF is damaged."],
+      ["Is it really free? Is there a watermark or a limit?", "Yes, it is free with no sign-up, no watermark and no limit on pages or files."],
     ],
   },
   // ---------------------------------------------------------------- merge
@@ -330,6 +332,8 @@ const PAGES = [
       ['Can I merge all the PDFs in a folder and its subfolders?', 'Yes. Select the folder: every PDF inside, at any depth, is added in folder order, and you can make a bookmark for each folder.'],
       ['Will "file 10" come after "file 2"?', 'Yes. Names are sorted the way people count, not letter by letter.'],
       ['Is there a limit on the number of files?', 'No. Hundreds of files are fine.'],
+      ["How do I merge PDF files without uploading them?", "Select the files, or a whole folder, here: they are combined in your browser, so nothing is sent to a server. It is free, with no sign-up and no watermark."],
+      ["Does it keep the bookmarks inside each PDF?", "Yes. The bookmarks of each file are kept under that file’s own bookmark, and you can add a clickable table of contents page."],
     ],
     guide: ['guides/merge-pdf-without-uploading.html', 'How to merge PDF files without uploading them'],
   },

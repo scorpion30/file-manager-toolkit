@@ -1415,3 +1415,25 @@
 1414|Ücretsiz Online Hesap Makineleri: KDV, Yüzde, Alan, Beton | File Manager Toolkit
 1415|Tüm hesap makineleri tek yerde, gruplara ayrılmış: KDV ve yüzdeler, alan, beton, çatı eğimi ve daha fazlası.
 1416|KDV, yüzdeler, metrekare, beton, çatı eğimi ve doğrusal ölçü.
+1417|Evet, çok
+1418|Biraz
+1419|Bize söylemek istediğiniz bir şey var mı? (isteğe bağlı)
+1420|Bu araç hakkında
+1421|Sitenin tamamı hakkında
+1422|Yeni bir araç fikri
+1423|Neyi beğendiniz, ne eksikti, neyi geliştirmeliyiz?
+1424|Yanıt isterseniz e-postanız (isteğe bağlı)
+1425|Şimdi değil
+1426|Teşekkürler! Her yanıtı okuyor ve üzerinde çalışıyoruz.
+1427|Bunlara da ihtiyacınız olabilir:
+1428|Önce bir yanıt seçin veya bir yorum yazın.
+1429|PDF'yi Word'e çevirince Arapça metin neden ters çıkıyor?
+1430|Birçok Arapça PDF harfleri okuma sırasıyla değil çizim sırasıyla saklar; bu yüzden çoğu dönüştürücü ters kelimeler verir, «لا» «ال» olur ve sayılar yer değiştirir. Bu araç metni okuma sırasına geri koyar, PDF'deki metin bozuksa sayfayı OCR ile yeniden okur.
+1431|Gerçekten ücretsiz mi? Filigran veya sınır var mı?
+1432|Evet, kayıt gerektirmeden, filigransız ve sayfa ya da dosya sınırı olmadan ücretsizdir.
+1433|PDF'leri yüklemeden nasıl birleştiririm?
+1434|Dosyaları veya bütün bir klasörü burada seçin: tarayıcınızda birleştirilir, hiçbir şey sunucuya gönderilmez. Ücretsiz, kayıt yok, filigran yok.
+1435|Her PDF'nin içindeki yer imleri korunuyor mu?
+1436|Evet. Her dosyanın yer imleri o dosyanın kendi yer iminin altında kalır ve tıklanabilir bir içindekiler sayfası ekleyebilirsiniz.
+1437|📌 Bilgisayarınıza uygulama olarak yükleyin
+1438|♥ Ücretsiz kalması için siteyi destekleyin

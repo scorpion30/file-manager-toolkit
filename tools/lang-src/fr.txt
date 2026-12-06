@@ -1415,3 +1415,25 @@
 1414|Calculatrices gratuites en ligne : TVA, pourcentage, surface, béton | File Manager Toolkit
 1415|Toutes les calculatrices au même endroit, par groupe : TVA et pourcentages, surface, béton, pente de toit et plus.
 1416|TVA, pourcentages, surface, béton, pente de toit et mètres linéaires.
+1417|Oui, beaucoup
+1418|Un peu
+1419|Quelque chose à nous dire ? (facultatif)
+1420|Sur cet outil
+1421|Sur tout le site
+1422|Idée de nouvel outil
+1423|Qu’avez-vous aimé, que manquait-il, que devrions-nous améliorer ?
+1424|Votre e-mail si vous voulez une réponse (facultatif)
+1425|Pas maintenant
+1426|Merci ! Nous lisons chaque réponse et nous en tenons compte.
+1427|Vous aurez peut-être aussi besoin de :
+1428|Choisissez d’abord une réponse ou écrivez un commentaire.
+1429|Pourquoi le texte arabe sort-il inversé quand je convertis un PDF en Word ?
+1430|Beaucoup de PDF arabes enregistrent les lettres dans l’ordre du dessin et non dans l’ordre de lecture : la plupart des convertisseurs donnent des mots inversés, « لا » devient « ال » et les chiffres changent de côté. Cet outil remet le texte dans l’ordre de lecture et relit la page par OCR quand le texte du PDF est abîmé.
+1431|Est-ce vraiment gratuit ? Y a-t-il un filigrane ou une limite ?
+1432|Oui, c’est gratuit, sans inscription, sans filigrane et sans limite de pages ou de fichiers.
+1433|Comment fusionner des PDF sans les envoyer en ligne ?
+1434|Sélectionnez les fichiers, ou un dossier entier, ici : ils sont fusionnés dans votre navigateur, rien n’est envoyé à un serveur. Gratuit, sans inscription et sans filigrane.
+1435|Les signets de chaque PDF sont-ils conservés ?
+1436|Oui. Les signets de chaque fichier sont gardés sous le signet de ce fichier, et vous pouvez ajouter une table des matières cliquable.
+1437|📌 L’installer comme application sur votre ordinateur
+1438|♥ Soutenez le site pour qu’il reste gratuit

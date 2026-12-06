@@ -1415,3 +1415,25 @@
 1414|Kalkulator Online Gratis: PPN, Persentase, Luas, Beton | File Manager Toolkit
 1415|Semua kalkulator di satu tempat, per grup: PPN dan persentase, luas, beton, kemiringan atap, dan lainnya.
 1416|PPN, persentase, luas, beton, kemiringan atap, dan kaki linear.
+1417|Ya, banyak
+1418|Sedikit
+1419|Ada yang ingin disampaikan? (opsional)
+1420|Tentang alat ini
+1421|Tentang seluruh situs
+1422|Ide alat baru
+1423|Apa yang Anda suka, apa yang kurang, atau apa yang perlu kami perbaiki?
+1424|Email Anda jika ingin dibalas (opsional)
+1425|Nanti saja
+1426|Terima kasih! Kami membaca setiap jawaban dan menindaklanjutinya.
+1427|Mungkin Anda juga perlu:
+1428|Pilih jawaban dulu, atau tulis komentar.
+1429|Kenapa teks Arab jadi terbalik saat PDF diubah ke Word?
+1430|Banyak PDF berbahasa Arab menyimpan huruf dalam urutan gambar, bukan urutan baca, sehingga kebanyakan konverter menghasilkan kata terbalik, «لا» menjadi «ال» dan angka pindah sisi. Alat ini mengembalikan teks ke urutan baca, dan membaca ulang halaman dengan OCR bila teks di dalam PDF rusak.
+1431|Benar-benar gratis? Ada watermark atau batas?
+1432|Ya, gratis tanpa daftar, tanpa watermark, dan tanpa batas halaman atau file.
+1433|Bagaimana menggabungkan PDF tanpa mengunggahnya?
+1434|Pilih file, atau satu folder penuh, di sini: file digabung di browser Anda, jadi tidak ada yang dikirim ke server. Gratis, tanpa daftar, dan tanpa watermark.
+1435|Apakah bookmark di setiap PDF tetap ada?
+1436|Ya. Bookmark tiap file disimpan di bawah bookmark file itu sendiri, dan Anda bisa menambahkan halaman daftar isi yang bisa diklik.
+1437|📌 Pasang sebagai aplikasi di komputer Anda
+1438|♥ Dukung situs ini agar tetap gratis

@@ -791,6 +791,10 @@ function seoBlock(page, lang, desc, jsonLd) {
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
+    // Installable as an app (Chrome / Edge "Install"): opens in its own window, works offline with sw.js.
+    `<link rel="manifest" href="${assets.replace(/assets\/$/, '')}manifest.webmanifest">`,
+    `<link rel="apple-touch-icon" href="${assets}icon-192.png">`,
+    `<meta name="theme-color" content="#2d6be9">`,
     // Google AdSense: account meta + the ads script (which ads show is chosen in AdSense itself).
     `<meta name="google-adsense-account" content="${ADSENSE}">`,
     `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>`,

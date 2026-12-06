@@ -1415,3 +1415,25 @@
 1414|Calculadoras grátis online: imposto, porcentagem, área, concreto | File Manager Toolkit
 1415|Todas as calculadoras em um só lugar, por grupo: impostos e porcentagens, área, concreto, inclinação do telhado e mais.
 1416|IVA, porcentagens, metragem quadrada, concreto, inclinação do telhado e pés lineares.
+1417|Sim, muito
+1418|Um pouco
+1419|Algo a nos dizer? (opcional)
+1420|Sobre esta ferramenta
+1421|Sobre o site todo
+1422|Ideia para uma nova ferramenta
+1423|O que você gostou, o que faltou ou o que devemos melhorar?
+1424|Seu e-mail se quiser resposta (opcional)
+1425|Agora não
+1426|Obrigado! Lemos cada resposta e trabalhamos nela.
+1427|Você também pode precisar de:
+1428|Escolha uma resposta ou escreva um comentário.
+1429|Por que o texto em árabe sai invertido ao converter PDF para Word?
+1430|Muitos PDFs em árabe guardam as letras na ordem de desenho, não de leitura, então a maioria dos conversores gera palavras invertidas, «لا» vira «ال» e os números mudam de lado. Esta ferramenta coloca o texto de volta na ordem de leitura e relê a página com OCR quando o texto do PDF está danificado.
+1431|É grátis mesmo? Tem marca d’água ou limite?
+1432|Sim, é grátis, sem cadastro, sem marca d’água e sem limite de páginas ou arquivos.
+1433|Como juntar PDFs sem fazer upload?
+1434|Selecione os arquivos, ou uma pasta inteira, aqui: eles são juntados no seu navegador, então nada vai para um servidor. Grátis, sem cadastro e sem marca d’água.
+1435|Os marcadores de cada PDF são mantidos?
+1436|Sim. Os marcadores de cada arquivo ficam sob o marcador desse arquivo, e você pode adicionar uma página de sumário clicável.
+1437|📌 Instale como aplicativo no seu computador
+1438|♥ Apoie o site para ele continuar grátis

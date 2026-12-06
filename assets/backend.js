@@ -53,7 +53,7 @@
   const actions = [];
   document.addEventListener('click', (e) => {
     const el = e.target.closest('button, a');
-    if (!el || el.closest('.fb-panel')) return;
+    if (!el || el.closest('.fb-panel, .rate-box')) return;
     let key = el.id || (el.hasAttribute('data-next') ? 'next' : '') || (el.hasAttribute('data-back') ? 'back' : '');
     if (!key && el.tagName === 'A') {
       const href = el.getAttribute('href') || '';
@@ -68,7 +68,11 @@
   window.FMlog = (key) => {
     if (actions.length < 60) actions.push(page + ':' + key);
     // A tool just finished on the visitor's own files: ask one quick question.
-    if (/^(own-(rename|export|split)|download)$/.test(key)) setTimeout(rateCard, 1200);
+    // Kit tools log '<tool>-download', '<tool>-save-folder'; others 'download', 'own-rename', 'invoice-pdf', 'excel'…
+    // Runs on the example files ('sample-…') do not count.
+    if (!/^sample/.test(key) && /(^|-)(download|save-folder|excel|xlsx|invoice-pdf|own-(rename|export|split))$/.test(key)) {
+      setTimeout(() => { if (!actions.slice(-4).some((a) => /:sample-/.test(a))) rateCard(); }, 1500);
+    }
   };
 
   let srcTag = '';
@@ -201,28 +205,131 @@
   });
   document.addEventListener('DOMContentLoaded', () => document.body.append(opener));
 
-  // ---------- one-tap rating after a tool finished ----------
-  const R = ar ? { q: 'الأداة وفّرت عليك وقت؟', yes: 'أيوه', no: 'لأ', thanks: 'شكراً! ده بيساعدنا جداً.', more: 'إيه اللي كان ناقص؟ اكتبلنا', close: 'إغلاق' }
-    : { q: 'Did this save you time?', yes: 'Yes', no: 'No', thanks: 'Thanks! That really helps.', more: 'What was missing? Tell us', close: 'Close' };
+  // Chrome / Edge offer to install the site as an app: keep the offer for the thank-you step below.
+  let installOffer = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installOffer = e; });
+
+  // ---------- "Did this save you time?" window after a tool finished ----------
+  // A small window in the middle of the screen: one tap (yes / a little / no), an optional comment about this
+  // tool or the site, an optional e-mail for a reply. Then up to three tools that usually come next.
+  // Asked at most once per tool per visit; after an answer, not again for that tool for 14 days
+  // (3 days after "Not now").
+  const R = ar ? {
+    q: 'الأداة وفّرت عليك وقت؟', yes: 'أيوه، كتير', some: 'شوية', no: 'لأ',
+    about: 'عايز تقول حاجة؟ (اختياري)', aboutTool: 'عن الأداة دي', aboutSite: 'عن الموقع كله', aboutIdea: 'فكرة لأداة جديدة',
+    ph: 'إيه اللي عجبك، إيه اللي ناقص، أو نحسّن إيه؟', email: 'إيميلك لو عايز نرد عليك (اختياري)',
+    send: 'إرسال', later: 'مش دلوقتي', ok: 'تمام', install: '📌 ثبّت الموقع كتطبيق على جهازك', support: '♥ ادعم الموقع عشان يفضل مجاني', thanks: 'شكراً! رأيك بيوصلنا ونشتغل عليه.', next: 'ممكن تحتاج كمان:', close: 'إغلاق',
+    pick: 'اختار إجابة الأول، أو اكتب تعليق.', badEmail: 'الإيميل مش مكتوب صح.',
+  } : {
+    q: 'Did this save you time?', yes: 'Yes, a lot', some: 'A little', no: 'No',
+    about: 'Anything to tell us? (optional)', aboutTool: 'About this tool', aboutSite: 'About the whole site', aboutIdea: 'Idea for a new tool',
+    ph: 'What did you like, what was missing, or what should we improve?', email: 'Your e-mail if you want a reply (optional)',
+    send: 'Send', later: 'Not now', ok: 'OK', install: '📌 Install it as an app on your computer', support: '♥ Support the site to keep it free', thanks: 'Thank you! We read every answer and work on it.', next: 'You might also need:', close: 'Close',
+    pick: 'Pick an answer first, or write a comment.', badEmail: 'That e-mail does not look right.',
+  };
   loc(R);
+  const rateKey = 'fm-rated:' + page.replace(/^\/(?:[a-z]{2}\/)?/, '');
   function rateCard() {
-    try { if (sessionStorage.getItem('fm-rated-' + page)) return; sessionStorage.setItem('fm-rated-' + page, '1'); } catch { /* ignore */ }
-    if (document.querySelector('.rate-card')) return;
-    const card = el('div', { class: 'rate-card', role: 'status', translate: 'no' });
+    try {
+      if (sessionStorage.getItem('fm-asked:' + page)) return;
+      if (Number(localStorage.getItem(rateKey) || 0) > Date.now()) return;
+      sessionStorage.setItem('fm-asked:' + page, '1');
+    } catch { /* ignore */ }
+    if (document.querySelector('.rate-overlay') || document.querySelector('.fb-overlay:not([hidden]), dialog[open], .modal-backdrop:not([hidden])')) return;
+    const later = (days) => { try { localStorage.setItem(rateKey, String(Date.now() + days * 86400000)); } catch { /* ignore */ } };
+    const tool = (document.querySelector('main h1, h1')?.textContent || document.title).trim().slice(0, 80);
+
+    let vote = '';
+    const voteBtns = [['yes', '😀', R.yes], ['some', '🙂', R.some], ['no', '🙁', R.no]].map(([v, ico, label]) => {
+      const b = el('button', { type: 'button', class: 'rate-vote', 'data-v': v, 'aria-pressed': 'false' }, [el('span', { class: 'rv-ico', 'aria-hidden': 'true', text: ico }), el('span', { text: label })]);
+      b.onclick = () => {
+        vote = v;
+        voteBtns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        window.FMlog(v === 'no' ? 'rate-down' : v === 'some' ? 'rate-some' : 'rate-up');
+        msg.focus();
+      };
+      return b;
+    });
+    const topic = el('select', { class: 'rate-topic', 'aria-label': R.about }, [
+      el('option', { value: 'tool', text: R.aboutTool }), el('option', { value: 'site', text: R.aboutSite }), el('option', { value: 'idea', text: R.aboutIdea })]);
+    const msg = el('textarea', { class: 'rate-msg', rows: '3', maxlength: '2000', placeholder: R.ph, 'aria-label': R.ph });
+    const email = el('input', { class: 'rate-email', type: 'email', maxlength: '200', dir: 'ltr', placeholder: R.email, 'aria-label': R.email, autocomplete: 'email' });
+    const note = el('p', { class: 'rate-note', role: 'status' });
+    const sendBtn = el('button', { type: 'submit', class: 'btn primary', text: R.send });
+    const laterBtn = el('button', { type: 'button', class: 'btn', text: R.later });
     const x = el('button', { type: 'button', class: 'rate-x', 'aria-label': R.close, text: '✕' });
-    x.onclick = () => card.remove();
-    const vote = (up) => {
-      window.FMlog(up ? 'rate-up' : 'rate-down');
-      if (!local && !noLog) send({ kind: 'feedback', type: up ? 'thanks' : 'problem', message: (up ? '👍 ' : '👎 ') + R.q + ' (' + page + ')', name: '', email: '', page, lang, visitor });
-      const kids = [el('span', { text: R.thanks })];
-      if (!up) kids.push(Object.assign(el('button', { type: 'button', class: 'btn', text: R.more }), { onclick: () => { card.remove(); open('problem'); } }));
-      card.replaceChildren(x, ...kids);
-      if (up) setTimeout(() => card.remove(), 4000);
+    const box = el('form', { class: 'rate-box', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rateQ', translate: 'no' }, [
+      x,
+      el('h3', { id: 'rateQ', text: R.q }),
+      el('p', { class: 'rate-tool', text: tool }),
+      el('div', { class: 'rate-votes' }, voteBtns),
+      el('div', { class: 'rate-about' }, [el('label', { text: R.about }), topic]),
+      msg, email, note,
+      el('div', { class: 'rate-actions' }, [laterBtn, sendBtn]),
+    ]);
+    const overlay = el('div', { class: 'rate-overlay' }, [box]);
+    const opener = document.activeElement;
+    const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); try { opener && opener.focus(); } catch { /* ignore */ } };
+    const dismiss = () => {
+      // A tap on an answer still counts, even if they close without pressing Send.
+      if (vote) submit(true); else { later(3); close(); }
     };
-    card.append(x, el('span', { text: R.q }),
-      Object.assign(el('button', { type: 'button', class: 'btn', text: '👍 ' + R.yes }), { onclick: () => vote(true) }),
-      Object.assign(el('button', { type: 'button', class: 'btn', text: '👎 ' + R.no }), { onclick: () => vote(false) }));
-    document.body.append(card);
+    const onKey = (e) => { if (e.key === 'Escape') dismiss(); };
+    document.addEventListener('keydown', onKey);
+    x.onclick = dismiss;
+    laterBtn.onclick = dismiss;
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) dismiss(); });
+
+    function submit(quiet) {
+      const text = msg.value.trim();
+      const mail = email.value.trim();
+      if (!quiet) {
+        if (!vote && !text) { note.textContent = R.pick; return; }
+        if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { note.textContent = R.badEmail; email.focus(); return; }
+      }
+      const saved = { yes: 'yes, a lot', some: 'a little', no: 'no' }[vote] || '-';
+      const message = `${vote === 'no' ? '👎' : vote === 'some' ? '🙂' : vote ? '👍' : '💬'} Saved time: ${saved} | ${tool} | about: ${topic.value}` + (text ? `\n${text}` : '');
+      if (!local && !noLog) send({ kind: 'feedback', type: vote === 'no' ? 'problem' : topic.value === 'idea' ? 'idea' : 'rating', message, name: '', email: quiet ? '' : mail, page, lang, visitor });
+      if (text) window.FMlog('rate-comment');
+      later(14);
+      if (quiet) { close(); return; }
+      // Thank you + the tools that usually come next (the page's own "Related tools", already in its language).
+      const next = [...document.querySelectorAll('.related-tools .tool-card')].slice(0, 3).map((c) => {
+        const a = el('a', { href: c.getAttribute('href'), class: 'rate-next-card' });
+        const ico = c.querySelector('.icon');
+        if (ico) a.append(ico.cloneNode(true));
+        a.append(el('span', { text: c.querySelector('h3')?.textContent || '' }));
+        a.addEventListener('click', () => window.FMlog('rate-next'));
+        return a;
+      });
+      const ok = el('button', { type: 'button', class: 'btn primary', text: R.ok });
+      ok.onclick = close;
+      const extra = [];
+      if (installOffer) {
+        const ib = el('button', { type: 'button', class: 'rate-extra', text: R.install });
+        ib.onclick = async () => {
+          window.FMlog('rate-install');
+          try { installOffer.prompt(); await installOffer.userChoice; } catch { /* ignore */ }
+          installOffer = null; ib.remove();
+        };
+        extra.push(ib);
+      }
+      const pay = document.querySelector('a[href*="paypal"]');
+      if (vote !== 'no' && pay) {
+        const sa = el('a', { href: pay.getAttribute('href'), target: '_blank', rel: 'noopener', class: 'rate-extra', text: R.support });
+        sa.addEventListener('click', () => window.FMlog('rate-donate'));
+        extra.push(sa);
+      }
+      box.replaceChildren(x, el('h3', { text: R.thanks }),
+        ...(next.length ? [el('p', { class: 'rate-tool', text: R.next }), el('div', { class: 'rate-next' }, next)] : []),
+        ...extra,
+        el('div', { class: 'rate-actions' }, [ok]));
+      x.onclick = close;
+      ok.focus();
+    }
+    box.addEventListener('submit', (e) => { e.preventDefault(); submit(false); });
+    document.body.append(overlay);
+    voteBtns[0].focus();
   }
 
   // ---------- phone note ----------

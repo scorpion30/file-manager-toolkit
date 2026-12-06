@@ -26,8 +26,46 @@ function onOpen() {
     .addToUi();
 }
 
-function doGet() {
+function doGet(e) {
+  const action = e && e.parameter && e.parameter.action;
+  if (action === 'top') {
+    return ContentService.createTextOutput(JSON.stringify(topTools())).setMimeType(ContentService.MimeType.JSON);
+  }
   return ContentService.createTextOutput('ok');
+}
+
+/**
+ * The tools people really used in the last 30 days, most first: for each tool page, how many different
+ * visitors used it (finished a job, or stayed 40 s or more). Only page names and counts leave the sheet.
+ * The home page's "Most used" cards follow this list (a GitHub Action saves it to assets/top-tools.json once a day).
+ */
+function topTools() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('top30');
+  if (hit) return JSON.parse(hit);
+  const sh = SpreadsheetApp.getActive().getSheetByName(USAGE);
+  const rows = sh ? sh.getDataRange().getValues().slice(1) : [];
+  const since = Date.now() - 30 * 86400000;
+  const finished = /(download|done|own-(rename|export|split|file|folder)|export|excel|xlsx|invoice-pdf|save-folder|^text-|copy|convert|^run$|rate-up)/i;
+  const users = {};
+  for (const r of rows) {
+    const when = r[0] instanceof Date ? r[0].getTime() : 0;
+    if (when < since) continue;
+    const page = String(r[3] || '').replace(/^[a-z]{2}\//, '');
+    if (!page || page === 'home' || page.indexOf('/') >= 0) continue;
+    const seconds = Number(r[5]) || 0;
+    const did = String(r[6] || '').split(/\s+/).some((t) => {
+      const key = t.split(':').pop();
+      return key && !/^sample/.test(key) && finished.test(key);
+    });
+    if (!did && seconds < 40) continue;
+    (users[page] = users[page] || {})[String(r[1])] = 1;
+  }
+  const tools = Object.keys(users).map((p) => ({ page: p + '.html', users: Object.keys(users[p]).length }))
+    .sort((a, b) => b.users - a.users).slice(0, 20);
+  const out = { days: 30, tools };
+  cache.put('top30', JSON.stringify(out), 3 * 3600);
+  return out;
 }
 
 function doPost(e) {

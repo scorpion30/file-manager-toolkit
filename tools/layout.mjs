@@ -77,10 +77,12 @@ function footer(up) {
 //      A visitor who came for one PDF job sees it on the first screen.
 //   2. Category buttons and search (in index.html), then the tools in sections, one per HOME_GROUPS entry
 //      (<!-- grid:start --> … <!-- grid:end -->). Calculators show one card per calculator group.
-const TOP = [
-  ['merge.html', 'Merge PDF'], ['pdf-to-word.html', 'PDF to Word'], ['compress.html', 'Compress PDF'],
-  ['split.html', 'Split PDF'], ['pdf-to-image.html', 'PDF to JPG'], ['image-to-pdf.html', 'JPG to PDF'],
-];
+// The order follows real use: assets/top-tools.json (written daily by tools/top-tools.mjs from the usage sheet).
+// assets/home.js applies a newer list live, so the page never waits for a rebuild.
+const SHORT = { 'pdf-to-image.html': 'PDF to JPG', 'image-to-pdf.html': 'JPG to PDF' };
+let topList = ['merge.html', 'pdf-to-word.html', 'compress.html', 'split.html', 'pdf-to-image.html', 'image-to-pdf.html'];
+try { topList = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'top-tools.json'), 'utf8')).tools.filter((h) => byHref(h)); } catch { /* keep the default */ }
+const TOP = topList.map((h) => [h, SHORT[h] || byHref(h).name]);
 const HOME_GROUPS = [
   { key: 'pdf', name: 'PDF tools', cats: ['organize', 'optimize', 'edit', 'security'] },
   { key: 'convert', name: 'Convert', cats: ['convert'] },
@@ -98,10 +100,10 @@ function top() {
   <section class="top-tools" id="topTools" aria-labelledby="topTitle">
     <h2 id="topTitle" class="sec-title">Most used</h2>
     <div class="top-grid">
-      <a class="top-card top-main cat-${first.cat}" href="${first.href}" data-drop="${first.drop}">
+      <a class="top-card top-main cat-${first.cat}" href="${first.href}"${first.drop ? ` data-drop="${first.drop}"` : ''}>
         <span class="icon">${icon(first.icon)}</span>
         <span class="tm-text"><b>${esc(first.short)}</b><small>${esc(first.desc)}</small></span>
-        <span class="btn primary tm-btn">Select PDF files</span>
+        ${first.drop === 'pdf' ? '<span class="btn primary tm-btn">Select PDF files</span>' : ''}
       </a>
       ${rest.map(small).join('\n      ')}
     </div>

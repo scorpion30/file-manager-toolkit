@@ -1304,17 +1304,36 @@ td.ok-cell { color: var(--success); }
 .chips-label { font-size: 13px; color: var(--muted); align-self: center; }
 td.pages { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-/* one-tap rating after a tool finished (backend.js) */
-.rate-card {
-  position: fixed; z-index: 60; left: 50%; bottom: 22px; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-  background: var(--surface); color: var(--text); border: 1px solid var(--border);
-  border-radius: 14px; box-shadow: 0 12px 34px rgba(15, 23, 42, .18); padding: 12px 40px 12px 18px;
-  font-weight: 600; max-width: calc(100vw - 32px);
-}
-[dir="rtl"] .rate-card { padding: 12px 18px 12px 40px; }
-.rate-card .btn { padding: 6px 14px; }
-.rate-card .rate-x { position: absolute; top: 6px; inset-inline-end: 8px; border: 0; background: none; color: var(--muted, #64748b); cursor: pointer; font-size: 14px; }
+/* "Did this save you time?" window after a tool finished (backend.js) */
+.rate-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, .45); animation: rate-fade .18s ease; }
+.rate-box { position: relative; width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto; display: flex; flex-direction: column; gap: 10px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 24px 60px rgba(15, 23, 42, .28); padding: 22px 22px 18px; animation: rate-pop .2s ease; }
+.rate-box h3 { margin: 0; font-size: 20px; text-align: center; padding: 0 22px; }
+.rate-box .rate-tool { margin: -4px 0 2px; text-align: center; color: var(--muted); font-size: 13px; }
+.rate-votes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rate-vote { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.rate-vote .rv-ico { font-size: 26px; line-height: 1; }
+.rate-vote:hover { border-color: var(--accent); transform: translateY(-1px); }
+.rate-vote[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
+.rate-about { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.rate-about label { font-size: 13px; font-weight: 600; }
+.rate-box select, .rate-box textarea, .rate-box input { font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+.rate-box textarea { resize: vertical; min-height: 74px; width: 100%; box-sizing: border-box; }
+.rate-box input { width: 100%; box-sizing: border-box; }
+.rate-note { margin: 0; min-height: 1em; font-size: 13px; color: var(--danger); }
+.rate-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.rate-box .rate-x { position: absolute; top: 10px; inset-inline-end: 12px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px; }
+.rate-next { display: grid; gap: 8px; }
+.rate-next-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-weight: 600; }
+.rate-next-card:hover { border-color: var(--accent); text-decoration: none; background: var(--accent-soft); }
+.rate-next-card .icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--accent-soft); color: var(--accent); }
+.rate-next-card .icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+button.rate-extra, a.rate-extra { display: block; width: 100%; text-align: center; padding: 9px 12px; border: 1px dashed var(--border); border-radius: 12px; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.rate-extra:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+@keyframes rate-fade { from { opacity: 0; } }
+@keyframes rate-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .rate-overlay, .rate-box { animation: none; } }
+@media print { .rate-overlay { display: none !important; } }
 
 /* Whole home card is clickable: the "Open the tool" link stretches over the card; Example stays its own button */
 .hx-cards .hx-card { position: relative; isolation: isolate; cursor: pointer; }

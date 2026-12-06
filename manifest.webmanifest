@@ -1,0 +1,14 @@
+{
+  "name": "File Manager Toolkit",
+  "short_name": "FM Toolkit",
+  "description": "Free PDF and file tools that run in your browser. No upload, no sign-up, no limits.",
+  "start_url": "./?src=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2d6be9",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
