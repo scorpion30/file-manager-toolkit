@@ -956,18 +956,34 @@ for (const page of PAGES) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+// <lastmod> is the date a page's visible text last changed, not the build date. tools/lastmod.json keeps a hash of
+// each page's text and its date; a page seen for the first time takes its source file's last git commit date.
+const LASTMOD_FILE = path.join(ROOT, 'tools/lastmod.json');
+const lastmodDb = fs.existsSync(LASTMOD_FILE) ? JSON.parse(fs.readFileSync(LASTMOD_FILE, 'utf8')) : {};
+const gitDate = (f) => { try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', f], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return ''; } };
+const lastmodOf = (file, lang) => {
+  const rel = lang === 'en' ? file : `${lang}/${file}`;
+  const text = fs.readFileSync(path.join(ROOT, rel), 'utf8')
+    .replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\?v=[\w.-]+/g, '').replace(/\s+/g, ' ');
+  const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0, 16);
+  const old = lastmodDb[rel];
+  if (!old || old.hash !== hash) lastmodDb[rel] = { hash, date: old ? today : (gitDate(file) || today) };
+  return lastmodDb[rel].date;
+};
 const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'];
 for (const page of PAGES) {
   const langs = langsOf(page.file);
   for (const lang of langs) {
-    sitemap.push('  <url>', `    <loc>${urlOf(page.file, lang)}</loc>`, `    <lastmod>${today}</lastmod>`,
+    sitemap.push('  <url>', `    <loc>${urlOf(page.file, lang)}</loc>`, `    <lastmod>${lastmodOf(page.file, lang)}</lastmod>`,
       ...langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${urlOf(page.file, l)}"/>`),
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlOf(page.file, 'en')}"/>`, '  </url>');
   }
 }
 sitemap.push('</urlset>', '');
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap.join('\n'));
+fs.writeFileSync(LASTMOD_FILE, '{\n' + Object.keys(lastmodDb).sort().map((k) => `${JSON.stringify(k)}: ${JSON.stringify(lastmodDb[k])}`).join(',\n') + '\n}\n');
 // calculators.html (the old "all calculators" page) now just opens the first calculator, VAT, in the same language.
 // Kept so links and search results that point to it still work.
 for (const l of ['en', 'ar', ...Object.keys(LANGS)]) {
@@ -981,13 +997,20 @@ for (const l of ['en', 'ar', ...Object.keys(LANGS)]) {
 </head><body><p><a href="vat-calculator.html">Open the calculators</a></p></body></html>
 `);
 }
-// robots.txt: everyone may crawl. The AI crawlers are also named one by one, so it is clear they are welcome
-// (ChatGPT, Claude, Perplexity, Gemini, Copilot/Bing, Apple, Grok, DeepSeek, Meta, and Common Crawl, which many models learn from).
-const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai',
-  'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended',
-  'DuckAssistBot', 'meta-externalagent', 'xAI-Bot', 'GrokBot', 'DeepSeekBot', 'CCBot', 'cohere-ai', 'MistralAI-User'];
+// robots.txt: everyone may crawl. Search crawlers (they show and link the site in results and AI answers) are kept
+// apart from AI-training crawlers (they collect text to train models), so each group can be changed on its own.
+// TRAINING_ALLOWED = false gives the training group "Disallow: /"; search crawlers stay allowed either way.
+const SEARCH_BOTS = ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User',
+  'PerplexityBot', 'Perplexity-User', 'Applebot', 'DuckAssistBot', 'MistralAI-User'];
+const TRAINING_BOTS = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended', 'CCBot',
+  'meta-externalagent', 'cohere-ai', 'xAI-Bot', 'GrokBot', 'DeepSeekBot'];
+const TRAINING_ALLOWED = true;
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), ['User-agent: *', 'Allow: /', '',
-  ...AI_BOTS.flatMap((b) => [`User-agent: ${b}`, 'Allow: /', '']), `Sitemap: ${SITE}sitemap.xml`, ''].join('\n'));
+  '# Search and answer engines: they show and link these pages in results.',
+  ...SEARCH_BOTS.map((b) => `User-agent: ${b}`), 'Allow: /', '',
+  '# AI model training crawlers.',
+  ...TRAINING_BOTS.map((b) => `User-agent: ${b}`), TRAINING_ALLOWED ? 'Allow: /' : 'Disallow: /', '',
+  `Sitemap: ${SITE}sitemap.xml`, ''].join('\n'));
 
 // llms.txt (llmstxt.org): a plain summary of the site for AI assistants, so they can tell people which tool fits their task.
 {

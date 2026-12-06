@@ -1277,6 +1277,32 @@
   AR['Export Bluebeam or any PDF comments to Excel'] = 'تصدير تعليقات Bluebeam أو أي PDF إلى Excel';
   // ===== 2026-11 redesign: home, menu, every PDF tool page =====
   const ADD = {
+    // ----- what it does / works with / limits -----
+    "What it does, and its limits": "إيه اللي بتعمله الأداة، وحدودها",
+    "What it does": "بتعمل إيه",
+    "Works with": "بتشتغل مع",
+    "Limits": "الحدود",
+    "Turns each PDF into an editable Word file (.docx). Pages that contain text are read directly; scanned pages are read with OCR. Headings stay bigger and bold, and Arabic paragraphs are set right-to-left.": "بتحوّل كل ملف PDF لملف Word قابل للتعديل (.docx). الصفحات اللي فيها نص بتتقري مباشرة، والصفحات الممسوحة ضوئياً بتتقري بالـOCR. العناوين بتفضل أكبر وبخط عريض، والفقرات العربي بتتظبط من اليمين للشمال.",
+    "Typed and scanned PDFs, many at once: each PDF gives its own .docx, and several come together in one ZIP. OCR reads Arabic, English, French, Urdu, Turkish and Hindi. You can convert only some pages.": "ملفات PDF مكتوبة أو ممسوحة ضوئياً، أكتر من ملف مرة واحدة: كل PDF بيطلع له .docx خاص بيه، ولو أكتر من ملف بينزلوا مع بعض في ZIP واحد. الـOCR بيقرا عربي وإنجليزي وفرنساوي وأردو وتركي وهندي. وتقدر تحوّل صفحات معينة بس.",
+    "Tables, columns and pictures are not rebuilt: you get the text as paragraphs. OCR can misread a letter, so check names and numbers. Password-protected PDFs must be unlocked first. Long scanned files take a while, because the reading happens on your computer.": "الجداول والأعمدة والصور مش بتتعمل من جديد: بتاخد النص كفقرات. الـOCR ممكن يغلط في حرف، فراجع الأسماء والأرقام. ملفات PDF المحمية بباسورد لازم تتفتح الأول. الملفات الممسوحة الطويلة بتاخد وقت، لأن القراية بتحصل على جهازك.",
+    "Combines PDFs into one file in the order you set, with a bookmark for each file or each folder. It can keep the bookmarks inside each file, add a clickable table of contents, print the file name at the bottom of each page, and add blank pages for double-sided printing.": "بتجمع ملفات PDF في ملف واحد بالترتيب اللي تختاره، مع إشارة مرجعية لكل ملف أو لكل فولدر. وتقدر تحتفظ بالإشارات المرجعية اللي جوه كل ملف، وتضيف صفحة فهرس قابلة للضغط، وتطبع اسم الملف أسفل كل صفحة، وتضيف صفحات فاضية للطباعة على الوجهين.",
+    "Any number of PDF files, or a whole folder with its subfolders, sorted the way people count (2 before 10). Arabic file names work in bookmarks and footers.": "أي عدد من ملفات PDF، أو فولدر كامل بفولدراته الفرعية، مترتبين زي ما الناس بتعد (2 قبل 10). أسماء الملفات العربي بتظهر صح في الإشارات المرجعية وأسفل الصفحات.",
+    "Only PDF files are merged; turn images into a PDF first with JPG to PDF. Password-protected PDFs must be unlocked first. Everything is held in your device’s memory, so a very large set (several GB) can be too much for a phone.": "بيدمج ملفات PDF بس؛ حوّل الصور لـPDF الأول بأداة JPG إلى PDF. ملفات PDF المحمية بباسورد لازم تتفتح الأول. كل حاجة بتتحمل في ذاكرة جهازك، فمجموعة كبيرة جداً (كذا جيجا) ممكن تكون تقيلة على الموبايل.",
+    "Renames many files at once, right in their folder: add a prefix or suffix, find and replace text, or edit any name by hand. You see every new name before anything changes, and Undo last rename puts the old names back.": "بتغيّر أسماء ملفات كتير مرة واحدة، جوه الفولدر بتاعها: تضيف بادئة أو لاحقة، تبحث وتستبدل نص، أو تعدّل أي اسم بإيدك. بتشوف كل اسم جديد قبل ما أي حاجة تتغير، وزرار التراجع عن آخر إعادة تسمية بيرجّع الأسماء القديمة.",
+    "Any file type, in one folder or all its subfolders, with filters by subfolder, file type or a word in the name. It warns when two files would end up with the same name. The file list can be exported to Excel.": "أي نوع ملفات، في فولدر واحد أو كل الفولدرات الفرعية، مع فلترة حسب الفولدر الفرعي أو نوع الملف أو كلمة في الاسم. بتنبهك لو ملفين هيبقى ليهم نفس الاسم. وتقدر تصدّر قائمة الملفات لـExcel.",
+    "Renaming files in place needs Chrome or Edge on a computer; other browsers and phones download renamed copies as a ZIP instead. There is no automatic numbering or pattern (regex) renaming yet: find and replace matches plain text.": "إعادة التسمية جوه الفولدر نفسه محتاجة Chrome أو Edge على كمبيوتر؛ المتصفحات التانية والموبايل بينزّلوا نسخ بالأسماء الجديدة في ملف ZIP. لسه مفيش ترقيم تلقائي أو تسمية بالأنماط (regex): البحث والاستبدال بيدوّر على النص زي ما هو.",
+    // ----- footer guide links -----
+    "Merge PDFs without uploading": "دمج ملفات PDF بدون رفعها",
+    "List folder files to Excel": "قائمة ملفات مجلد في Excel",
+    "Rename drawings from the title block": "تسمية اللوحات من جدول العنوان",
+    "Split a drawing set into sheets": "تقسيم مجموعة لوحات إلى شيتات",
+    "Drawing register from PDFs": "سجل لوحات من ملفات PDF",
+    "Edit title block text in PDFs": "تعديل نص جدول العنوان في PDF",
+    "PDF comments to Excel": "تعليقات PDF إلى Excel",
+    "Bluebeam markups to Excel": "ملاحظات Bluebeam إلى Excel",
+    "Check a submission against the MIDP": "مراجعة التسليم مقابل الـMIDP",
+    "Drawing register template": "نموذج سجل اللوحات",
+    "Document transmittal template": "نموذج خطاب إرسال مستندات",
     // ----- tool names and categories -----
     'Compress PDF': 'ضغط PDF',
     'PDF to JPG': 'PDF إلى JPG',

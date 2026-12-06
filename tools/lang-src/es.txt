@@ -1437,3 +1437,24 @@
 1436|Sí. Los marcadores de cada archivo se guardan bajo el marcador de ese archivo, y puedes añadir una página de índice con enlaces.
 1437|📌 Instálalo como app en tu computadora
 1438|♥ Apoya el sitio para que siga gratis
+1439|Unir PDF sin subirlos
+1440|Listar archivos de una carpeta en Excel
+1441|Renombrar planos desde el cajetín
+1442|Dividir un juego de planos en hojas
+1443|Registro de planos desde PDF
+1444|Editar el texto del cajetín en PDF
+1445|Comentarios de PDF a Excel
+1446|Marcas de Bluebeam a Excel
+1447|Revisar una entrega frente al MIDP
+1448|Plantilla de registro de planos
+1449|Plantilla de transmittal de documentos
+1450|Qué hace y sus límites
+1451|Qué hace
+1452|Funciona con
+1453|Límites
+1454|Convierte cada PDF en un archivo Word editable (.docx). Las páginas con texto se leen directamente; las escaneadas se leen con OCR. Los títulos quedan más grandes y en negrita, y los párrafos en árabe van de derecha a izquierda.
+1455|PDF escritos o escaneados, varios a la vez: cada PDF da su propio .docx, y varios llegan juntos en un ZIP. El OCR lee árabe, inglés, francés, urdu, turco e hindi. Puedes convertir solo algunas páginas.
+1456|Las tablas, columnas e imágenes no se reconstruyen: obtienes el texto en párrafos. El OCR puede leer mal una letra, así que revisa nombres y números. Los PDF con contraseña deben desbloquearse primero. Los escaneos largos tardan, porque la lectura se hace en tu ordenador.
+1457|Une los PDF en un solo archivo en el orden que elijas, con un marcador por archivo o por carpeta. Puede conservar los marcadores de cada archivo, añadir un índice con enlaces, imprimir el nombre del archivo al pie de cada página y añadir páginas en blanco para imprimir a doble cara.
+1458|Cualquier cantidad de PDF, o una carpeta entera con sus subcarpetas, ordenados como contamos (2 antes que 10). Los nombres en árabe funcionan en marcadores y pies de página.
+1459|Solo se unen archivos PDF; convierte antes las imágenes con JPG a PDF. Los PDF con contraseña deben desbloquearse primero. Todo se guarda en la memoria de tu dispositivo, así que un lote muy grande (varios GB) puede ser demasiado para un móvil.

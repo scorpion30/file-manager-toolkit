@@ -1437,3 +1437,24 @@
 1436|Ya. Bookmark tiap file disimpan di bawah bookmark file itu sendiri, dan Anda bisa menambahkan halaman daftar isi yang bisa diklik.
 1437|📌 Pasang sebagai aplikasi di komputer Anda
 1438|♥ Dukung situs ini agar tetap gratis
+1439|Gabungkan PDF tanpa mengunggah
+1440|Daftar file folder ke Excel
+1441|Ganti nama gambar dari title block
+1442|Pisahkan set gambar per lembar
+1443|Daftar gambar dari PDF
+1444|Edit teks title block di PDF
+1445|Komentar PDF ke Excel
+1446|Markup Bluebeam ke Excel
+1447|Periksa kiriman terhadap MIDP
+1448|Template daftar gambar
+1449|Template transmittal dokumen
+1450|Apa fungsinya, dan batasannya
+1451|Fungsinya
+1452|Bekerja dengan
+1453|Batasan
+1454|Mengubah setiap PDF menjadi file Word yang bisa diedit (.docx). Halaman yang berisi teks dibaca langsung; halaman hasil pindai dibaca dengan OCR. Judul tetap lebih besar dan tebal, dan paragraf Arab ditulis dari kanan ke kiri.
+1455|PDF ketikan maupun hasil pindai, banyak sekaligus: setiap PDF menjadi .docx sendiri, dan beberapa file diunduh bersama dalam satu ZIP. OCR membaca Arab, Inggris, Prancis, Urdu, Turki, dan Hindi. Anda bisa mengonversi sebagian halaman saja.
+1456|Tabel, kolom, dan gambar tidak dibuat ulang: Anda mendapat teks sebagai paragraf. OCR bisa salah membaca huruf, jadi periksa nama dan angka. PDF berkata sandi harus dibuka dulu. File pindaian yang panjang butuh waktu, karena pembacaan dilakukan di komputer Anda.
+1457|Menggabungkan PDF menjadi satu file sesuai urutan yang Anda atur, dengan bookmark untuk setiap file atau folder. Bisa mempertahankan bookmark di dalam setiap file, menambah daftar isi yang bisa diklik, mencetak nama file di bawah setiap halaman, dan menambah halaman kosong untuk cetak bolak-balik.
+1458|PDF berapa pun, atau satu folder lengkap dengan subfoldernya, diurutkan seperti orang menghitung (2 sebelum 10). Nama file berbahasa Arab tampil di bookmark dan footer.
+1459|Hanya file PDF yang digabung; ubah gambar menjadi PDF dulu dengan JPG ke PDF. PDF berkata sandi harus dibuka dulu. Semuanya disimpan di memori perangkat Anda, jadi kumpulan yang sangat besar (beberapa GB) bisa terlalu berat untuk ponsel.

@@ -300,6 +300,11 @@ const PAGES = [
       </div></details>`,
       '<p class="hint">Scanned pages: the first run downloads the reading engine and language files (a few MB), then it works offline.</p>',
     ],
+    facts: [
+      ['What it does', 'Turns each PDF into an editable Word file (.docx). Pages that contain text are read directly; scanned pages are read with OCR. Headings stay bigger and bold, and Arabic paragraphs are set right-to-left.'],
+      ['Works with', 'Typed and scanned PDFs, many at once: each PDF gives its own .docx, and several come together in one ZIP. OCR reads Arabic, English, French, Urdu, Turkish and Hindi. You can convert only some pages.'],
+      ['Limits', 'Tables, columns and pictures are not rebuilt: you get the text as paragraphs. OCR can misread a letter, so check names and numbers. Password-protected PDFs must be unlocked first. Long scanned files take a while, because the reading happens on your computer.'],
+    ],
     howto: ['<b>Select your PDFs</b>, typed or scanned. They open in your browser and are not uploaded.', '<b>Tick the languages</b> written in them. Arabic and English are ticked already.', '<b>Convert to Word</b> and open the .docx in Word, Google Docs or LibreOffice to edit it.'],
     faq: [
       ['Does it work with Arabic?', 'Yes. Arabic paragraphs are written right-to-left in Word, with the letters in the right order, so you can edit them straight away. Mixed Arabic and English documents work too.'],
@@ -326,6 +331,11 @@ const PAGES = [
         <label class="check"><input type="checkbox" id="blank"> Double-sided printing: add a blank page after files with an odd number of pages</label>
       </div></details>`,
       opt('File name', '<input type="text" id="outName" value="merged.pdf">'),
+    ],
+    facts: [
+      ['What it does', 'Combines PDFs into one file in the order you set, with a bookmark for each file or each folder. It can keep the bookmarks inside each file, add a clickable table of contents, print the file name at the bottom of each page, and add blank pages for double-sided printing.'],
+      ['Works with', 'Any number of PDF files, or a whole folder with its subfolders, sorted the way people count (2 before 10). Arabic file names work in bookmarks and footers.'],
+      ['Limits', 'Only PDF files are merged; turn images into a PDF first with JPG to PDF. Password-protected PDFs must be unlocked first. Everything is held in your device’s memory, so a very large set (several GB) can be too much for a phone.'],
     ],
     howto: ['<b>Select your PDFs, or a whole folder</b>. Files in subfolders are included, in natural order (2 before 10).', '<b>Drag to change the order</b>, or sort by name or date.', '<b>Merge</b>. Every file gets a bookmark, so the combined PDF is easy to move around.'],
     faq: [
@@ -492,7 +502,14 @@ function page(p) {
       <div class="kit-next" id="kitNext"><b>Continue with the result</b><div class="chips" id="kitNextChips"></div></div>
     </section>
 
-    <section class="kit-about">
+    ${p.facts ? `<section class="kit-facts">
+      <h2>What it does, and its limits</h2>
+      <dl>
+        ${p.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('\n        ')}
+      </dl>
+    </section>
+
+    ` : ''}<section class="kit-about">
       <div>
         <h2>How to use ${p.h1}</h2>
         <ol>${p.howto.map((h) => `<li>${h}</li>`).join('')}</ol>

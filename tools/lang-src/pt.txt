@@ -1437,3 +1437,24 @@
 1436|Sim. Os marcadores de cada arquivo ficam sob o marcador desse arquivo, e você pode adicionar uma página de sumário clicável.
 1437|📌 Instale como aplicativo no seu computador
 1438|♥ Apoie o site para ele continuar grátis
+1439|Juntar PDFs sem enviar
+1440|Listar arquivos de uma pasta no Excel
+1441|Renomear desenhos pelo carimbo
+1442|Dividir um conjunto de desenhos em folhas
+1443|Lista de desenhos a partir de PDFs
+1444|Editar o texto do carimbo em PDFs
+1445|Comentários de PDF para Excel
+1446|Marcações do Bluebeam para Excel
+1447|Verificar uma entrega contra o MIDP
+1448|Modelo de lista de desenhos
+1449|Modelo de guia de remessa de documentos
+1450|O que faz e seus limites
+1451|O que faz
+1452|Funciona com
+1453|Limites
+1454|Transforma cada PDF em um arquivo Word editável (.docx). Páginas com texto são lidas diretamente; páginas digitalizadas são lidas com OCR. Os títulos ficam maiores e em negrito, e os parágrafos em árabe ficam da direita para a esquerda.
+1455|PDFs digitados ou digitalizados, vários de uma vez: cada PDF gera seu próprio .docx, e vários vêm juntos em um ZIP. O OCR lê árabe, inglês, francês, urdu, turco e hindi. Você pode converter só algumas páginas.
+1456|Tabelas, colunas e imagens não são reconstruídas: você recebe o texto em parágrafos. O OCR pode ler errado uma letra, então confira nomes e números. PDFs com senha precisam ser desbloqueados antes. Arquivos digitalizados longos demoram, porque a leitura acontece no seu computador.
+1457|Junta PDFs em um só arquivo na ordem que você definir, com um marcador para cada arquivo ou pasta. Pode manter os marcadores de cada arquivo, adicionar um sumário clicável, imprimir o nome do arquivo no rodapé de cada página e adicionar páginas em branco para impressão frente e verso.
+1458|Qualquer quantidade de PDFs, ou uma pasta inteira com subpastas, ordenados do jeito que contamos (2 antes de 10). Nomes de arquivo em árabe funcionam nos marcadores e rodapés.
+1459|Só arquivos PDF são juntados; transforme imagens em PDF antes com JPG para PDF. PDFs com senha precisam ser desbloqueados antes. Tudo fica na memória do seu aparelho, então um conjunto muito grande (vários GB) pode ser demais para um celular.

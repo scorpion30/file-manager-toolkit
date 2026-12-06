@@ -47,14 +47,25 @@ function header(up) {
   </header>`;
 }
 
-// The guide links come from the current home footer, so new guides only need adding there.
-const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const guideLinks = [...home.matchAll(/<a href="(guides\/[^"]+)">([^<]+)<\/a>/g)]
-  .filter((m, i, all) => all.findIndex((x) => x[1] === m[1]) === i);
+
+// Every guide is linked from the footer, so each one is reachable from every page (not only from one tool).
+const GUIDES = [
+  ['merge-pdf-without-uploading.html', 'Merge PDFs without uploading'],
+  ['list-folder-files-to-excel.html', 'List folder files to Excel'],
+  ['rename-pdf-drawings-from-title-block.html', 'Rename drawings from the title block'],
+  ['split-pdf-drawing-set-into-sheets.html', 'Split a drawing set into sheets'],
+  ['pdf-drawings-to-excel-drawing-register.html', 'Drawing register from PDFs'],
+  ['edit-title-block-text-in-pdf.html', 'Edit title block text in PDFs'],
+  ['export-pdf-comments-to-excel.html', 'PDF comments to Excel'],
+  ['export-bluebeam-markups-to-excel.html', 'Bluebeam markups to Excel'],
+  ['check-submission-against-midp-iso-19650.html', 'Check a submission against the MIDP'],
+  ['drawing-register-template-excel.html', 'Drawing register template'],
+  ['document-transmittal-template-excel.html', 'Document transmittal template'],
+].filter(([f]) => fs.existsSync(path.join(ROOT, 'guides', f)));
 
 function footer(up) {
   const col = (title, keys) => `<div class="f-col"><h4>${title}</h4>${TOOLS.filter((t) => keys.includes(t.cat)).map((t) => `<a href="${up}${t.href}">${esc(t.name)}</a>`).join('')}</div>`;
-  const guides = guideLinks.map(([, href, text]) => `<a href="${up}${href}">${text}</a>`).join('');
+  const guides = GUIDES.map(([href, text]) => `<a href="${up}guides/${href}">${text}</a>`).join('');
   return `<footer class="site-footer">
     <div class="inner">
       <div class="f-brand">
@@ -148,9 +159,21 @@ function grid() {
 
 // "Related tools" at the end of every tool page: the others in its category, then the most used ones.
 const POPULAR = ['merge.html', 'pdf-to-word.html', 'remove-bg.html', 'compress.html', 'split.html', 'pdf-to-image.html', 'pages.html', 'rename.html', 'watermark.html', 'ocr.html'];
+// Hidden pages (one-conversion landing pages like kg-to-lbs) are not in the menus, so they link to each other here:
+// the reverse conversion first, then the nearest ones on both sides in the catalog, so each gets links from several pages.
+const flip = (n) => n.split(' to ').reverse().join(' to ');
+function hiddenSiblings(me) {
+  const list = ALL_TOOLS.filter((t) => t.hidden && t.cat === me.cat);
+  const at = list.indexOf(me);
+  const near = [];
+  for (let d = 1; d < list.length; d++) for (const k of [at + d, at - d]) near.push(list[((k % list.length) + list.length) % list.length]);
+  const rev = list.filter((t) => t.name === flip(me.name));
+  return [...rev, ...near].filter((t, i, all) => t !== me && all.indexOf(t) === i);
+}
 function related(file) {
   const me = byHref(file);
-  const picks = [...TOOLS.filter((t) => t.cat === me.cat && t.href !== file), ...POPULAR.map(byHref)]
+  const sameCat = TOOLS.filter((t) => t.cat === me.cat && t.href !== file);
+  const picks = [...(me.hidden ? sameCat.slice(0, 1) : sameCat), ...hiddenSiblings(me), ...POPULAR.map(byHref)]
     .filter((t, i, all) => t.href !== file && all.findIndex((x) => x.href === t.href) === i).slice(0, 6);
   const cards = picks.map((t) => `<a class="tool-card cat-${t.cat}" href="${t.href}">
           <span class="icon">${icon(t.icon)}</span>

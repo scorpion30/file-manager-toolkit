@@ -1437,3 +1437,24 @@
 1436|Evet. Her dosyanın yer imleri o dosyanın kendi yer iminin altında kalır ve tıklanabilir bir içindekiler sayfası ekleyebilirsiniz.
 1437|📌 Bilgisayarınıza uygulama olarak yükleyin
 1438|♥ Ücretsiz kalması için siteyi destekleyin
+1439|PDF'leri yüklemeden birleştirin
+1440|Klasördeki dosyaları Excel'e listeleyin
+1441|Çizimleri antetten yeniden adlandırın
+1442|Çizim setini paftalara ayırın
+1443|PDF'lerden çizim listesi
+1444|PDF'lerde antet metnini düzenleyin
+1445|PDF yorumlarını Excel'e
+1446|Bluebeam işaretlemelerini Excel'e
+1447|Teslimi MIDP'ye göre kontrol edin
+1448|Çizim listesi şablonu
+1449|Doküman gönderim formu şablonu
+1450|Ne yapar ve sınırları
+1451|Ne yapar
+1452|Şunlarla çalışır
+1453|Sınırlar
+1454|Her PDF'yi düzenlenebilir bir Word dosyasına (.docx) dönüştürür. Metin içeren sayfalar doğrudan okunur; taranmış sayfalar OCR ile okunur. Başlıklar büyük ve kalın kalır, Arapça paragraflar sağdan sola yazılır.
+1455|Yazılı ve taranmış PDF'ler, aynı anda birçoğu: her PDF kendi .docx dosyasını verir, birden fazlası tek bir ZIP içinde gelir. OCR Arapça, İngilizce, Fransızca, Urduca, Türkçe ve Hintçe okur. Yalnızca bazı sayfaları dönüştürebilirsiniz.
+1456|Tablolar, sütunlar ve resimler yeniden oluşturulmaz: metni paragraflar halinde alırsınız. OCR bir harfi yanlış okuyabilir, bu yüzden isimleri ve sayıları kontrol edin. Parola korumalı PDF'lerin önce kilidi açılmalıdır. Uzun taranmış dosyalar zaman alır, çünkü okuma sizin bilgisayarınızda yapılır.
+1457|PDF'leri belirlediğiniz sırayla tek bir dosyada birleştirir; her dosya veya klasör için bir yer işareti ekler. Her dosyanın kendi yer işaretlerini koruyabilir, tıklanabilir bir içindekiler sayfası ekleyebilir, her sayfanın altına dosya adını yazabilir ve çift taraflı baskı için boş sayfalar ekleyebilir.
+1458|İstediğiniz sayıda PDF veya alt klasörleriyle birlikte bütün bir klasör, insanların saydığı gibi sıralanır (2, 10'dan önce). Arapça dosya adları yer işaretlerinde ve altbilgilerde çalışır.
+1459|Yalnızca PDF dosyaları birleştirilir; resimleri önce JPG'den PDF'ye ile PDF'ye çevirin. Parola korumalı PDF'lerin önce kilidi açılmalıdır. Her şey cihazınızın belleğinde tutulur, bu yüzden çok büyük bir set (birkaç GB) telefon için fazla olabilir.

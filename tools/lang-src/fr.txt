@@ -1437,3 +1437,24 @@
 1436|Oui. Les signets de chaque fichier sont gardés sous le signet de ce fichier, et vous pouvez ajouter une table des matières cliquable.
 1437|📌 L’installer comme application sur votre ordinateur
 1438|♥ Soutenez le site pour qu’il reste gratuit
+1439|Fusionner des PDF sans les envoyer
+1440|Lister les fichiers d’un dossier dans Excel
+1441|Renommer les plans depuis le cartouche
+1442|Découper un jeu de plans en feuilles
+1443|Registre de plans à partir de PDF
+1444|Modifier le texte du cartouche dans des PDF
+1445|Commentaires PDF vers Excel
+1446|Annotations Bluebeam vers Excel
+1447|Vérifier une remise par rapport au MIDP
+1448|Modèle de registre de plans
+1449|Modèle de bordereau d’envoi
+1450|Ce que fait l’outil, et ses limites
+1451|Ce qu’il fait
+1452|Fonctionne avec
+1453|Limites
+1454|Transforme chaque PDF en fichier Word modifiable (.docx). Les pages qui contiennent du texte sont lues directement ; les pages scannées sont lues par OCR. Les titres restent plus grands et en gras, et les paragraphes arabes sont mis de droite à gauche.
+1455|PDF saisis ou scannés, plusieurs à la fois : chaque PDF donne son propre .docx, et plusieurs arrivent ensemble dans un ZIP. L’OCR lit l’arabe, l’anglais, le français, l’ourdou, le turc et l’hindi. Vous pouvez convertir seulement certaines pages.
+1456|Les tableaux, colonnes et images ne sont pas reconstruits : vous obtenez le texte en paragraphes. L’OCR peut mal lire une lettre, vérifiez donc les noms et les chiffres. Les PDF protégés par mot de passe doivent d’abord être déverrouillés. Les longs fichiers scannés prennent du temps, car la lecture se fait sur votre ordinateur.
+1457|Assemble les PDF en un seul fichier dans l’ordre choisi, avec un signet pour chaque fichier ou chaque dossier. Il peut garder les signets de chaque fichier, ajouter une table des matières cliquable, imprimer le nom du fichier en bas de chaque page et ajouter des pages blanches pour l’impression recto verso.
+1458|N’importe quel nombre de PDF, ou un dossier entier avec ses sous-dossiers, triés comme on compte (2 avant 10). Les noms de fichiers en arabe fonctionnent dans les signets et les pieds de page.
+1459|Seuls les PDF sont fusionnés ; transformez d’abord les images en PDF avec JPG en PDF. Les PDF protégés par mot de passe doivent d’abord être déverrouillés. Tout est gardé dans la mémoire de votre appareil, donc un très gros lot (plusieurs Go) peut être trop lourd pour un téléphone.
