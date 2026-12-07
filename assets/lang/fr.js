@@ -1497,7 +1497,6 @@
    "<b>Tap what you want to keep.</b> It lights up with an outline. Tap more things to add them, use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "<b>Touchez ce que vous voulez garder.</b> Il s'éclaire avec un contour. Touchez d'autres éléments pour les ajouter, utilisez Retirer pour enlever une partie, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.",
    "Tap what you want to keep.": "Touchez ce que vous voulez garder.",
    "Can I choose which object to keep?": "Puis-je choisir quel objet garder ?",
-   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.": "Oui. Touchez-le sur la photo : seul cet objet est gardé et tout le reste est supprimé. Pour en garder plusieurs, maintenez Ctrl et cliquez sur chacun (sur téléphone, touchez-les simplement). Pour enlever une partie, choisissez Retirer et touchez-la.",
    "Does it work on tree branches, wires and hair?": "Est-ce que ça marche avec des branches, des fils et des cheveux ?",
    "Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.": "Oui. Quand vous touchez des parties fines et sombres sur un fond clair, comme des branches sur le ciel, le fond entre elles est aussi supprimé. Un curseur règle le nettoyage.",
    "No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.": "Non. L'IA est téléchargée une fois dans votre navigateur et chaque photo est traitée sur votre appareil. C'est important pour les photos d'identité et les photos privées.",
@@ -1512,8 +1511,6 @@
    "The download stopped. Check your internet connection and press the button again.": "Le téléchargement s’est arrêté. Vérifiez votre connexion internet et appuyez à nouveau sur le bouton.",
    "Nothing found there. Tap right on the object.": "Rien trouvé ici. Touchez directement l’objet.",
    "Starting…": "Démarrage…",
-   "This part is kept. Hold Ctrl and click to keep more things too. Use Remove and the brushes to fix it.": "Cette partie est gardée. Maintenez Ctrl et cliquez pour garder d'autres éléments. Utilisez Retirer et les pinceaux pour corriger.",
-   "It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Il s'éclaire avec un contour. Pour garder d'autres éléments, maintenez Ctrl et cliquez dessus (sur téléphone, touchez-les simplement). Utilisez Retirer pour enlever une partie, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.",
    "Wrong order": "Mauvais ordre",
    "File too big": "Fichier trop gros",
    "Choosing a folder": "Choisir un dossier",
@@ -1536,7 +1533,11 @@
    "Sorting rules": "Règles de tri",
    "It read the wrong text": "Il a lu le mauvais texte",
    "A unit I need": "Une unité qui me manque",
-   "The code does not scan": "Le code ne se scanne pas"
+   "The code does not scan": "Le code ne se scanne pas",
+   "Ready. Tap what you want to keep.": "Prêt. Touchez ce que vous voulez garder.",
+   "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Il s'éclaire avec un contour. Touchez d'autres éléments pour les garder aussi. Utilisez Retirer pour enlever une partie, Annuler pour reprendre un toucher, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.",
+   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Oui. Touchez-le sur la photo : seul cet objet est gardé et tout le reste est supprimé. Pour en garder plusieurs, touchez simplement chacun. Pour enlever une partie, choisissez Retirer et touchez-la.",
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Gardé. Touchez d'autres éléments pour les garder aussi. Annuler reprend le dernier toucher."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],

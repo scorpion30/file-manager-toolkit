@@ -1494,7 +1494,6 @@
 1493|<b>Toca lo que quieres conservar.</b> Se ilumina con un contorno. Toca más cosas para añadirlas, usa Quitar para sacar una parte y los pinceles para retocar los bordes. Si te lo saltas, la IA elige el sujeto principal.
 1494|Toca lo que quieres conservar.
 1495|¿Puedo elegir qué objeto conservar?
-1496|Sí. Tócalo en la foto: solo se conserva ese objeto y todo lo demás se elimina. Para conservar más de uno, mantén Ctrl y haz clic en cada uno (en el móvil, solo tócalos). Para quitar una parte, elige Quitar y tócala.
 1497|¿Funciona con ramas, cables y pelo?
 1498|Sí. Cuando tocas partes finas y oscuras sobre un fondo claro, como ramas contra el cielo, también se elimina el fondo entre ellas. Un control deslizante ajusta cuánto se limpia.
 1499|No. La IA se descarga una vez en tu navegador y cada foto se procesa en tu dispositivo. Esto importa para fotos de documentos y fotos privadas.
@@ -1509,8 +1508,6 @@
 1508|La descarga se detuvo. Revisa tu conexión a internet y pulsa el botón otra vez.
 1509|No se encontró nada ahí. Toca justo sobre el objeto.
 1510|Empezando…
-1511|Esta parte se conserva. Mantén Ctrl y haz clic para conservar más cosas. Usa Quitar y los pinceles para retocar.
-1512|Se ilumina con un contorno. Para conservar más cosas, mantén Ctrl y haz clic en ellas (en el móvil, solo tócalas). Usa Quitar para sacar una parte y los pinceles para retocar los bordes. Si te lo saltas, la IA elige el sujeto principal.
 1513|Orden incorrecto
 1514|Archivo demasiado grande
 1515|Elegir una carpeta
@@ -1534,3 +1531,7 @@
 1533|Leyó el texto equivocado
 1534|Una unidad que necesito
 1535|El código no se escanea
+1536|Listo. Toca lo que quieres conservar.
+1512|Se ilumina con un contorno. Toca más cosas para conservarlas también. Usa Quitar para sacar una parte, Deshacer para anular un toque y los pinceles para retocar los bordes. Si te lo saltas, la IA elige el sujeto principal.
+1496|Sí. Tócalo en la foto: solo se conserva ese objeto y todo lo demás se elimina. Para conservar más de uno, solo toca cada uno. Para quitar una parte, elige Quitar y tócala.
+1511|Conservado. Toca más cosas para conservarlas también. Deshacer anula el último toque.

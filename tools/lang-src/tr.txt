@@ -1494,7 +1494,6 @@
 1493|<b>Tutmak istediğinize dokunun.</b> Etrafında bir çizgiyle parlar. Eklemek için başka şeylere dokunun, bir parçayı atmak için Çıkar’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.
 1494|Tutmak istediğinize dokunun.
 1495|Hangi nesnenin kalacağını seçebilir miyim?
-1496|Evet. Fotoğrafta ona dokunun: yalnızca o nesne kalır, geri kalan her şey silinir. Birden fazlasını tutmak için Ctrl’ye basılı tutup her birine tıklayın (telefonda sadece dokunun). Bir parçayı atmak için Çıkar’ı seçip ona dokunun.
 1497|Ağaç dalları, teller ve saçta işe yarıyor mu?
 1498|Evet. Açık bir arka plan önündeki ince koyu parçalara, örneğin gökyüzü önündeki dallara dokunduğunuzda aralarındaki arka plan da silinir. Bir kaydırıcı ne kadar temizleneceğini ayarlar.
 1499|Hayır. Yapay zekâ tarayıcınıza bir kez indirilir ve her fotoğraf cihazınızda işlenir. Bu, kimlik fotoğrafları ve özel resimler için önemlidir.
@@ -1509,8 +1508,6 @@
 1508|İndirme durdu. İnternet bağlantınızı kontrol edip düğmeye tekrar basın.
 1509|Orada bir şey bulunamadı. Doğrudan nesneye dokunun.
 1510|Başlıyor…
-1511|Bu parça kalıyor. Başka şeyleri de tutmak için Ctrl’ye basılı tutup tıklayın. Düzeltmek için Çıkar’ı ve fırçaları kullanın.
-1512|Etrafında bir çizgiyle parlar. Başka şeyleri de tutmak için Ctrl’ye basılı tutup tıklayın (telefonda sadece dokunun). Bir parçayı atmak için Çıkar’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.
 1513|Yanlış sıra
 1514|Dosya çok büyük
 1515|Klasör seçmek
@@ -1534,3 +1531,7 @@
 1533|Yanlış metni okudu
 1534|İhtiyacım olan bir birim
 1535|Kod okunmuyor
+1536|Hazır. Tutmak istediğinize dokunun.
+1512|Etrafında bir çizgiyle parlar. Başka şeyleri de tutmak için onlara dokunun. Bir parçayı atmak için Çıkar’ı, bir dokunuşu geri almak için Geri al’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.
+1496|Evet. Fotoğrafta ona dokunun: yalnızca o nesne kalır, geri kalan her şey silinir. Birden fazlasını tutmak için her birine dokunmanız yeterli. Bir parçayı atmak için Çıkar’ı seçip ona dokunun.
+1511|Tutuldu. Başka şeyleri de tutmak için onlara dokunun. Geri al son dokunuşu geri alır.

@@ -1494,7 +1494,6 @@
 1493|<b>Ketuk yang ingin dipertahankan.</b> Bagian itu menyala dengan garis tepi. Ketuk benda lain untuk menambah, pakai Hapus untuk membuang bagian, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.
 1494|Ketuk yang ingin dipertahankan.
 1495|Bisakah saya memilih objek yang dipertahankan?
-1496|Ya. Ketuk objek itu di foto: hanya objek itu yang dipertahankan dan sisanya dihapus. Untuk mempertahankan lebih dari satu, tahan Ctrl lalu klik masing-masing (di ponsel, cukup ketuk). Untuk membuang bagian, pilih Hapus lalu ketuk bagian itu.
 1497|Apakah bisa untuk ranting pohon, kabel, dan rambut?
 1498|Ya. Saat Anda mengetuk bagian tipis gelap di depan latar terang, seperti ranting di depan langit, latar di antaranya juga dihapus. Penggeser mengatur seberapa banyak yang dibersihkan.
 1499|Tidak. AI diunduh sekali ke browser Anda dan setiap foto diproses di perangkat Anda. Ini penting untuk foto KTP dan foto pribadi.
@@ -1509,8 +1508,6 @@
 1508|Unduhan berhenti. Periksa koneksi internet Anda lalu tekan tombolnya lagi.
 1509|Tidak ada yang ditemukan. Ketuk tepat di objeknya.
 1510|Memulai…
-1511|Bagian ini dipertahankan. Tahan Ctrl lalu klik untuk mempertahankan benda lain. Pakai Hapus dan kuas untuk merapikan.
-1512|Bagian itu menyala dengan garis tepi. Untuk mempertahankan benda lain, tahan Ctrl lalu klik (di ponsel, cukup ketuk). Pakai Hapus untuk membuang bagian, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.
 1513|Urutan salah
 1514|File terlalu besar
 1515|Memilih folder
@@ -1534,3 +1531,7 @@
 1533|Membaca teks yang salah
 1534|Satuan yang saya perlukan
 1535|Kode tidak bisa dipindai
+1536|Siap. Ketuk yang ingin dipertahankan.
+1512|Bagian itu menyala dengan garis tepi. Ketuk benda lain agar ikut dipertahankan. Pakai Hapus untuk membuang bagian, Urungkan untuk membatalkan ketukan, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.
+1496|Ya. Ketuk objek itu di foto: hanya objek itu yang dipertahankan dan sisanya dihapus. Untuk mempertahankan lebih dari satu, cukup ketuk masing-masing. Untuk membuang bagian, pilih Hapus lalu ketuk bagian itu.
+1511|Dipertahankan. Ketuk benda lain agar ikut dipertahankan. Urungkan membatalkan ketukan terakhir.

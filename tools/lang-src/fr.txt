@@ -1494,7 +1494,6 @@
 1493|<b>Touchez ce que vous voulez garder.</b> Il s'éclaire avec un contour. Touchez d'autres éléments pour les ajouter, utilisez Retirer pour enlever une partie, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.
 1494|Touchez ce que vous voulez garder.
 1495|Puis-je choisir quel objet garder ?
-1496|Oui. Touchez-le sur la photo : seul cet objet est gardé et tout le reste est supprimé. Pour en garder plusieurs, maintenez Ctrl et cliquez sur chacun (sur téléphone, touchez-les simplement). Pour enlever une partie, choisissez Retirer et touchez-la.
 1497|Est-ce que ça marche avec des branches, des fils et des cheveux ?
 1498|Oui. Quand vous touchez des parties fines et sombres sur un fond clair, comme des branches sur le ciel, le fond entre elles est aussi supprimé. Un curseur règle le nettoyage.
 1499|Non. L'IA est téléchargée une fois dans votre navigateur et chaque photo est traitée sur votre appareil. C'est important pour les photos d'identité et les photos privées.
@@ -1509,8 +1508,6 @@
 1508|Le téléchargement s’est arrêté. Vérifiez votre connexion internet et appuyez à nouveau sur le bouton.
 1509|Rien trouvé ici. Touchez directement l’objet.
 1510|Démarrage…
-1511|Cette partie est gardée. Maintenez Ctrl et cliquez pour garder d'autres éléments. Utilisez Retirer et les pinceaux pour corriger.
-1512|Il s'éclaire avec un contour. Pour garder d'autres éléments, maintenez Ctrl et cliquez dessus (sur téléphone, touchez-les simplement). Utilisez Retirer pour enlever une partie, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.
 1513|Mauvais ordre
 1514|Fichier trop gros
 1515|Choisir un dossier
@@ -1534,3 +1531,7 @@
 1533|Il a lu le mauvais texte
 1534|Une unité qui me manque
 1535|Le code ne se scanne pas
+1536|Prêt. Touchez ce que vous voulez garder.
+1512|Il s'éclaire avec un contour. Touchez d'autres éléments pour les garder aussi. Utilisez Retirer pour enlever une partie, Annuler pour reprendre un toucher, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.
+1496|Oui. Touchez-le sur la photo : seul cet objet est gardé et tout le reste est supprimé. Pour en garder plusieurs, touchez simplement chacun. Pour enlever une partie, choisissez Retirer et touchez-la.
+1511|Gardé. Touchez d'autres éléments pour les garder aussi. Annuler reprend le dernier toucher.

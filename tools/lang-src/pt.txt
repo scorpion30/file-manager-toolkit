@@ -1494,7 +1494,6 @@
 1493|<b>Toque no que quer manter.</b> Ele acende com um contorno. Toque em mais coisas para adicioná-las, use Remover para tirar uma parte e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.
 1494|Toque no que quer manter.
 1495|Posso escolher qual objeto manter?
-1496|Sim. Toque nele na foto: só esse objeto fica e todo o resto é removido. Para manter mais de um, segure Ctrl e clique em cada um (no celular, basta tocar). Para tirar uma parte, escolha Remover e toque nela.
 1497|Funciona com galhos, fios e cabelo?
 1498|Sim. Quando você toca em partes finas e escuras sobre um fundo claro, como galhos contra o céu, o fundo entre elas também é removido. Um controle deslizante define quanto é limpo.
 1499|Não. A IA é baixada uma vez no seu navegador e cada foto é processada no seu aparelho. Isso importa para fotos de documentos e fotos pessoais.
@@ -1509,8 +1508,6 @@
 1508|O download parou. Verifique sua conexão com a internet e aperte o botão de novo.
 1509|Nada encontrado aí. Toque bem em cima do objeto.
 1510|Iniciando…
-1511|Esta parte fica. Segure Ctrl e clique para manter mais coisas. Use Remover e os pincéis para ajustar.
-1512|Ele acende com um contorno. Para manter mais coisas, segure Ctrl e clique nelas (no celular, basta tocar). Use Remover para tirar uma parte e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.
 1513|Ordem errada
 1514|Arquivo grande demais
 1515|Escolher uma pasta
@@ -1534,3 +1531,7 @@
 1533|Leu o texto errado
 1534|Uma unidade de que preciso
 1535|O código não lê
+1536|Pronto. Toque no que quer manter.
+1512|Ele acende com um contorno. Toque em mais coisas para mantê-las também. Use Remover para tirar uma parte, Desfazer para voltar um toque e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.
+1496|Sim. Toque nele na foto: só esse objeto fica e todo o resto é removido. Para manter mais de um, basta tocar em cada um. Para tirar uma parte, escolha Remover e toque nela.
+1511|Mantido. Toque em mais coisas para mantê-las também. Desfazer volta o último toque.

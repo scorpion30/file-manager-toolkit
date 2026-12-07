@@ -1497,7 +1497,6 @@
    "<b>Tap what you want to keep.</b> It lights up with an outline. Tap more things to add them, use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "<b>जो रखना है उस पर टैप करें।</b> वह एक आउटलाइन के साथ चमक उठता है। और चीज़ें जोड़ने के लिए उन पर टैप करें, कोई हिस्सा हटाने के लिए \"हटाएँ\" और किनारे ठीक करने के लिए ब्रश इस्तेमाल करें। छोड़ दें तो AI मुख्य चीज़ चुनता है।",
    "Tap what you want to keep.": "जो रखना है उस पर टैप करें।",
    "Can I choose which object to keep?": "क्या मैं चुन सकता हूँ कि कौन-सी चीज़ रहे?",
-   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.": "हाँ। फ़ोटो में उस पर टैप करें: सिर्फ़ वही चीज़ रहती है और बाकी सब हट जाता है। एक से ज़्यादा रखने के लिए Ctrl दबाकर हर एक पर क्लिक करें (फ़ोन पर बस टैप करें)। कोई हिस्सा हटाने के लिए \"हटाएँ\" चुनकर उस पर टैप करें।",
    "Does it work on tree branches, wires and hair?": "क्या यह पेड़ की टहनियों, तारों और बालों पर काम करता है?",
    "Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.": "हाँ। जब आप हल्के बैकग्राउंड के सामने पतले गहरे हिस्सों पर टैप करते हैं, जैसे आसमान के सामने टहनियाँ, तो उनके बीच का बैकग्राउंड भी हट जाता है। एक स्लाइडर तय करता है कि कितना साफ़ हो।",
    "No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.": "नहीं। AI एक बार आपके ब्राउज़र में डाउनलोड होता है और हर फ़ोटो आपके डिवाइस पर ही प्रोसेस होती है। यह ID फ़ोटो और निजी तस्वीरों के लिए ज़रूरी है।",
@@ -1512,8 +1511,6 @@
    "The download stopped. Check your internet connection and press the button again.": "डाउनलोड रुक गया। अपना इंटरनेट कनेक्शन जाँचें और बटन फिर से दबाएँ।",
    "Nothing found there. Tap right on the object.": "वहाँ कुछ नहीं मिला। ठीक उस चीज़ पर टैप करें।",
    "Starting…": "शुरू हो रहा है…",
-   "This part is kept. Hold Ctrl and click to keep more things too. Use Remove and the brushes to fix it.": "यह हिस्सा रहेगा। और चीज़ें भी रखने के लिए Ctrl दबाकर क्लिक करें। ठीक करने के लिए \"हटाएँ\" और ब्रश इस्तेमाल करें।",
-   "It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "वह एक आउटलाइन के साथ चमक उठता है। और चीज़ें रखने के लिए Ctrl दबाकर उन पर क्लिक करें (फ़ोन पर बस टैप करें)। कोई हिस्सा हटाने के लिए \"हटाएँ\" और किनारे ठीक करने के लिए ब्रश इस्तेमाल करें। छोड़ दें तो AI मुख्य चीज़ चुनता है।",
    "Wrong order": "गलत क्रम",
    "File too big": "फ़ाइल बहुत बड़ी",
    "Choosing a folder": "फ़ोल्डर चुनना",
@@ -1536,7 +1533,11 @@
    "Sorting rules": "छाँटने के नियम",
    "It read the wrong text": "गलत टेक्स्ट पढ़ा",
    "A unit I need": "मुझे चाहिए वाली इकाई",
-   "The code does not scan": "कोड स्कैन नहीं होता"
+   "The code does not scan": "कोड स्कैन नहीं होता",
+   "Ready. Tap what you want to keep.": "तैयार। जो रखना है उस पर टैप करें।",
+   "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "वह एक आउटलाइन के साथ चमक उठता है। और चीज़ें भी रखने के लिए उन पर टैप करें। कोई हिस्सा हटाने के लिए \"हटाएँ\", पिछला टैप वापस लेने के लिए \"पूर्ववत करें\" और किनारे ठीक करने के लिए ब्रश इस्तेमाल करें। छोड़ दें तो AI मुख्य चीज़ चुनता है।",
+   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "हाँ। फ़ोटो में उस पर टैप करें: सिर्फ़ वही चीज़ रहती है और बाकी सब हट जाता है। एक से ज़्यादा रखने के लिए बस हर एक पर टैप करें। कोई हिस्सा हटाने के लिए \"हटाएँ\" चुनकर उस पर टैप करें।",
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "रख लिया। और चीज़ें भी रखने के लिए उन पर टैप करें। \"पूर्ववत करें\" पिछला टैप वापस लेता है।"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

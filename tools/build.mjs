@@ -148,7 +148,7 @@ const PAGES = [
     en: { title: `Remove Background from Images: Tap to Choose, Free, No Upload | ${BRAND}`, name: 'Remove Background', pitch: 'Tap what to keep, the rest is removed, photos never uploaded' },
     ar: {
       title: `إزالة خلفية الصور: دوس واختار، مجاناً وبدون رفع | ${BRAND}`, name: 'إزالة الخلفية', pitch: 'دوس على اللي يفضل والباقي يتشال، وصورك ما بتترفعش',
-      desc: 'شيل خلفية الصور جوه المتصفح. دوس على الحاجة اللي عايزها تفضل (وCtrl لأكتر من حاجة)، أو سيب الذكاء الاصطناعي يختار. قص نضيف حتى لفروع الشجر والسلك. PNG شفاف أو أبيض أو أي لون، مجاني وبدون رفع.',
+      desc: 'شيل خلفية الصور جوه المتصفح. دوس على الحاجة اللي عايزها تفضل (أو على أكتر من حاجة)، أو سيب الذكاء الاصطناعي يختار. قص نضيف حتى لفروع الشجر والسلك. PNG شفاف أو أبيض أو أي لون، مجاني وبدون رفع.',
     },
   },
   // ---------- everyday tools (tools/util-pages.mjs) ----------

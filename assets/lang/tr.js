@@ -1497,7 +1497,6 @@
    "<b>Tap what you want to keep.</b> It lights up with an outline. Tap more things to add them, use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "<b>Tutmak istediğinize dokunun.</b> Etrafında bir çizgiyle parlar. Eklemek için başka şeylere dokunun, bir parçayı atmak için Çıkar’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.",
    "Tap what you want to keep.": "Tutmak istediğinize dokunun.",
    "Can I choose which object to keep?": "Hangi nesnenin kalacağını seçebilir miyim?",
-   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.": "Evet. Fotoğrafta ona dokunun: yalnızca o nesne kalır, geri kalan her şey silinir. Birden fazlasını tutmak için Ctrl’ye basılı tutup her birine tıklayın (telefonda sadece dokunun). Bir parçayı atmak için Çıkar’ı seçip ona dokunun.",
    "Does it work on tree branches, wires and hair?": "Ağaç dalları, teller ve saçta işe yarıyor mu?",
    "Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.": "Evet. Açık bir arka plan önündeki ince koyu parçalara, örneğin gökyüzü önündeki dallara dokunduğunuzda aralarındaki arka plan da silinir. Bir kaydırıcı ne kadar temizleneceğini ayarlar.",
    "No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.": "Hayır. Yapay zekâ tarayıcınıza bir kez indirilir ve her fotoğraf cihazınızda işlenir. Bu, kimlik fotoğrafları ve özel resimler için önemlidir.",
@@ -1512,8 +1511,6 @@
    "The download stopped. Check your internet connection and press the button again.": "İndirme durdu. İnternet bağlantınızı kontrol edip düğmeye tekrar basın.",
    "Nothing found there. Tap right on the object.": "Orada bir şey bulunamadı. Doğrudan nesneye dokunun.",
    "Starting…": "Başlıyor…",
-   "This part is kept. Hold Ctrl and click to keep more things too. Use Remove and the brushes to fix it.": "Bu parça kalıyor. Başka şeyleri de tutmak için Ctrl’ye basılı tutup tıklayın. Düzeltmek için Çıkar’ı ve fırçaları kullanın.",
-   "It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Etrafında bir çizgiyle parlar. Başka şeyleri de tutmak için Ctrl’ye basılı tutup tıklayın (telefonda sadece dokunun). Bir parçayı atmak için Çıkar’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.",
    "Wrong order": "Yanlış sıra",
    "File too big": "Dosya çok büyük",
    "Choosing a folder": "Klasör seçmek",
@@ -1536,7 +1533,11 @@
    "Sorting rules": "Sıralama kuralları",
    "It read the wrong text": "Yanlış metni okudu",
    "A unit I need": "İhtiyacım olan bir birim",
-   "The code does not scan": "Kod okunmuyor"
+   "The code does not scan": "Kod okunmuyor",
+   "Ready. Tap what you want to keep.": "Hazır. Tutmak istediğinize dokunun.",
+   "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Etrafında bir çizgiyle parlar. Başka şeyleri de tutmak için onlara dokunun. Bir parçayı atmak için Çıkar’ı, bir dokunuşu geri almak için Geri al’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.",
+   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Evet. Fotoğrafta ona dokunun: yalnızca o nesne kalır, geri kalan her şey silinir. Birden fazlasını tutmak için her birine dokunmanız yeterli. Bir parçayı atmak için Çıkar’ı seçip ona dokunun.",
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Tutuldu. Başka şeyleri de tutmak için onlara dokunun. Geri al son dokunuşu geri alır."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

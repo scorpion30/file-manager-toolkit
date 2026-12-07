@@ -201,7 +201,26 @@
     const contrast = Math.hypot(bs[0] / n - F[0], bs[1] / n - F[1], bs[2] / n - F[2]);
     let kept = 0; for (const p of idx) if ((raw[p] - 0.3) / 0.45 > 0.5) kept++;
     const fill = kept / n;
-    obj.F = F; obj.raw = raw; obj.thin = fill < 0.55 && contrast > 90;
+    obj.F = F; obj.raw = raw;
+    // Thin detail (branches, wires) only when much of what SAM found is the same colour as the background
+    // around it (sky between the branches). People, animals, products: almost none of it is, so they keep
+    // their own colours and solid shape.
+    obj.thin = fill < 0.55 && contrast > 90 && skyInside(P, obj.sam) > 0.15;
+  }
+
+  /** Share of the mask whose colour matches the background just outside it (outside colours spread inwards). */
+  function skyInside(P, mask) {
+    const { W, H, px } = P; const N = W * H; const r = Math.max(4, Math.round(Math.max(W, H) / 25));
+    const out = new Float32Array(N); for (let p = 0; p < N; p++) out[p] = mask[p] ? 0 : 1;
+    const w = boxBlur(boxBlur(out, W, H, r), W, H, r);
+    const B = [0, 1, 2].map((c) => { const a = new Float32Array(N); for (let p = 0; p < N; p++) a[p] = px[p * 4 + c] * out[p]; return boxBlur(boxBlur(a, W, H, r), W, H, r); });
+    let n = 0; let close = 0;
+    for (let p = 0; p < N; p++) {
+      if (!mask[p]) continue; n++;
+      const k = 1 / Math.max(1e-6, w[p]);
+      if (w[p] > 1e-4 && Math.hypot(px[p * 4] - B[0][p] * k, px[p * 4 + 1] - B[1][p] * k, px[p * 4 + 2] - B[2][p] * k) < 35) close++;
+    }
+    return n ? close / n : 0;
   }
 
   /** The final alpha (and the tint for thin parts) at work size, from the taps and brush strokes. */
@@ -270,7 +289,7 @@
     P.used = keep || P.objs.length > 0 || P.brush.some((v) => v);
     const thin = P.objs.some((o) => o.label === 1 && o.thin);
     $('pickFine').hidden = !thin;
-    $('pickStatus').textContent = keep ? (thin ? 'Thin parts found: the background between them is removed. Move the slider if some is left.' : (mouseUsed ? 'This part is kept. Hold Ctrl and click to keep more things too. Use Remove and the brushes to fix it.' : 'This part is kept. Tap more to add, or use Remove and the brushes to fix it.')) : 'Tap what you want to keep. Or skip this: the AI then picks the main subject.';
+    $('pickStatus').textContent = keep ? (thin ? 'Thin parts found: the background between them is removed. Move the slider if some is left.' : 'Kept. Tap more things to keep them too. Undo takes back the last tap.') : 'Tap what you want to keep. Or skip this: the AI then picks the main subject.';
     markList();
     if (kit && kit.onChange) kit.onChange();
   }
@@ -304,7 +323,7 @@
       if (has) x.drawImage(P.cut, 0, 0); else x.drawImage(P.work, 0, 0);
       return;
     }
-    const t = anim ? now - anim.t0 : 9999;
+    now = performance.now(); const t = anim ? Math.max(0, now - anim.t0) : 9999;
     const ease = (a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return 1 - Math.pow(1 - k, 3); };
     x.drawImage(P.work, 0, 0);
     if (has) {
@@ -346,8 +365,14 @@
       const rp = t / 450; const [px_, py_] = anim.obj.pt; const r0 = 6 / sx;
       x.beginPath(); x.arc(px_, py_, r0 + (34 / sx) * rp, 0, 7); x.strokeStyle = anim.obj.label === 1 ? `rgba(255,255,255,${1 - rp})` : `rgba(255,90,90,${1 - rp})`; x.lineWidth = 3 / sx; x.stroke();
     }
+    if (waitDot) {
+      const ph = (now % 900) / 900; const r1 = (7 + 10 * ph) / sx;
+      x.beginPath(); x.arc(waitDot.x, waitDot.y, r1, 0, 7); x.strokeStyle = waitDot.label === 1 ? `rgba(255,255,255,${1 - ph})` : `rgba(255,90,90,${1 - ph})`; x.lineWidth = 3 / sx; x.stroke();
+      x.beginPath(); x.arc(waitDot.x, waitDot.y, 5 / sx, 0, 7); x.fillStyle = waitDot.label === 1 ? '#22c55e' : '#ef4444'; x.fill();
+      x.lineWidth = 2 / sx; x.strokeStyle = '#fff'; x.stroke();
+    }
     if (anim && t > 1800) anim = null;
-    if (has || anim) raf = requestAnimationFrame(frame);
+    if (has || anim || waitDot) raf = requestAnimationFrame(frame);
   }
   const redraw = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
@@ -371,18 +396,24 @@
     if (text) $('pickBusyText').textContent = text;
   }
 
-  async function embeddings(P) {
-    if (P.emb) return P.emb;
-    const { model, proc, T } = await pickModel((text) => busy(text));
-    busy('Getting the photo ready…');
-    await sleep(30);
-    const raw = new T.RawImage(new Uint8ClampedArray(P.px), P.W, P.H, 4).rgb();
-    P.raw = raw;
-    P.emb = await model.get_image_embeddings(await proc(raw));
-    return P.emb;
+  function embeddings(P) {
+    if (P.emb) return Promise.resolve(P.emb);
+    const mine = (text) => { if (cur && cur.pick === P) busy(text); };
+    if (!P.embP) {
+      P.embP = (async () => {
+        const { model, proc, T } = await pickModel(mine);
+        mine('Getting the photo ready…');
+        await sleep(30);
+        const raw = new T.RawImage(new Uint8ClampedArray(P.px), P.W, P.H, 4).rgb();
+        P.raw = raw;
+        P.emb = await model.get_image_embeddings(await proc(raw));
+        return P.emb;
+      })().catch((e) => { P.embP = null; throw e; });
+    }
+    return P.embP;
   }
 
-  async function tap(x, y, label, add = true) {
+  async function tap(x, y, label) {
     const it = cur; const P = it.pick;
     try {
       const emb = await embeddings(P);
@@ -394,7 +425,14 @@
       const sc = out.iou_scores.data; const m = masks[0]; const N = P.W * P.H;
       const area = (i) => { let s = 0; for (let p = 0; p < N; p++) if (m.data[i * N + p]) s++; return s; };
       let best = 0;
-      if (label === 1) { for (let i = 1; i < sc.length; i++) if (sc[i] > sc[best]) best = i; } else {
+      if (label === 1) {
+        // the most confident answer; but when a bigger one is almost as confident, the whole thing (both wings,
+        // the whole person) beats a part of it. Never something that fills most of the photo (that is the background).
+        const ar = [...sc].map((_, i) => area(i));
+        for (let i = 1; i < sc.length; i++) if (sc[i] > sc[best]) best = i;
+        if (ar[best] > 0.45 * N) { let alt = -1; for (let i = 0; i < sc.length; i++) if (ar[i] > 0 && ar[i] <= 0.45 * N && sc[i] >= 0.25 && (alt < 0 || sc[i] > sc[alt])) alt = i; if (alt >= 0) best = alt; }
+        for (let i = 0; i < sc.length; i++) if (ar[i] > ar[best] && ar[i] <= 0.45 * N && sc[i] >= sc[best] - 0.1) best = i;
+      } else {
         // to take a part away, the smallest good mask (a leg, not the whole bench)
         let bestA = Infinity; for (let i = 0; i < sc.length; i++) { if (sc[i] < 0.6) continue; const a = area(i); if (a > 0 && a < bestA) { bestA = a; best = i; } }
       }
@@ -404,11 +442,8 @@
       const k = Math.max(1, Math.round(Math.max(P.W, P.H) / 550));
       const obj = { label, pt: [x, y], sam, region: dilate(sam, P.W, P.H, 6 * k), cx: sx / n, cy: sy / n, box: [x0, y0, x1, y1] };
       if (label === 1) refine(P, obj);
-      // a plain click starts a new choice; Ctrl/Shift click (or a finger tap) adds to it
-      const prev = (label === 1 && !add && P.objs.length) ? P.objs : null;
-      if (prev) P.objs = [];
       P.objs.push(obj);
-      P.history.push({ kind: 'obj', prev });
+      P.history.push({ kind: 'obj' });
       refresh(P);
       if (label === 1) {
         // this object alone, for the lift and the shine
@@ -424,7 +459,7 @@
     }
   }
 
-  let stroke = null; let tapBusy = false; var mouseUsed = !matchMedia('(pointer: coarse)').matches;
+  let stroke = null; let tapBusy = false; let queued = []; var waitDot = null;
   function toImage(e) {
     const cv = $('pickCanvas'); const r = cv.getBoundingClientRect(); const P = cur.pick;
     return [Math.max(0, Math.min(P.W - 1, (e.clientX - r.left) / r.width * P.W)), Math.max(0, Math.min(P.H - 1, (e.clientY - r.top) / r.height * P.H))];
@@ -450,8 +485,7 @@
         if (P.history.length > 30) P.history.splice(P.history.findIndex((h) => h.kind === 'brush'), 1);
         stroke = true; paint(P, p); refresh(P); redraw();
       } else {
-        stroke = { x: e.clientX, y: e.clientY, p, add: e.pointerType !== 'mouse' || e.ctrlKey || e.metaKey || e.shiftKey };
-        mouseUsed = e.pointerType === 'mouse';
+        stroke = { x: e.clientX, y: e.clientY, p };
       }
     });
     cv.addEventListener('pointermove', (e) => {
@@ -462,9 +496,16 @@
     const up = async (e) => {
       const s = stroke; stroke = null;
       if (!s || s === true || !cur || !cur.pick) return;
-      if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12 || tapBusy) return;
+      if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12) return;
+      const job = { it: cur, p: s.p, label: tool === 'remove' ? 0 : 1 };
+      // a tap while the AI is still busy waits its turn instead of being lost
+      waitDot = { x: s.p[0], y: s.p[1], label: job.label }; redraw();
+      queued.push(job);
+      if (tapBusy) return;
       tapBusy = true;
-      try { await tap(s.p[0], s.p[1], tool === 'remove' ? 0 : 1, s.add); } finally { tapBusy = false; }
+      try {
+        while (queued.length) { const j = queued.shift(); if (j.it === cur) await tap(j.p[0], j.p[1], j.label); }
+      } finally { tapBusy = false; waitDot = null; redraw(); }
     };
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', () => { stroke = null; });
@@ -480,6 +521,11 @@
     $('pickStrength').value = Math.round((P.strength - 0.12) / 0.5 * 100);
     refresh(P);
     sizeCanvas();
+    // get the AI ready at once, so the first tap answers straight away
+    if (!P.emb) {
+      embeddings(P).then(() => { if (cur && cur.pick === P) { busy(''); if (!P.objs.length) $('pickStatus').textContent = 'Ready. Tap what you want to keep.'; } })
+        .catch((e) => { if (cur && cur.pick === P) { busy(''); FM.toast((e && e.message) || String(e), 'error'); } });
+    }
   }
 
   function setTool(t) {
@@ -495,7 +541,7 @@
       if (b.dataset.tool) { setTool(b.dataset.tool); if (previewOn) { previewOn = false; $('pickPreview').classList.remove('on'); redraw(); } return; }
       if (b.id === 'pickUndo') {
         const h = P.history.pop(); if (!h) return;
-        if (h.kind === 'obj') { P.objs.pop(); if (h.prev) P.objs = h.prev; } else P.brush = h.before;
+        if (h.kind === 'obj') P.objs.pop(); else if (h.kind === 'del') P.objs.splice(h.i, 0, h.obj); else P.brush = h.before;
         anim = null; refresh(P); redraw();
       } else if (b.id === 'pickReset') {
         P.objs = []; P.brush = new Int8Array(P.W * P.H); P.history = []; anim = null; refresh(P); redraw();

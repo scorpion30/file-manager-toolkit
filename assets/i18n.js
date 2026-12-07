@@ -1257,7 +1257,8 @@
   );
   // ----- Remove background: tap to choose -----
   Object.assign(AR, {
-    "It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "هينوّر وحواليه إطار. عشان تخلّي حاجات تانية، دوس Ctrl واضغط عليها (على الموبايل دوس عليها بس). استخدم \"شيله\" عشان تشيل جزء، والفرش عشان تظبط الحواف. ولو سبتها، الذكاء الاصطناعي يختار الحاجة الأساسية.",
+    "Ready. Tap what you want to keep.": "جاهز. دوس على اللي عايزه يفضل.",
+    "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "هينوّر وحواليه إطار. دوس على حاجات تانية عشان تفضل هي كمان. استخدم \"شيله\" عشان تشيل جزء، و\"تراجع\" عشان تلغي آخر ضغطة، والفرش عشان تظبط الحواف. ولو سبتها، الذكاء الاصطناعي يختار الحاجة الأساسية.",
     "Choose what to keep": "اختار اللي يفضل",
     "Selection tools": "أدوات التحديد",
     "✓ Keep": "✓ خلّيه",
@@ -1278,8 +1279,8 @@
     "<b>Tap what you want to keep.</b> It lights up with an outline. Tap more things to add them, use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "<b>دوس على اللي عايزه يفضل.</b> هينوّر وحواليه إطار. دوس على حاجات تانية عشان تضيفها، واستخدم \"شيله\" عشان تشيل جزء، والفرش عشان تظبط الحواف. ولو سبتها، الذكاء الاصطناعي يختار الحاجة الأساسية.",
     "Tap what you want to keep.": "دوس على اللي عايزه يفضل.",
     "Can I choose which object to keep?": "أقدر أختار الحاجة اللي تفضل؟",
-    "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.": "أيوه. دوس عليها في الصورة: هي بس اللي هتفضل وكل الباقي يتشال. عشان تخلّي أكتر من حاجة، دوس Ctrl واضغط على كل واحدة (على الموبايل دوس عليهم بس). وعشان تشيل جزء، اختار \"شيله\" ودوس عليه.",
-    "This part is kept. Hold Ctrl and click to keep more things too. Use Remove and the brushes to fix it.": "الجزء ده هيفضل. دوس Ctrl واضغط عشان تخلّي حاجات تانية كمان. واستخدم \"شيله\" والفرش عشان تظبطه.",
+    "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "أيوه. دوس عليها في الصورة: هي بس اللي هتفضل وكل الباقي يتشال. عشان تخلّي أكتر من حاجة، دوس على كل واحدة. وعشان تشيل جزء، اختار \"شيله\" ودوس عليه.",
+    "Kept. Tap more things to keep them too. Undo takes back the last tap.": "اتحدد. دوس على حاجات تانية عشان تفضل هي كمان. و\"تراجع\" بيلغي آخر ضغطة.",
     "Does it work on tree branches, wires and hair?": "بتشتغل على فروع الشجر والسلك والشعر؟",
     "Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.": "أيوه. لما تدوس على أجزاء رفيعة غامقة قدام خلفية فاتحة، زي فروع الشجر قدام السما، الخلفية اللي بينها بتتشال هي كمان. وفيه سلايدر بيحدد قد إيه يتنضّف.",
     "No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.": "لأ. الذكاء الاصطناعي بيتنزّل في المتصفح مرة واحدة، وكل صورة بتتعالج على جهازك. ده مهم لصور البطاقات والصور الخاصة.",

@@ -1497,7 +1497,6 @@
    "<b>Tap what you want to keep.</b> It lights up with an outline. Tap more things to add them, use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "<b>Toque no que quer manter.</b> Ele acende com um contorno. Toque em mais coisas para adicioná-las, use Remover para tirar uma parte e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.",
    "Tap what you want to keep.": "Toque no que quer manter.",
    "Can I choose which object to keep?": "Posso escolher qual objeto manter?",
-   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.": "Sim. Toque nele na foto: só esse objeto fica e todo o resto é removido. Para manter mais de um, segure Ctrl e clique em cada um (no celular, basta tocar). Para tirar uma parte, escolha Remover e toque nela.",
    "Does it work on tree branches, wires and hair?": "Funciona com galhos, fios e cabelo?",
    "Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.": "Sim. Quando você toca em partes finas e escuras sobre um fundo claro, como galhos contra o céu, o fundo entre elas também é removido. Um controle deslizante define quanto é limpo.",
    "No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.": "Não. A IA é baixada uma vez no seu navegador e cada foto é processada no seu aparelho. Isso importa para fotos de documentos e fotos pessoais.",
@@ -1512,8 +1511,6 @@
    "The download stopped. Check your internet connection and press the button again.": "O download parou. Verifique sua conexão com a internet e aperte o botão de novo.",
    "Nothing found there. Tap right on the object.": "Nada encontrado aí. Toque bem em cima do objeto.",
    "Starting…": "Iniciando…",
-   "This part is kept. Hold Ctrl and click to keep more things too. Use Remove and the brushes to fix it.": "Esta parte fica. Segure Ctrl e clique para manter mais coisas. Use Remover e os pincéis para ajustar.",
-   "It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Ele acende com um contorno. Para manter mais coisas, segure Ctrl e clique nelas (no celular, basta tocar). Use Remover para tirar uma parte e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.",
    "Wrong order": "Ordem errada",
    "File too big": "Arquivo grande demais",
    "Choosing a folder": "Escolher uma pasta",
@@ -1536,7 +1533,11 @@
    "Sorting rules": "Regras de organização",
    "It read the wrong text": "Leu o texto errado",
    "A unit I need": "Uma unidade de que preciso",
-   "The code does not scan": "O código não lê"
+   "The code does not scan": "O código não lê",
+   "Ready. Tap what you want to keep.": "Pronto. Toque no que quer manter.",
+   "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Ele acende com um contorno. Toque em mais coisas para mantê-las também. Use Remover para tirar uma parte, Desfazer para voltar um toque e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.",
+   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Sim. Toque nele na foto: só esse objeto fica e todo o resto é removido. Para manter mais de um, basta tocar em cada um. Para tirar uma parte, escolha Remover e toque nela.",
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Mantido. Toque em mais coisas para mantê-las também. Desfazer volta o último toque."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 arquivos prontos"],

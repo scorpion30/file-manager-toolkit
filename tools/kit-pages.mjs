@@ -81,9 +81,9 @@ const PAGES = [
       '<label class="check"><input type="checkbox" id="cropSubject"> Crop to the subject</label>',
       '<p class="hint">The first time, your browser downloads the AI: about 90 MB for tapping, 45 MB for the automatic cut-out. It is kept, so the next times start at once. Your photos never leave your computer.</p>',
     ],
-    howto: ['<b>Select your photos</b>, or a whole folder. They open in your browser and are not uploaded.', '<b>Tap what you want to keep.</b> It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.', '<b>Remove background</b>, then download the images one by one or as a ZIP.'],
+    howto: ['<b>Select your photos</b>, or a whole folder. They open in your browser and are not uploaded.', '<b>Tap what you want to keep.</b> It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.', '<b>Remove background</b>, then download the images one by one or as a ZIP.'],
     faq: [
-      ['Can I choose which object to keep?', 'Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.'],
+      ['Can I choose which object to keep?', 'Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.'],
       ['Does it work on tree branches, wires and hair?', 'Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.'],
       ['Is it really free with no limit?', 'Yes. The AI runs on your own computer, so there are no credits, no watermark and no size limit. You get the full-size image.'],
       ['Are my photos uploaded?', 'No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.'],

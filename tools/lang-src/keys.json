@@ -1495,7 +1495,7 @@
  "<b>Tap what you want to keep.</b> It lights up with an outline. Tap more things to add them, use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.",
  "Tap what you want to keep.",
  "Can I choose which object to keep?",
- "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.",
+ "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.",
  "Does it work on tree branches, wires and hair?",
  "Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.",
  "No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.",
@@ -1510,8 +1510,8 @@
  "The download stopped. Check your internet connection and press the button again.",
  "Nothing found there. Tap right on the object.",
  "Starting…",
- "This part is kept. Hold Ctrl and click to keep more things too. Use Remove and the brushes to fix it.",
- "It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.",
+ "Kept. Tap more things to keep them too. Undo takes back the last tap.",
+ "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.",
  "Wrong order",
  "File too big",
  "Choosing a folder",
@@ -1534,5 +1534,6 @@
  "Sorting rules",
  "It read the wrong text",
  "A unit I need",
- "The code does not scan"
+ "The code does not scan",
+ "Ready. Tap what you want to keep."
 ]

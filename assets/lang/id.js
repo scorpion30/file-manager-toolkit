@@ -1497,7 +1497,6 @@
    "<b>Tap what you want to keep.</b> It lights up with an outline. Tap more things to add them, use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "<b>Ketuk yang ingin dipertahankan.</b> Bagian itu menyala dengan garis tepi. Ketuk benda lain untuk menambah, pakai Hapus untuk membuang bagian, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.",
    "Tap what you want to keep.": "Ketuk yang ingin dipertahankan.",
    "Can I choose which object to keep?": "Bisakah saya memilih objek yang dipertahankan?",
-   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.": "Ya. Ketuk objek itu di foto: hanya objek itu yang dipertahankan dan sisanya dihapus. Untuk mempertahankan lebih dari satu, tahan Ctrl lalu klik masing-masing (di ponsel, cukup ketuk). Untuk membuang bagian, pilih Hapus lalu ketuk bagian itu.",
    "Does it work on tree branches, wires and hair?": "Apakah bisa untuk ranting pohon, kabel, dan rambut?",
    "Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.": "Ya. Saat Anda mengetuk bagian tipis gelap di depan latar terang, seperti ranting di depan langit, latar di antaranya juga dihapus. Penggeser mengatur seberapa banyak yang dibersihkan.",
    "No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.": "Tidak. AI diunduh sekali ke browser Anda dan setiap foto diproses di perangkat Anda. Ini penting untuk foto KTP dan foto pribadi.",
@@ -1512,8 +1511,6 @@
    "The download stopped. Check your internet connection and press the button again.": "Unduhan berhenti. Periksa koneksi internet Anda lalu tekan tombolnya lagi.",
    "Nothing found there. Tap right on the object.": "Tidak ada yang ditemukan. Ketuk tepat di objeknya.",
    "Starting…": "Memulai…",
-   "This part is kept. Hold Ctrl and click to keep more things too. Use Remove and the brushes to fix it.": "Bagian ini dipertahankan. Tahan Ctrl lalu klik untuk mempertahankan benda lain. Pakai Hapus dan kuas untuk merapikan.",
-   "It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Bagian itu menyala dengan garis tepi. Untuk mempertahankan benda lain, tahan Ctrl lalu klik (di ponsel, cukup ketuk). Pakai Hapus untuk membuang bagian, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.",
    "Wrong order": "Urutan salah",
    "File too big": "File terlalu besar",
    "Choosing a folder": "Memilih folder",
@@ -1536,7 +1533,11 @@
    "Sorting rules": "Aturan pengelompokan",
    "It read the wrong text": "Membaca teks yang salah",
    "A unit I need": "Satuan yang saya perlukan",
-   "The code does not scan": "Kode tidak bisa dipindai"
+   "The code does not scan": "Kode tidak bisa dipindai",
+   "Ready. Tap what you want to keep.": "Siap. Ketuk yang ingin dipertahankan.",
+   "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Bagian itu menyala dengan garis tepi. Ketuk benda lain agar ikut dipertahankan. Pakai Hapus untuk membuang bagian, Urungkan untuk membatalkan ketukan, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.",
+   "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Ya. Ketuk objek itu di foto: hanya objek itu yang dipertahankan dan sisanya dihapus. Untuk mempertahankan lebih dari satu, cukup ketuk masing-masing. Untuk membuang bagian, pilih Hapus lalu ketuk bagian itu.",
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Dipertahankan. Ketuk benda lain agar ikut dipertahankan. Urungkan membatalkan ketukan terakhir."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],
