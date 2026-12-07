@@ -1511,3 +1511,26 @@
 1510|Başlıyor…
 1511|Bu parça kalıyor. Başka şeyleri de tutmak için Ctrl’ye basılı tutup tıklayın. Düzeltmek için Çıkar’ı ve fırçaları kullanın.
 1512|Etrafında bir çizgiyle parlar. Başka şeyleri de tutmak için Ctrl’ye basılı tutup tıklayın (telefonda sadece dokunun). Bir parçayı atmak için Çıkar’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.
+1513|Yanlış sıra
+1514|Dosya çok büyük
+1515|Klasör seçmek
+1516|Yeterince küçülmedi
+1517|Kalite düştü
+1518|İhtiyacım olan biçim
+1519|Yanlış sayfalar
+1520|Kenarlar pürüzlü
+1521|Fazla ya da az kesti
+1522|Sayfa boyutu, kenar boşlukları
+1523|Sayfadaki konum
+1524|Görünüşü
+1525|Numaralandırma biçimi
+1526|Telefonda zor
+1527|Bazı şeyleri atladı
+1528|İhtiyacım olan alanlar
+1529|Excel dosyası
+1530|Çıktı
+1531|Tarayıcımda çalışmıyor
+1532|Sıralama kuralları
+1533|Yanlış metni okudu
+1534|İhtiyacım olan bir birim
+1535|Kod okunmuyor

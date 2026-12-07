@@ -226,8 +226,6 @@
     send: 'إرسال', later: 'مش دلوقتي', ok: 'تمام', install: '📌 ثبّت الموقع كتطبيق على جهازك', support: '♥ ادعم الموقع عشان يفضل مجاني', thanks: 'شكراً! رأيك بيوصلنا ونشتغل عليه.', next: 'ممكن تحتاج كمان:', close: 'إغلاق',
     pick: 'اختار إجابة الأول، أو اكتب تعليق.', badEmail: 'الإيميل مش مكتوب صح.',
     missing: 'إيه اللي كان ناقص؟',
-    missWord: [['tables', 'الجداول'], ['layout', 'ترتيب الصفحة والأعمدة'], ['pictures', 'الصور'], ['arabic', 'النص العربي'], ['ocr', 'كلمات غلط'], ['slow', 'بطيء'], ['failed', 'ما اشتغلش']],
-    missAny: [['feature', 'حاجة مش موجودة'], ['hard', 'صعب الاستخدام'], ['result', 'النتيجة مش مظبوطة'], ['slow', 'بطيء'], ['failed', 'ما اشتغلش']],
   } : {
     q: 'Did this save you time?', yes: 'Yes, a lot', some: 'A little', no: 'No',
     about: 'Anything to tell us? (optional)', aboutTool: 'About this tool', aboutSite: 'About the whole site', aboutIdea: 'Idea for a new tool',
@@ -235,10 +233,74 @@
     send: 'Send', later: 'Not now', ok: 'OK', install: '📌 Install it as an app on your computer', support: '♥ Support the site to keep it free', thanks: 'Thank you! We read every answer and work on it.', next: 'You might also need:', close: 'Close',
     pick: 'Pick an answer first, or write a comment.', badEmail: 'That e-mail does not look right.',
     missing: 'What was missing?',
-    missWord: [['tables', 'Tables'], ['layout', 'Page layout, columns'], ['pictures', 'Pictures'], ['arabic', 'Arabic text'], ['ocr', 'Wrong words'], ['slow', 'Too slow'], ['failed', 'It did not work']],
-    missAny: [['feature', 'A missing feature'], ['hard', 'Hard to use'], ['result', 'Wrong result'], ['slow', 'Too slow'], ['failed', 'It did not work']],
   };
   loc(R);
+  // "What was missing?" answers. Each tool shows the ones that can really go wrong in it (MISS_BY_TOOL),
+  // so the Feedback sheet says which part of which tool to fix. The key is what gets logged.
+  const MISS = ar ? {
+    tables: 'الجداول', layout: 'ترتيب الصفحة والأعمدة', pictures: 'الصور', arabic: 'النص العربي', ocr: 'كلمات غلط',
+    order: 'الترتيب غلط', bookmarks: 'الإشارات المرجعية', bigfile: 'الملف كبير', folder: 'اختيار الفولدر',
+    notsmall: 'مصغرش كفاية', quality: 'الجودة قلت', format: 'الصيغة اللي محتاجها', pages: 'الصفحات غلط',
+    edges: 'الحواف مش نضيفة', cut: 'قص زيادة أو ناقص', pagesize: 'مقاس الصفحة والهوامش', names: 'أسماء الملفات',
+    options: 'اختيارات أكتر', password: 'الباسورد', position: 'المكان على الصفحة', looks: 'الشكل',
+    numbering: 'شكل الترقيم', mobile: 'صعب على الموبايل', missed: 'فوّت حاجات', fields: 'خانات ناقصة',
+    excel: 'ملف الـExcel', print: 'شكل الطباعة', browser: 'مش شغال في المتصفح بتاعي', rules: 'طريقة الفرز',
+    read: 'قرا كلام غلط', units: 'وحدة ناقصة', scan: 'الكود مش بيتقري', result: 'النتيجة مش مظبوطة',
+    feature: 'حاجة مش موجودة', hard: 'صعب الاستخدام', slow: 'بطيء', failed: 'ما اشتغلش',
+  } : {
+    tables: 'Tables', layout: 'Page layout, columns', pictures: 'Pictures', arabic: 'Arabic text', ocr: 'Wrong words',
+    order: 'Wrong order', bookmarks: 'Bookmarks', bigfile: 'File too big', folder: 'Choosing a folder',
+    notsmall: 'Not small enough', quality: 'Quality got worse', format: 'The format I need', pages: 'Wrong pages',
+    edges: 'Rough edges', cut: 'Cut too much or too little', pagesize: 'Page size, margins', names: 'File names',
+    options: 'More options', password: 'Password', position: 'Position on the page', looks: 'How it looks',
+    numbering: 'Numbering style', mobile: 'Hard on a phone', missed: 'It missed things', fields: 'Fields I need',
+    excel: 'The Excel file', print: 'The printout', browser: 'Does not work in my browser', rules: 'Sorting rules',
+    read: 'It read the wrong text', units: 'A unit I need', scan: 'The code does not scan', result: 'Wrong result',
+    feature: 'A missing feature', hard: 'Hard to use', slow: 'Too slow', failed: 'It did not work',
+  };
+  if (!ar && lang !== 'en' && window.FMLang) for (const k of Object.keys(MISS)) MISS[k] = window.FMLang.t(MISS[k]);
+  const LOGS = ['fields', 'excel', 'print', 'mobile', 'hard'];
+  const CALC = ['result', 'feature', 'hard', 'mobile'];
+  const MISS_BY_TOOL = {
+    'merge': ['order', 'bookmarks', 'bigfile', 'folder', 'slow', 'failed'],
+    'pdf-to-word': ['tables', 'layout', 'pictures', 'arabic', 'ocr', 'slow', 'failed'],
+    'compress': ['notsmall', 'quality', 'slow', 'failed'],
+    'pdf-to-image': ['quality', 'format', 'pages', 'slow', 'failed'],
+    'remove-bg': ['edges', 'cut', 'quality', 'slow', 'failed'],
+    'image-to-pdf': ['order', 'pagesize', 'quality', 'bigfile', 'failed'],
+    'split': ['pages', 'names', 'options', 'failed'],
+    'rotate': ['pages', 'hard', 'failed'],
+    'unlock': ['password', 'failed'],
+    'protect': ['password', 'options', 'failed'],
+    'watermark': ['position', 'looks', 'arabic', 'failed'],
+    'page-numbers': ['position', 'numbering', 'looks', 'failed'],
+    'pages': ['order', 'slow', 'mobile', 'failed'],
+    'ocr': ['ocr', 'arabic', 'slow', 'failed'],
+    'crop': ['position', 'pages', 'failed'],
+    'compare': ['missed', 'hard', 'slow', 'failed'],
+    'rfi-log-template': LOGS, 'punch-list-template': LOGS, 'submittal-log-template': LOGS, 'daily-report-template': LOGS,
+    'rename': ['browser', 'options', 'folder', 'names', 'failed'],
+    'edit': ['position', 'looks', 'arabic', 'failed'],
+    'list': ['excel', 'folder', 'slow', 'failed'],
+    'organize': ['rules', 'folder', 'browser', 'failed'],
+    'splitrename': ['read', 'pages', 'names', 'slow', 'failed'],
+    'titleblock': ['read', 'names', 'slow', 'failed'],
+    'extract': ['read', 'excel', 'ocr', 'slow', 'failed'],
+    'comments': ['missed', 'excel', 'pictures', 'failed'],
+    'preflight': ['missed', 'hard', 'failed'],
+    'midp': ['format', 'missed', 'hard', 'failed'],
+    'text-case': ['result', 'feature'], 'word-counter': ['result', 'feature'],
+    'invoice-generator': ['fields', 'print', 'arabic', 'hard'],
+    'password-generator': ['options', 'feature'],
+    'qr-code': ['scan', 'options', 'feature'],
+  };
+  const missFor = (p) => {
+    const k = p.replace(/^.*\//, '').replace(/\.html$/, '') || 'index';
+    if (MISS_BY_TOOL[k]) return MISS_BY_TOOL[k];
+    if (/calculator/.test(k)) return CALC;
+    if (/-to-|converter|hijri/.test(k)) return ['units', 'result', 'mobile', 'feature'];
+    return ['feature', 'hard', 'result', 'slow', 'failed'];
+  };
   const rateKey = 'fm-rated:' + page.replace(/^\/(?:[a-z]{2}\/)?/, '');
   function rateCard() {
     try {
@@ -263,9 +325,8 @@
       return b;
     });
     // After "A little" or "No": one tap on what was missing, so the answer says why.
-    const missList = /pdf-to-word/.test(page) ? R.missWord : R.missAny;
     const missing = new Set();
-    const missChips = missList.map(([k, label]) => {
+    const missChips = missFor(page).map((k) => [k, MISS[k]]).map(([k, label]) => {
       const c = el('button', { type: 'button', class: 'rate-chip', 'aria-pressed': 'false', text: label });
       c.onclick = () => { if (missing.has(k)) missing.delete(k); else missing.add(k); c.setAttribute('aria-pressed', missing.has(k) ? 'true' : 'false'); };
       return c;

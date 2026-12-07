@@ -1511,3 +1511,26 @@
 1510|Memulai…
 1511|Bagian ini dipertahankan. Tahan Ctrl lalu klik untuk mempertahankan benda lain. Pakai Hapus dan kuas untuk merapikan.
 1512|Bagian itu menyala dengan garis tepi. Untuk mempertahankan benda lain, tahan Ctrl lalu klik (di ponsel, cukup ketuk). Pakai Hapus untuk membuang bagian, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.
+1513|Urutan salah
+1514|File terlalu besar
+1515|Memilih folder
+1516|Kurang kecil
+1517|Kualitas menurun
+1518|Format yang saya perlukan
+1519|Halaman salah
+1520|Tepi kurang rapi
+1521|Terpotong terlalu banyak atau kurang
+1522|Ukuran halaman, margin
+1523|Posisi di halaman
+1524|Tampilannya
+1525|Gaya penomoran
+1526|Sulit di ponsel
+1527|Ada yang terlewat
+1528|Kolom yang saya perlukan
+1529|File Excel-nya
+1530|Hasil cetaknya
+1531|Tidak jalan di browser saya
+1532|Aturan pengelompokan
+1533|Membaca teks yang salah
+1534|Satuan yang saya perlukan
+1535|Kode tidak bisa dipindai

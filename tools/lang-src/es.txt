@@ -1511,3 +1511,26 @@
 1510|Empezando…
 1511|Esta parte se conserva. Mantén Ctrl y haz clic para conservar más cosas. Usa Quitar y los pinceles para retocar.
 1512|Se ilumina con un contorno. Para conservar más cosas, mantén Ctrl y haz clic en ellas (en el móvil, solo tócalas). Usa Quitar para sacar una parte y los pinceles para retocar los bordes. Si te lo saltas, la IA elige el sujeto principal.
+1513|Orden incorrecto
+1514|Archivo demasiado grande
+1515|Elegir una carpeta
+1516|No quedó lo bastante pequeño
+1517|La calidad empeoró
+1518|El formato que necesito
+1519|Páginas incorrectas
+1520|Bordes imperfectos
+1521|Recortó de más o de menos
+1522|Tamaño de página, márgenes
+1523|Posición en la página
+1524|Cómo se ve
+1525|Estilo de numeración
+1526|Difícil en el móvil
+1527|Se le escaparon cosas
+1528|Campos que necesito
+1529|El archivo Excel
+1530|La impresión
+1531|No funciona en mi navegador
+1532|Reglas de orden
+1533|Leyó el texto equivocado
+1534|Una unidad que necesito
+1535|El código no se escanea

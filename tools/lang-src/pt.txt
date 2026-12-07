@@ -1511,3 +1511,26 @@
 1510|Iniciando…
 1511|Esta parte fica. Segure Ctrl e clique para manter mais coisas. Use Remover e os pincéis para ajustar.
 1512|Ele acende com um contorno. Para manter mais coisas, segure Ctrl e clique nelas (no celular, basta tocar). Use Remover para tirar uma parte e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.
+1513|Ordem errada
+1514|Arquivo grande demais
+1515|Escolher uma pasta
+1516|Não ficou pequeno o bastante
+1517|A qualidade piorou
+1518|O formato que preciso
+1519|Páginas erradas
+1520|Bordas mal recortadas
+1521|Cortou demais ou de menos
+1522|Tamanho da página, margens
+1523|Posição na página
+1524|A aparência
+1525|Estilo da numeração
+1526|Difícil no celular
+1527|Deixou coisas de fora
+1528|Campos de que preciso
+1529|O arquivo Excel
+1530|A impressão
+1531|Não funciona no meu navegador
+1532|Regras de organização
+1533|Leu o texto errado
+1534|Uma unidade de que preciso
+1535|O código não lê

@@ -1511,3 +1511,26 @@
 1510|Démarrage…
 1511|Cette partie est gardée. Maintenez Ctrl et cliquez pour garder d'autres éléments. Utilisez Retirer et les pinceaux pour corriger.
 1512|Il s'éclaire avec un contour. Pour garder d'autres éléments, maintenez Ctrl et cliquez dessus (sur téléphone, touchez-les simplement). Utilisez Retirer pour enlever une partie, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.
+1513|Mauvais ordre
+1514|Fichier trop gros
+1515|Choisir un dossier
+1516|Pas assez petit
+1517|La qualité a baissé
+1518|Le format qu’il me faut
+1519|Mauvaises pages
+1520|Bords imparfaits
+1521|Trop ou pas assez découpé
+1522|Taille de page, marges
+1523|Position sur la page
+1524|L’apparence
+1525|Style de numérotation
+1526|Difficile sur téléphone
+1527|Il a oublié des choses
+1528|Champs dont j’ai besoin
+1529|Le fichier Excel
+1530|L’impression
+1531|Ne marche pas dans mon navigateur
+1532|Règles de tri
+1533|Il a lu le mauvais texte
+1534|Une unité qui me manque
+1535|Le code ne se scanne pas
