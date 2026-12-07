@@ -1458,3 +1458,19 @@
 1457|PDF'leri belirlediğiniz sırayla tek bir dosyada birleştirir; her dosya veya klasör için bir yer işareti ekler. Her dosyanın kendi yer işaretlerini koruyabilir, tıklanabilir bir içindekiler sayfası ekleyebilir, her sayfanın altına dosya adını yazabilir ve çift taraflı baskı için boş sayfalar ekleyebilir.
 1458|İstediğiniz sayıda PDF veya alt klasörleriyle birlikte bütün bir klasör, insanların saydığı gibi sıralanır (2, 10'dan önce). Arapça dosya adları yer işaretlerinde ve altbilgilerde çalışır.
 1459|Yalnızca PDF dosyaları birleştirilir; resimleri önce JPG'den PDF'ye ile PDF'ye çevirin. Parola korumalı PDF'lerin önce kilidi açılmalıdır. Her şey cihazınızın belleğinde tutulur, bu yüzden çok büyük bir set (birkaç GB) telefon için fazla olabilir.
+1460|Ne eksikti?
+1461|Tablolar
+1462|Sayfa düzeni, sütunlar
+1463|Resimler
+1464|Arapça metin
+1465|Yanlış kelimeler
+1466|Çok yavaş
+1467|Çalışmadı
+1468|Eksik bir özellik
+1469|Kullanması zor
+1470|Yanlış sonuç
+1471|Her PDF'yi düzenlenebilir bir Word dosyasına (.docx) dönüştürür. Metin içeren sayfalar doğrudan okunur; taranmış sayfalar OCR ile okunur. Başlıklar büyük ve kalın kalır, tablolar Word tablosu olarak çıkar, Arapça paragraflar sağdan sola yazılır.
+1472|Tablolar yalnızca yazılı PDF'lerden yeniden oluşturulur: taranmış sayfalarda metin olarak çıkar ve resimler henüz kopyalanmaz. OCR bir harfi yanlış okuyabilir, bu yüzden isimleri ve sayıları kontrol edin. Parola korumalı PDF'lerin önce kilidi açılmalıdır. Uzun taranmış dosyalar zaman alır, çünkü okuma sizin bilgisayarınızda yapılır.
+1473|Temiz ve düzenlenebilir metin alırsınız: başlıklar büyük ve kalın kalır, yazılı PDF'lerdeki tablolar gerçek Word tablolarına dönüşür, iki sütunlu sayfalar sütun sütun okunur. Resimler ve sayfanın tam tasarımı kopyalanmaz, taranmış sayfalardaki tablolar metin olarak çıkar.
+1474|PDF tablosunu Word tablosuna çevirebilir mi?
+1475|Evet, yazılı PDF'lerde. Çizgili tablolar birleştirilmiş hücreler dahil hücre hücre yeniden oluşturulur, çizgisiz tablolar ise sütunlara dizilmiş metinden bulunur. Arapça tablolar sağdan sola sırasını korur. Taranmış sayfalardaki tablolar şimdilik metin olarak çıkar.

@@ -1458,3 +1458,19 @@
 1457|Assemble les PDF en un seul fichier dans l’ordre choisi, avec un signet pour chaque fichier ou chaque dossier. Il peut garder les signets de chaque fichier, ajouter une table des matières cliquable, imprimer le nom du fichier en bas de chaque page et ajouter des pages blanches pour l’impression recto verso.
 1458|N’importe quel nombre de PDF, ou un dossier entier avec ses sous-dossiers, triés comme on compte (2 avant 10). Les noms de fichiers en arabe fonctionnent dans les signets et les pieds de page.
 1459|Seuls les PDF sont fusionnés ; transformez d’abord les images en PDF avec JPG en PDF. Les PDF protégés par mot de passe doivent d’abord être déverrouillés. Tout est gardé dans la mémoire de votre appareil, donc un très gros lot (plusieurs Go) peut être trop lourd pour un téléphone.
+1460|Qu’est-ce qui manquait ?
+1461|Les tableaux
+1462|Mise en page, colonnes
+1463|Les images
+1464|Le texte arabe
+1465|Des mots faux
+1466|Trop lent
+1467|Ça n’a pas marché
+1468|Une fonction manquante
+1469|Difficile à utiliser
+1470|Résultat incorrect
+1471|Transforme chaque PDF en fichier Word modifiable (.docx). Les pages qui contiennent du texte sont lues directement ; les pages scannées sont lues par OCR. Les titres restent plus grands et en gras, les tableaux deviennent des tableaux Word, et les paragraphes arabes sont mis de droite à gauche.
+1472|Les tableaux sont reconstruits seulement à partir des PDF saisis : dans les pages scannées ils sortent en texte, et les images ne sont pas encore copiées. L’OCR peut mal lire une lettre, vérifiez donc les noms et les chiffres. Les PDF protégés par mot de passe doivent d’abord être déverrouillés. Les longs fichiers scannés prennent du temps, car la lecture se fait sur votre ordinateur.
+1473|Vous obtenez un texte propre et modifiable : les titres restent plus grands et en gras, les tableaux des PDF saisis deviennent de vrais tableaux Word, et les pages sur deux colonnes sont lues une colonne après l’autre. Les images et la mise en page exacte ne sont pas copiées, et les tableaux des pages scannées sortent en texte.
+1474|Peut-il transformer un tableau PDF en tableau Word ?
+1475|Oui, dans les PDF saisis. Les tableaux avec des lignes sont reconstruits cellule par cellule, cellules fusionnées comprises, et les tableaux sans lignes sont repérés grâce au texte aligné en colonnes. Les tableaux arabes gardent leur ordre de droite à gauche. Les tableaux des pages scannées sortent en texte pour l’instant.

@@ -1277,6 +1277,12 @@
   AR['Export Bluebeam or any PDF comments to Excel'] = 'تصدير تعليقات Bluebeam أو أي PDF إلى Excel';
   // ===== 2026-11 redesign: home, menu, every PDF tool page =====
   const ADD = {
+    // ----- PDF to Word tables -----
+    "Turns each PDF into an editable Word file (.docx). Pages that contain text are read directly; scanned pages are read with OCR. Headings stay bigger and bold, tables come out as Word tables, and Arabic paragraphs are set right-to-left.": "بتحوّل كل ملف PDF لملف Word قابل للتعديل (.docx). الصفحات اللي فيها نص بتتقري مباشرة، والصفحات الممسوحة ضوئياً بتتقري بالـOCR. العناوين بتفضل أكبر وبخط عريض، والجداول بتطلع جداول Word، والفقرات العربي بتتظبط من اليمين للشمال.",
+    "Tables are rebuilt from typed PDFs only: in scanned pages they come out as text, and pictures are not copied yet. OCR can misread a letter, so check names and numbers. Password-protected PDFs must be unlocked first. Long scanned files take a while, because the reading happens on your computer.": "الجداول بتتعمل من جديد في ملفات PDF المكتوبة بس: في الصفحات الممسوحة بتطلع نص، والصور لسه مش بتتنقل. الـOCR ممكن يغلط في حرف، فراجع الأسماء والأرقام. ملفات PDF المحمية بباسورد لازم تتفتح الأول. الملفات الممسوحة الطويلة بتاخد وقت، لأن القراية بتحصل على جهازك.",
+    "You get clean, editable text: headings stay bigger and bold, tables in typed PDFs become real Word tables, and pages in two columns are read one column after the other. Pictures and the exact page design are not copied, and tables in scanned pages come out as text.": "بتاخد نص نضيف قابل للتعديل: العناوين بتفضل أكبر وبخط عريض، والجداول في ملفات PDF المكتوبة بتبقى جداول Word حقيقية، والصفحات اللي على عمودين بتتقري عمود ورا التاني. الصور وشكل الصفحة بالظبط مش بيتنقلوا، والجداول في الصفحات الممسوحة بتطلع نص.",
+    "Can it turn a PDF table into a Word table?": "هل بيحوّل جدول الـPDF لجدول Word؟",
+    "Yes, in typed PDFs. Tables with lines are rebuilt cell by cell, joined cells included, and tables without lines are found from text that sits in columns. Arabic tables keep their right-to-left order. Tables in scanned pages come out as text for now.": "أيوه، في ملفات PDF المكتوبة. الجداول اللي ليها خطوط بتتعمل خلية خلية، حتى الخلايا المدموجة، والجداول اللي من غير خطوط بتتعرف من النص اللي واقف في أعمدة. الجداول العربي بتفضل من اليمين للشمال. الجداول في الصفحات الممسوحة بتطلع نص لحد دلوقتي.",
     // ----- what it does / works with / limits -----
     "What it does, and its limits": "إيه اللي بتعمله الأداة، وحدودها",
     "What it does": "بتعمل إيه",

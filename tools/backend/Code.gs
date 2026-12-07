@@ -15,7 +15,7 @@ const FEEDBACK = 'Feedback';
 const USAGE = 'Usage';
 const DASHBOARD = 'Dashboard';
 const FEEDBACK_HEADERS = ['Date', 'Type', 'Message', 'Name', 'Email', 'Page', 'Lang', 'Visitor', 'Your reply', 'Replied at', 'Notes'];
-const USAGE_HEADERS = ['Date', 'Visitor', 'New visitor', 'Page', 'Lang', 'Seconds', 'Buttons pressed', 'Came from', 'Mobile'];
+const USAGE_HEADERS = ['Date', 'Visitor', 'New visitor', 'Page', 'Lang', 'Seconds', 'Buttons pressed', 'Came from', 'Mobile', 'Visit'];
 const COL = { email: 5, name: 4, message: 3, lang: 7, reply: 9, repliedAt: 10, notes: 11 };
 
 function onOpen() {
@@ -91,9 +91,28 @@ function doPost(e) {
       const page = clip(data.page, 100);
       const name = pageName(page);
       const buttons = clip(data.actions, 1500).split(/\s+/).filter(Boolean).map((a) => name + ':' + a).join(' ');
-      sheet(ss, USAGE, USAGE_HEADERS).appendRow([new Date(), clip(data.visitor, 20), data.isNew ? 'yes' : 'no',
-        name, clip(data.lang, 5), Math.min(Number(data.seconds) || 0, 86400), buttons,
-        clip(data.referrer, 100), data.mobile ? 'yes' : 'no'].map(safe));
+      const us = sheet(ss, USAGE, USAGE_HEADERS);
+      const seconds = Math.min(Number(data.seconds) || 0, 86400);
+      // A page sends its row again each time it is hidden (so a run that finishes after a tab switch is not
+      // lost). The same visit id updates its row (seconds and buttons) instead of adding a new visit.
+      const visit = clip(data.visit, 20).replace(/[^\w]/g, '');
+      if (visit) {
+        if (us.getRange(1, 10).getValue() === '') us.getRange(1, 10).setValue('Visit').setFontWeight('bold');
+        const last = us.getLastRow();
+        const n = Math.min(300, last - 1);
+        if (n > 0) {
+          const ids = us.getRange(last - n + 1, 10, n, 1).getValues();
+          for (let i = n - 1; i >= 0; i--) {
+            if (ids[i][0] === visit) {
+              us.getRange(last - n + 1 + i, 6, 1, 2).setValues([[seconds, safe(buttons)]]);
+              return ContentService.createTextOutput('ok');
+            }
+          }
+        }
+      }
+      us.appendRow([new Date(), clip(data.visitor, 20), data.isNew ? 'yes' : 'no',
+        name, clip(data.lang, 5), seconds, buttons,
+        clip(data.referrer, 100), data.mobile ? 'yes' : 'no', visit].map(safe));
     }
   } finally {
     lock.releaseLock();

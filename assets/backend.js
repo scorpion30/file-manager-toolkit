@@ -82,10 +82,15 @@
     if (qs.has('example')) actions.push(page + ':example');
   } catch { /* ignore */ }
 
-  let logged = false;
+  // One row per page visit. It is sent each time the page is hidden, with the same visit id, so the
+  // backend updates the row: a tool that finishes after the visitor switched tabs still shows "done".
+  const visit = Math.random().toString(36).slice(2, 12);
+  let lastSent = '';
   function logVisit() {
-    if (logged || local || noLog) return;
-    logged = true;
+    if (local || noLog) return;
+    const acts = actions.join(' ');
+    if (lastSent && acts === lastSent) return;
+    lastSent = acts || ' ';
     let ref = '';
     try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch { /* ignore */ }
     if (ref === location.hostname) ref = '(site)';
@@ -93,8 +98,8 @@
     // because LinkedIn/Facebook apps often send no referrer and the visit looked "direct".
     if (srcTag) ref = 'src:' + srcTag;
     send({
-      kind: 'usage', visitor, isNew, page, lang,
-      seconds: Math.round((Date.now() - started) / 1000), actions: actions.join(' '),
+      kind: 'usage', visitor, isNew, page, lang, visit,
+      seconds: Math.round((Date.now() - started) / 1000), actions: acts,
       referrer: ref, mobile: matchMedia('(max-width: 700px)').matches,
     }, true);
   }
@@ -220,12 +225,18 @@
     ph: 'إيه اللي عجبك، إيه اللي ناقص، أو نحسّن إيه؟', email: 'إيميلك لو عايز نرد عليك (اختياري)',
     send: 'إرسال', later: 'مش دلوقتي', ok: 'تمام', install: '📌 ثبّت الموقع كتطبيق على جهازك', support: '♥ ادعم الموقع عشان يفضل مجاني', thanks: 'شكراً! رأيك بيوصلنا ونشتغل عليه.', next: 'ممكن تحتاج كمان:', close: 'إغلاق',
     pick: 'اختار إجابة الأول، أو اكتب تعليق.', badEmail: 'الإيميل مش مكتوب صح.',
+    missing: 'إيه اللي كان ناقص؟',
+    missWord: [['tables', 'الجداول'], ['layout', 'ترتيب الصفحة والأعمدة'], ['pictures', 'الصور'], ['arabic', 'النص العربي'], ['ocr', 'كلمات غلط'], ['slow', 'بطيء'], ['failed', 'ما اشتغلش']],
+    missAny: [['feature', 'حاجة مش موجودة'], ['hard', 'صعب الاستخدام'], ['result', 'النتيجة مش مظبوطة'], ['slow', 'بطيء'], ['failed', 'ما اشتغلش']],
   } : {
     q: 'Did this save you time?', yes: 'Yes, a lot', some: 'A little', no: 'No',
     about: 'Anything to tell us? (optional)', aboutTool: 'About this tool', aboutSite: 'About the whole site', aboutIdea: 'Idea for a new tool',
     ph: 'What did you like, what was missing, or what should we improve?', email: 'Your e-mail if you want a reply (optional)',
     send: 'Send', later: 'Not now', ok: 'OK', install: '📌 Install it as an app on your computer', support: '♥ Support the site to keep it free', thanks: 'Thank you! We read every answer and work on it.', next: 'You might also need:', close: 'Close',
     pick: 'Pick an answer first, or write a comment.', badEmail: 'That e-mail does not look right.',
+    missing: 'What was missing?',
+    missWord: [['tables', 'Tables'], ['layout', 'Page layout, columns'], ['pictures', 'Pictures'], ['arabic', 'Arabic text'], ['ocr', 'Wrong words'], ['slow', 'Too slow'], ['failed', 'It did not work']],
+    missAny: [['feature', 'A missing feature'], ['hard', 'Hard to use'], ['result', 'Wrong result'], ['slow', 'Too slow'], ['failed', 'It did not work']],
   };
   loc(R);
   const rateKey = 'fm-rated:' + page.replace(/^\/(?:[a-z]{2}\/)?/, '');
@@ -246,10 +257,20 @@
         vote = v;
         voteBtns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
         window.FMlog(v === 'no' ? 'rate-down' : v === 'some' ? 'rate-some' : 'rate-up');
-        msg.focus();
+        missBox.hidden = v === 'yes';
+        if (v === 'yes') msg.focus();
       };
       return b;
     });
+    // After "A little" or "No": one tap on what was missing, so the answer says why.
+    const missList = /pdf-to-word/.test(page) ? R.missWord : R.missAny;
+    const missing = new Set();
+    const missChips = missList.map(([k, label]) => {
+      const c = el('button', { type: 'button', class: 'rate-chip', 'aria-pressed': 'false', text: label });
+      c.onclick = () => { if (missing.has(k)) missing.delete(k); else missing.add(k); c.setAttribute('aria-pressed', missing.has(k) ? 'true' : 'false'); };
+      return c;
+    });
+    const missBox = el('div', { class: 'rate-missing', hidden: '' }, [el('label', { text: R.missing }), el('div', { class: 'rate-chips' }, missChips)]);
     const topic = el('select', { class: 'rate-topic', 'aria-label': R.about }, [
       el('option', { value: 'tool', text: R.aboutTool }), el('option', { value: 'site', text: R.aboutSite }), el('option', { value: 'idea', text: R.aboutIdea })]);
     const msg = el('textarea', { class: 'rate-msg', rows: '3', maxlength: '2000', placeholder: R.ph, 'aria-label': R.ph });
@@ -263,6 +284,7 @@
       el('h3', { id: 'rateQ', text: R.q }),
       el('p', { class: 'rate-tool', text: tool }),
       el('div', { class: 'rate-votes' }, voteBtns),
+      missBox,
       el('div', { class: 'rate-about' }, [el('label', { text: R.about }), topic]),
       msg, email, note,
       el('div', { class: 'rate-actions' }, [laterBtn, sendBtn]),
@@ -288,9 +310,11 @@
         if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { note.textContent = R.badEmail; email.focus(); return; }
       }
       const saved = { yes: 'yes, a lot', some: 'a little', no: 'no' }[vote] || '-';
-      const message = `${vote === 'no' ? '👎' : vote === 'some' ? '🙂' : vote ? '👍' : '💬'} Saved time: ${saved} | ${tool} | about: ${topic.value}` + (text ? `\n${text}` : '');
+      const message = `${vote === 'no' ? '👎' : vote === 'some' ? '🙂' : vote ? '👍' : '💬'} Saved time: ${saved} | ${tool} | about: ${topic.value}`
+        + (vote !== 'yes' && missing.size ? ` | missing: ${[...missing].join(', ')}` : '') + (text ? `\n${text}` : '');
       if (!local && !noLog) send({ kind: 'feedback', type: vote === 'no' ? 'problem' : topic.value === 'idea' ? 'idea' : 'rating', message, name: '', email: quiet ? '' : mail, page, lang, visitor });
       if (text) window.FMlog('rate-comment');
+      if (vote !== 'yes') missing.forEach((k) => window.FMlog('rate-missing-' + k));
       later(14);
       if (quiet) { close(); return; }
       // Thank you + the tools that usually come next (the page's own "Related tools", already in its language).

@@ -373,8 +373,12 @@
         console.error(e);
         setBusy(false);
         toast((e && e.message) || String(e), 'error');
+        // Shows in the usage sheet as e.g. "pdf2word-error-password-protected", so failed runs can be counted.
+        log('error-' + String((e && e.message) || e).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40));
       }
     });
+    // A visitor who leaves or switches tabs while a run is still working.
+    document.addEventListener('visibilitychange', () => { if (busy && document.visibilityState === 'hidden') log('hidden-busy'); }, { capture: true });
 
     // ----- result -----
     function showDone(good, ms) {

@@ -53,8 +53,15 @@
   }
 
   // ---------------------------------------------------------------- reading a page
-  /** Pages that have a real text layer: lines rebuilt letter by letter, so Arabic comes out in order. */
-  function readTextLayer(page) {
+  /** Text of some letters of one line: right-to-left lines are sorted by position, shaped Arabic fixed. */
+  function textOf(chars) {
+    const raw = chars.map((c) => c.c).join('');
+    return clean(fixVisualArabic(isRtl(raw) ? rtlLine(chars) : raw)).replace(new RegExp(` (${MARKS.source})`, 'g'), '$1');
+  }
+
+  /** Pages that have a real text layer: lines rebuilt letter by letter, so Arabic comes out in order.
+   *  Tables come out as tables: ruled ones from the lines drawn in the PDF, others from text in columns. */
+  function readTextLayer(page, m) {
     const st = page.toStructuredText('preserve-whitespace');
     const lines = [];
     let cur = null; let i = 0;
@@ -62,24 +69,248 @@
       beginLine(bbox) { cur = { bbox, chars: [], size: 0, bold: true }; },
       onChar(c, origin, font, size, quad) {
         const x0 = Math.min(quad[0], quad[6]); const x1 = Math.max(quad[2], quad[4]);
-        cur.chars.push({ c, x0, x1, i: i++ });
+        const name = (font && font.getName && font.getName()) || '';
+        const bold = !!((font && font.isBold && font.isBold()) || /bold|black|heavy/i.test(name));
+        cur.chars.push({ c, x0, x1, i: i++, size, bold });
         if (c.trim()) {
           cur.size = Math.max(cur.size, size);
-          const name = (font && font.getName && font.getName()) || '';
-          if (!(font && font.isBold && font.isBold()) && !/bold|black|heavy/i.test(name)) cur.bold = false;
+          if (!bold) cur.bold = false;
         }
       },
       endLine() { if (cur && cur.chars.length) lines.push(cur); cur = null; },
     });
-    const out = [];
+    const grids = m ? findGrids(page, m) : [];
+    const items = [];
+    const free = [];
     for (const ln of lines) {
-      const raw = ln.chars.map((c) => c.c).join('');
-      const text = clean(fixVisualArabic(isRtl(raw) ? rtlLine(ln.chars) : raw)).replace(new RegExp(` (${MARKS.source})`, 'g'), '$1');
-      if (!text) continue;
       const [x0, y0, x1, y1] = ln.bbox;
-      out.push({ text, x0, x1, y0, y1, size: ln.size || (y1 - y0) * 0.8, bold: ln.bold });
+      const yc = (y0 + y1) / 2;
+      const g = grids.find((t) => yc > t.y0 && yc < t.y1 && x1 > t.x0 && x0 < t.x1);
+      if (g) { g.lines.push(ln); continue; }
+      // A wide gap inside a line usually separates two cells or two columns. Parts that end up in no table
+      // are put back together as the whole line (below).
+      for (const part of splitAtGaps(ln.chars)) {
+        const text = textOf(part);
+        if (!text) continue;
+        const size = Math.max(...part.map((c) => (c.c.trim() ? c.size : 0))) || (y1 - y0) * 0.8;
+        free.push({ text, x0: Math.min(...part.map((c) => c.x0)), x1: Math.max(...part.map((c) => c.x1)), y0, y1, size,
+          bold: part.every((c) => !c.c.trim() || c.bold), ln });
+      }
     }
-    return groupLines(out);
+    for (const g of grids) { const t = gridTable(g); if (t) items.push(t); else free.push(...g.lines.map(lineItem).filter(Boolean)); }
+    const rest = findAligned(free, items);
+    const whole = [];
+    const seen = new Set();
+    for (const r of rest) {
+      if (!r.ln) { whole.push(r); continue; }
+      if (seen.has(r.ln)) continue;
+      seen.add(r.ln);
+      const parts = rest.filter((x) => x.ln === r.ln);
+      const all = free.filter((x) => x.ln === r.ln);
+      if (parts.length === all.length && all.length > 1) { const li = lineItem(r.ln); if (li) whole.push(li); } else whole.push(...parts);
+    }
+    return [...items, ...groupLines(whole)];
+  }
+
+  function lineItem(ln) {
+    const text = textOf(ln.chars);
+    if (!text) return null;
+    const [x0, y0, x1, y1] = ln.bbox;
+    return { text, x0, x1, y0, y1, size: ln.size || (y1 - y0) * 0.8, bold: ln.bold };
+  }
+
+  /** Splits the letters of a line where the space between two letters is wider than three letters. */
+  function splitAtGaps(chars) {
+    const ink = chars.filter((c) => c.c.trim());
+    if (ink.length < 2) return [chars];
+    const sorted = chars.slice().sort((a, b) => a.x0 - b.x0);
+    const size = ink.reduce((s, c) => s + c.size, 0) / ink.length || 10;
+    const parts = [[]];
+    let lastX = null;
+    for (const c of sorted) {
+      if (c.c.trim()) {
+        if (lastX != null && c.x0 - lastX > size * 1.6) parts.push([]);
+        lastX = c.x1;
+      }
+      parts[parts.length - 1].push(c);
+    }
+    // Back to reading order inside each part.
+    return parts.filter((p) => p.some((c) => c.c.trim())).map((p) => p.sort((a, b) => a.i - b.i));
+  }
+
+  /** Ruled tables: the horizontal and vertical lines drawn on the page, joined into grids. */
+  function findGrids(page, m) {
+    const H = []; const V = [];
+    const add = (ax, ay, bx, by) => {
+      if (Math.abs(ay - by) < 1.5 && Math.abs(ax - bx) > 6) H.push({ y: (ay + by) / 2, x0: Math.min(ax, bx), x1: Math.max(ax, bx) });
+      else if (Math.abs(ax - bx) < 1.5 && Math.abs(ay - by) > 6) V.push({ x: (ax + bx) / 2, y0: Math.min(ay, by), y1: Math.max(ay, by) });
+    };
+    const segs = (path, ctm) => {
+      const tp = (x, y) => [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]];
+      const out = []; let start = null; let at = null;
+      path.walk({
+        moveTo(x, y) { at = start = tp(x, y); },
+        lineTo(x, y) { const p = tp(x, y); if (at) out.push([at, p]); at = p; },
+        curveTo(x1, y1, x2, y2, x, y) { at = tp(x, y); },
+        closePath() { if (at && start) out.push([at, start]); at = start; },
+      });
+      return out;
+    };
+    try {
+      const dev = new m.Device({
+        fillPath(path, evenOdd, ctm) {
+          const b = path.getBounds(null, ctm);
+          const w = b[2] - b[0]; const h = b[3] - b[1];
+          if (h <= 3 && w > 6) H.push({ y: (b[1] + b[3]) / 2, x0: b[0], x1: b[2] });
+          else if (w <= 3 && h > 6) V.push({ x: (b[0] + b[2]) / 2, y0: b[1], y1: b[3] });
+          else if (w < 2000 && h < 2000) for (const [a, c] of segs(path, ctm)) add(a[0], a[1], c[0], c[1]);
+        },
+        strokePath(path, stroke, ctm) { for (const [a, c] of segs(path, ctm)) add(a[0], a[1], c[0], c[1]); },
+      });
+      page.run(dev, m.Matrix.identity);
+      dev.close();
+    } catch { return []; }
+    if (H.length < 3 || V.length < 3) return [];
+    // Lines that touch belong to the same grid.
+    const all = [...H.map((s) => ({ ...s, h: true })), ...V.map((s) => ({ ...s, h: false }))];
+    const up = all.map((_, k) => k);
+    const find = (k) => (up[k] === k ? k : (up[k] = find(up[k])));
+    const tol = 2.5;
+    for (let a = 0; a < all.length; a++) {
+      for (let b = a + 1; b < all.length; b++) {
+        const s = all[a]; const t = all[b];
+        let touch = false;
+        if (s.h !== t.h) {
+          const h = s.h ? s : t; const v = s.h ? t : s;
+          touch = v.x >= h.x0 - tol && v.x <= h.x1 + tol && h.y >= v.y0 - tol && h.y <= v.y1 + tol;
+        } else if (s.h) touch = Math.abs(s.y - t.y) < tol && s.x0 <= t.x1 + tol && t.x0 <= s.x1 + tol;
+        else touch = Math.abs(s.x - t.x) < tol && s.y0 <= t.y1 + tol && t.y0 <= s.y1 + tol;
+        if (touch) up[find(a)] = find(b);
+      }
+    }
+    const groups = new Map();
+    all.forEach((s, k) => { const r = find(k); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(s); });
+    const cuts = (vals) => {
+      const out = [];
+      for (const v of vals.sort((p, q) => p - q)) if (!out.length || v - out[out.length - 1] > tol) out.push(v);
+      return out;
+    };
+    const grids = [];
+    const pb = page.getBounds();
+    const area = (pb[2] - pb[0]) * (pb[3] - pb[1]);
+    for (const g of groups.values()) {
+      const gh = g.filter((s) => s.h); const gv = g.filter((s) => !s.h);
+      if (gh.length < 2 || gv.length < 2) continue;
+      const xs = cuts([...gv.map((s) => s.x), ...gh.flatMap((s) => [s.x0, s.x1])]);
+      const ys = cuts([...gh.map((s) => s.y), ...gv.flatMap((s) => [s.y0, s.y1])]);
+      if (xs.length < 3 || ys.length < 3) continue;
+      grids.push({ xs, ys, gv, area, x0: xs[0], x1: xs[xs.length - 1], y0: ys[0], y1: ys[ys.length - 1], lines: [] });
+    }
+    return grids;
+  }
+
+  /** The letters inside a grid → a table. Cells with no vertical line between them in a row are joined. */
+  function gridTable(g) {
+    const { xs, ys, gv } = g;
+    const nc = xs.length - 1; const nr = ys.length - 1;
+    const colOf = (x) => { for (let c = 0; c < nc; c++) if (x < xs[c + 1]) return c; return nc - 1; };
+    const rowOf = (y) => { for (let r = 0; r < nr; r++) if (y < ys[r + 1]) return r; return nr - 1; };
+    const hasWall = (c, r) => {
+      const x = xs[c]; const ya = ys[r] + 1; const yb = ys[r + 1] - 1;
+      return gv.some((v) => Math.abs(v.x - x) < 2.5 && v.y0 <= ya + 2 && v.y1 >= yb - 2);
+    };
+    // spans[r] = [[c0, c1], ...] for each cell of row r
+    const spans = [];
+    for (let r = 0; r < nr; r++) {
+      const row = []; let c0 = 0;
+      for (let c = 1; c < nc; c++) if (hasWall(c, r)) { row.push([c0, c - 1]); c0 = c; }
+      row.push([c0, nc - 1]);
+      spans.push(row);
+    }
+    const cells = spans.map((row) => row.map(() => ({ lines: [], bold: true, any: false })));
+    for (const ln of g.lines) {
+      const r = rowOf((ln.bbox[1] + ln.bbox[3]) / 2);
+      const byCell = new Map();
+      for (const ch of ln.chars) {
+        const c = colOf((ch.x0 + ch.x1) / 2);
+        const k = spans[r].findIndex(([a, b]) => c >= a && c <= b);
+        if (!byCell.has(k)) byCell.set(k, []);
+        byCell.get(k).push(ch);
+      }
+      for (const [k, chars] of byCell) {
+        const t = textOf(chars);
+        if (!t) continue;
+        const cell = cells[r][k];
+        cell.lines.push(t); cell.any = true;
+        if (!chars.every((ch) => !ch.c.trim() || ch.bold)) cell.bold = false;
+      }
+    }
+    const rows = [];
+    for (let r = 0; r < nr; r++) {
+      if (!cells[r].some((c) => c.any)) continue;
+      rows.push(spans[r].map(([a, b], k) => ({ text: joinLines(cells[r][k].lines), bold: cells[r][k].any && cells[r][k].bold, span: b - a + 1 })));
+    }
+    if (rows.length < 2 || Math.max(...rows.map((r) => r.length)) < 2) return null;
+    // A drawing frame with its title block is not a table: one "cell" would hold most of the page.
+    for (let r = 0; r < nr; r++) for (const [a, b] of spans[r]) if ((xs[b + 1] - xs[a]) * (ys[r + 1] - ys[r]) > g.area * 0.3) return null;
+    const words = rows.flat().map((c) => c.text).join(' ');
+    const widths = xs.slice(1).map((x, c) => x - xs[c]);
+    return { type: 'table', rows, widths, rtl: isRtl(words), y: g.y0, text: words, size: 10 };
+  }
+
+  /** Tables without lines: three or more rows whose text sits in the same columns. Two wide columns of
+   *  running text (a newsletter layout) are read as columns instead: the whole first column, then the second. */
+  function findAligned(free, items) {
+    if (free.length < 6) return free;
+    const hs = free.map((l) => l.y1 - l.y0).sort((a, b) => a - b);
+    const lh = hs[Math.floor(hs.length / 2)] || 10;
+    const pageL = Math.min(...free.map((l) => l.x0)); const pageR = Math.max(...free.map((l) => l.x1));
+    const width = pageR - pageL || 1;
+    // rows of segments
+    const sorted = free.slice().sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1));
+    const rows = [];
+    for (const s of sorted) {
+      const yc = (s.y0 + s.y1) / 2;
+      const row = rows[rows.length - 1];
+      if (row && Math.abs(yc - row.yc) < lh * 0.5) { row.segs.push(s); row.y1 = Math.max(row.y1, s.y1); } else rows.push({ yc, y0: s.y0, y1: s.y1, segs: [s] });
+    }
+    const used = new Set();
+    let r = 0;
+    while (r < rows.length) {
+      if (rows[r].segs.length < 2) { r++; continue; }
+      let e = r;
+      while (e + 1 < rows.length && rows[e + 1].segs.length >= 2 && rows[e + 1].y0 - rows[e].y1 < lh * 1.6) e++;
+      const run = rows.slice(r, e + 1);
+      r = e + 1;
+      if (run.length < 3) continue;
+      // columns = x ranges that never overlap between segments
+      const iv = run.flatMap((row) => row.segs.map((s) => [s.x0, s.x1])).sort((a, b) => a[0] - b[0]);
+      const bands = [];
+      for (const [a, b] of iv) { const last = bands[bands.length - 1]; if (last && a <= last[1] + 3) last[1] = Math.max(last[1], b); else bands.push([a, b]); }
+      if (bands.length < 2) continue;
+      const bandOf = (s) => bands.findIndex(([a, b]) => s.x0 >= a - 1 && s.x1 <= b + 1);
+      const rtl = isRtl(run.flatMap((row) => row.segs.map((s) => s.text)).join(' '));
+      const wide = bands.every(([a, b]) => b - a > width * 0.33);
+      if (bands.length === 2 && wide) {
+        // columns of running text
+        const order = rtl ? [1, 0] : [0, 1];
+        const paras = order.flatMap((k) => groupLines(run.flatMap((row) => row.segs.filter((s) => bandOf(s) === k))));
+        run.forEach((row) => row.segs.forEach((s) => used.add(s)));
+        items.push({ type: 'block', paras, y: run[0].y0, text: paras.map((p) => p.text).join(' '), size: paras[0] ? paras[0].size : 10 });
+        continue;
+      }
+      // Cells stay left to right; the .docx writer turns right-to-left tables around.
+      const order = bands.map((_, k) => k);
+      const trows = run.map((row) => order.map((k) => {
+        const segs = row.segs.filter((s) => bandOf(s) === k).sort((a, b) => (rtl ? b.x0 - a.x0 : a.x0 - b.x0) || a.y0 - b.y0);
+        return { text: segs.map((s) => s.text).join(' '), bold: segs.length > 0 && segs.every((s) => s.bold), span: 1 };
+      }));
+      run.forEach((row) => row.segs.forEach((s) => used.add(s)));
+      const widths = order.map((k) => bands[k][1] - bands[k][0] + 12);
+      const words = trows.flat().map((c) => c.text).join(' ');
+      items.push({ type: 'table', rows: trows, widths, rtl, y: run[0].y0, text: words, size: 10, plain: true });
+    }
+    return free.filter((s) => !used.has(s));
   }
 
   /** Lines (top to bottom, with boxes in points) → paragraphs. A new paragraph starts after a bigger
@@ -230,14 +461,41 @@
     return `<w:p>${pPr}<w:r>${rPr}<w:t xml:space="preserve">${esc(p.text)}</w:t></w:r></w:p>`;
   }
 
+  /** A table: borders like a normal Word table; right-to-left tables are laid out from the right. */
+  function tableXml(t, font) {
+    const TOTAL = 9638; // A4 width minus the margins, in twentieths of a point
+    const sum = t.widths.reduce((a, b) => a + b, 0) || 1;
+    let grid = t.widths.map((w) => Math.max(300, Math.round((w / sum) * TOTAL)));
+    let rows = t.rows;
+    if (t.rtl) { grid = grid.slice().reverse(); rows = rows.map((r) => r.slice().reverse()); }
+    const b = (n) => `<w:${n} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`;
+    const cellXml = (cell, c0) => {
+      const w = grid.slice(c0, c0 + cell.span).reduce((a, x) => a + x, 0);
+      const rtl = isRtl(cell.text);
+      const rPr = `<w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${cell.bold ? '<w:b/><w:bCs/>' : ''}${rtl ? '<w:rtl/>' : ''}<w:sz w:val="20"/><w:szCs w:val="24"/></w:rPr>`;
+      const run = cell.text ? `<w:r>${rPr}<w:t xml:space="preserve">${esc(cell.text)}</w:t></w:r>` : '';
+      return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${cell.span > 1 ? `<w:gridSpan w:val="${cell.span}"/>` : ''}</w:tcPr><w:p><w:pPr>${rtl ? '<w:bidi/>' : ''}<w:spacing w:before="20" w:after="20"/></w:pPr>${run}</w:p></w:tc>`;
+    };
+    const trs = rows.map((row) => {
+      let c0 = 0;
+      return `<w:tr>${row.map((cell) => { const x = cellXml(cell, c0); c0 += cell.span; return x; }).join('')}</w:tr>`;
+    }).join('');
+    return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>${t.rtl ? '<w:bidiVisual/>' : ''}<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${trs}</w:tbl><w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>`;
+  }
+
   async function buildDocx(pages, { breaks, font, title }) {
-    const all = pages.flat();
+    // Paragraphs only (tables have their own size), with the paragraphs of column blocks.
+    const all = pages.flat().flatMap((p) => (p.type === 'block' ? p.paras : p.type === 'table' ? [] : [p]));
     const sz = sizeMap(all.length ? all : [{ size: 11, text: 'x' }]);
     const rtlDoc = all.filter((p) => isRtl(p.text)).reduce((s, p) => s + p.text.length, 0) > all.reduce((s, p) => s + p.text.length, 0) / 2;
     let body = '';
     pages.forEach((paras, i) => {
       if (i && breaks) body += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-      for (const p of paras) body += paraXml(p, sz(p.size), font);
+      for (const p of paras) {
+        if (p.type === 'table') body += tableXml(p, font);
+        else if (p.type === 'block') for (const q of p.paras) body += paraXml(q, sz(q.size), font);
+        else body += paraXml(p, sz(p.size), font);
+      }
       if (!paras.length) body += '<w:p/>';
     });
     const sect = `<w:sectPr>${rtlDoc ? '<w:bidi/>' : ''}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>`;
@@ -276,7 +534,7 @@
       const n = doc.countPages();
       const list = pagesIn($('optPages').value, n);
       const pages = [];
-      let scanned = 0; let typed = 0; let words = 0; let empty = 0; let fixed = 0;
+      let scanned = 0; let typed = 0; let words = 0; let empty = 0; let fixed = 0; let tables = 0;
       for (const [j, i] of list.entries()) {
         ui.progress(k + j / list.length, items.length, `${it.file.name} · page ${i + 1} of ${n}`);
         await ui.yield();
@@ -285,7 +543,7 @@
         const hasText = layer.replace(/\s/g, '').length > 30;
         let paras = null;
         if (mode === 'text' || (mode === 'auto' && hasText)) {
-          paras = readTextLayer(page);
+          paras = readTextLayer(page, m);
           // Arabic text layers are often damaged; reading the page itself gives cleaner text.
           if (mode === 'auto' && isRtl(layer) && looksBroken(paras.map((p) => p.text).join(' '))) { paras = null; fixed++; }
           else { typed++; words += paras.reduce((s, p) => s + p.text.split(/\s+/).length, 0); }
@@ -297,6 +555,7 @@
           paras = r.paras; words += r.words; scanned++;
         }
         paras.sort((a, b) => a.y - b.y);
+        tables += paras.filter((p) => p.type === 'table').length;
         if (!paras.length) empty++;
         pages.push(paras);
       }
@@ -305,6 +564,7 @@
       const bits = [];
       if (typed) bits.push(`${typed} page(s) with text`);
       if (scanned - fixed) bits.push(`${scanned - fixed} scanned page(s) read`);
+      if (tables) bits.push(`${tables} table(s)`);
       if (fixed) bits.push(`${fixed} Arabic page(s) re-read for clean text`);
       if (empty) bits.push(`${empty} with nothing to read`);
       out.push({ name: FMKit.safeName(base + '.docx'), blob, folder: it.folder, note: bits.join(', '), noteKind: words ? 'good' : 'warn', words });

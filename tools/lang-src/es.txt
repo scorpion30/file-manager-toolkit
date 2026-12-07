@@ -1458,3 +1458,19 @@
 1457|Une los PDF en un solo archivo en el orden que elijas, con un marcador por archivo o por carpeta. Puede conservar los marcadores de cada archivo, añadir un índice con enlaces, imprimir el nombre del archivo al pie de cada página y añadir páginas en blanco para imprimir a doble cara.
 1458|Cualquier cantidad de PDF, o una carpeta entera con sus subcarpetas, ordenados como contamos (2 antes que 10). Los nombres en árabe funcionan en marcadores y pies de página.
 1459|Solo se unen archivos PDF; convierte antes las imágenes con JPG a PDF. Los PDF con contraseña deben desbloquearse primero. Todo se guarda en la memoria de tu dispositivo, así que un lote muy grande (varios GB) puede ser demasiado para un móvil.
+1460|¿Qué faltó?
+1461|Las tablas
+1462|Diseño de página, columnas
+1463|Las imágenes
+1464|El texto árabe
+1465|Palabras erróneas
+1466|Demasiado lento
+1467|No funcionó
+1468|Falta una función
+1469|Difícil de usar
+1470|Resultado incorrecto
+1471|Convierte cada PDF en un archivo Word editable (.docx). Las páginas con texto se leen directamente; las escaneadas se leen con OCR. Los títulos quedan más grandes y en negrita, las tablas salen como tablas de Word y los párrafos en árabe van de derecha a izquierda.
+1472|Las tablas se reconstruyen solo desde PDF escritos: en páginas escaneadas salen como texto, y las imágenes aún no se copian. El OCR puede leer mal una letra, así que revisa nombres y números. Los PDF con contraseña deben desbloquearse primero. Los escaneos largos tardan, porque la lectura se hace en tu ordenador.
+1473|Obtienes texto limpio y editable: los títulos quedan más grandes y en negrita, las tablas de PDF escritos se convierten en tablas reales de Word y las páginas a dos columnas se leen una columna tras otra. Las imágenes y el diseño exacto no se copian, y las tablas de páginas escaneadas salen como texto.
+1474|¿Puede convertir una tabla de PDF en una tabla de Word?
+1475|Sí, en PDF escritos. Las tablas con líneas se reconstruyen celda por celda, incluidas las celdas combinadas, y las tablas sin líneas se detectan por el texto alineado en columnas. Las tablas en árabe mantienen su orden de derecha a izquierda. Las tablas de páginas escaneadas salen como texto por ahora.

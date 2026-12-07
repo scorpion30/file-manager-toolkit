@@ -1458,3 +1458,19 @@
 1457|Menggabungkan PDF menjadi satu file sesuai urutan yang Anda atur, dengan bookmark untuk setiap file atau folder. Bisa mempertahankan bookmark di dalam setiap file, menambah daftar isi yang bisa diklik, mencetak nama file di bawah setiap halaman, dan menambah halaman kosong untuk cetak bolak-balik.
 1458|PDF berapa pun, atau satu folder lengkap dengan subfoldernya, diurutkan seperti orang menghitung (2 sebelum 10). Nama file berbahasa Arab tampil di bookmark dan footer.
 1459|Hanya file PDF yang digabung; ubah gambar menjadi PDF dulu dengan JPG ke PDF. PDF berkata sandi harus dibuka dulu. Semuanya disimpan di memori perangkat Anda, jadi kumpulan yang sangat besar (beberapa GB) bisa terlalu berat untuk ponsel.
+1460|Apa yang kurang?
+1461|Tabel
+1462|Tata letak, kolom
+1463|Gambar
+1464|Teks Arab
+1465|Kata yang salah
+1466|Terlalu lambat
+1467|Tidak berhasil
+1468|Fitur yang belum ada
+1469|Sulit digunakan
+1470|Hasil salah
+1471|Mengubah setiap PDF menjadi file Word yang bisa diedit (.docx). Halaman yang berisi teks dibaca langsung; halaman hasil pindai dibaca dengan OCR. Judul tetap lebih besar dan tebal, tabel menjadi tabel Word, dan paragraf Arab ditulis dari kanan ke kiri.
+1472|Tabel hanya dibuat ulang dari PDF ketikan: di halaman pindaian tabel keluar sebagai teks, dan gambar belum disalin. OCR bisa salah membaca huruf, jadi periksa nama dan angka. PDF berkata sandi harus dibuka dulu. File pindaian yang panjang butuh waktu, karena pembacaan dilakukan di komputer Anda.
+1473|Anda mendapat teks yang rapi dan bisa diedit: judul tetap lebih besar dan tebal, tabel di PDF ketikan menjadi tabel Word sungguhan, dan halaman dua kolom dibaca kolom demi kolom. Gambar dan desain halaman yang persis tidak disalin, dan tabel di halaman pindaian keluar sebagai teks.
+1474|Bisakah tabel PDF menjadi tabel Word?
+1475|Ya, di PDF ketikan. Tabel bergaris dibuat ulang sel demi sel, termasuk sel gabungan, dan tabel tanpa garis dikenali dari teks yang tersusun dalam kolom. Tabel Arab tetap berurutan dari kanan ke kiri. Untuk saat ini tabel di halaman pindaian keluar sebagai teks.
