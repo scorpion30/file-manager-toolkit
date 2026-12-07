@@ -1474,3 +1474,40 @@
 1473|Anda mendapat teks yang rapi dan bisa diedit: judul tetap lebih besar dan tebal, tabel di PDF ketikan menjadi tabel Word sungguhan, dan halaman dua kolom dibaca kolom demi kolom. Gambar dan desain halaman yang persis tidak disalin, dan tabel di halaman pindaian keluar sebagai teks.
 1474|Bisakah tabel PDF menjadi tabel Word?
 1475|Ya, di PDF ketikan. Tabel bergaris dibuat ulang sel demi sel, termasuk sel gabungan, dan tabel tanpa garis dikenali dari teks yang tersusun dalam kolom. Tabel Arab tetap berurutan dari kanan ke kiri. Untuk saat ini tabel di halaman pindaian keluar sebagai teks.
+1476|Pilih yang dipertahankan
+1477|Alat pilihan
+1478|✓ Pertahankan
+1479|✕ Hapus
+1480|Kuas hapus
+1481|Kuas pulihkan
+1482|Ketuk yang ingin dipertahankan
+1483|Ketuk bagian untuk menghapusnya
+1484|Warnai bagian yang harus hilang
+1485|Warnai bagian yang harus tetap
+1486|↶ Urungkan
+1487|Pratinjau
+1488|Foto Anda. Ketuk yang ingin dipertahankan.
+1489|Bersihkan di antara bagian tipis
+1490|sedikit ↔ banyak
+1491|Pertama kali, browser Anda mengunduh AI: sekitar 90 MB untuk ketuk, 45 MB untuk potong otomatis. AI disimpan, jadi berikutnya langsung mulai. Foto Anda tidak pernah keluar dari komputer Anda.
+1492|Ketuk yang ingin dipertahankan, sisanya dihapus. Atau biarkan AI memilih subjeknya. Transparan atau warna apa saja.
+1493|<b>Ketuk yang ingin dipertahankan.</b> Bagian itu menyala dengan garis tepi. Ketuk benda lain untuk menambah, pakai Hapus untuk membuang bagian, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.
+1494|Ketuk yang ingin dipertahankan.
+1495|Bisakah saya memilih objek yang dipertahankan?
+1496|Ya. Ketuk objek itu di foto: hanya objek itu yang dipertahankan dan sisanya dihapus. Untuk mempertahankan lebih dari satu, tahan Ctrl lalu klik masing-masing (di ponsel, cukup ketuk). Untuk membuang bagian, pilih Hapus lalu ketuk bagian itu.
+1497|Apakah bisa untuk ranting pohon, kabel, dan rambut?
+1498|Ya. Saat Anda mengetuk bagian tipis gelap di depan latar terang, seperti ranting di depan langit, latar di antaranya juga dihapus. Penggeser mengatur seberapa banyak yang dibersihkan.
+1499|Tidak. AI diunduh sekali ke browser Anda dan setiap foto diproses di perangkat Anda. Ini penting untuk foto KTP dan foto pribadi.
+1500|Kenapa pertama kali lambat?
+1501|Pertama kali, browser Anda mengunduh AI (sekitar 90 MB untuk ketuk). AI disimpan, jadi foto berikutnya mulai dalam hitungan detik. Komputer dengan kartu grafis terbaru lebih cepat.
+1502|Hapus Latar Belakang Gambar: Ketuk untuk Memilih, Gratis, Tanpa Unggah | File Manager Toolkit
+1503|Hapus latar belakang foto di browser. Ketuk objek yang ingin dipertahankan, atau biarkan AI menemukan subjeknya. Potongan rapi bahkan untuk ranting dan kabel. PNG transparan, putih, atau warna apa saja. Gratis, tanpa unggah.
+1504|Menyiapkan foto…
+1505|Bagian tipis ditemukan: latar di antaranya dihapus. Geser penggeser jika masih ada sisa.
+1506|Bagian ini dipertahankan. Ketuk lagi untuk menambah, atau pakai Hapus dan kuas untuk merapikan.
+1507|Ketuk yang ingin dipertahankan. Atau lewati: AI akan memilih subjek utama.
+1508|Unduhan berhenti. Periksa koneksi internet Anda lalu tekan tombolnya lagi.
+1509|Tidak ada yang ditemukan. Ketuk tepat di objeknya.
+1510|Memulai…
+1511|Bagian ini dipertahankan. Tahan Ctrl lalu klik untuk mempertahankan benda lain. Pakai Hapus dan kuas untuk merapikan.
+1512|Bagian itu menyala dengan garis tepi. Untuk mempertahankan benda lain, tahan Ctrl lalu klik (di ponsel, cukup ketuk). Pakai Hapus untuk membuang bagian, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.

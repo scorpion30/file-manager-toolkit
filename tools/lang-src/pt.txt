@@ -1474,3 +1474,40 @@
 1473|Você recebe texto limpo e editável: os títulos ficam maiores e em negrito, as tabelas de PDFs digitados viram tabelas reais do Word e páginas em duas colunas são lidas uma coluna depois da outra. Imagens e o design exato da página não são copiados, e tabelas de páginas digitalizadas saem como texto.
 1474|Ele transforma uma tabela de PDF em tabela do Word?
 1475|Sim, em PDFs digitados. Tabelas com linhas são reconstruídas célula por célula, inclusive células mescladas, e tabelas sem linhas são encontradas pelo texto alinhado em colunas. Tabelas em árabe mantêm a ordem da direita para a esquerda. Tabelas de páginas digitalizadas saem como texto por enquanto.
+1476|Escolha o que manter
+1477|Ferramentas de seleção
+1478|✓ Manter
+1479|✕ Remover
+1480|Pincel apagar
+1481|Pincel restaurar
+1482|Toque no que quer manter
+1483|Toque numa parte para tirá-la
+1484|Pinte sobre o que deve sair
+1485|Pinte sobre o que deve ficar
+1486|↶ Desfazer
+1487|Pré-visualizar
+1488|Sua foto. Toque no que quer manter.
+1489|Limpar entre as partes finas
+1490|menos ↔ mais
+1491|Na primeira vez, seu navegador baixa a IA: cerca de 90 MB para tocar e 45 MB para o recorte automático. Ela fica guardada, então nas próximas vezes começa na hora. Suas fotos nunca saem do seu computador.
+1492|Toque no que quer manter e o resto é removido. Ou deixe a IA escolher o objeto. Transparente ou qualquer cor.
+1493|<b>Toque no que quer manter.</b> Ele acende com um contorno. Toque em mais coisas para adicioná-las, use Remover para tirar uma parte e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.
+1494|Toque no que quer manter.
+1495|Posso escolher qual objeto manter?
+1496|Sim. Toque nele na foto: só esse objeto fica e todo o resto é removido. Para manter mais de um, segure Ctrl e clique em cada um (no celular, basta tocar). Para tirar uma parte, escolha Remover e toque nela.
+1497|Funciona com galhos, fios e cabelo?
+1498|Sim. Quando você toca em partes finas e escuras sobre um fundo claro, como galhos contra o céu, o fundo entre elas também é removido. Um controle deslizante define quanto é limpo.
+1499|Não. A IA é baixada uma vez no seu navegador e cada foto é processada no seu aparelho. Isso importa para fotos de documentos e fotos pessoais.
+1500|Por que a primeira vez é lenta?
+1501|Na primeira vez, seu navegador baixa a IA (cerca de 90 MB para tocar). Ela fica salva, então as próximas fotos começam em segundos. Um computador com placa de vídeo recente é mais rápido.
+1502|Remover fundo de imagens: toque para escolher, grátis, sem upload | File Manager Toolkit
+1503|Remova o fundo das fotos no navegador. Toque no objeto que quer manter ou deixe a IA encontrar o objeto. Recortes limpos até de galhos e fios. PNG transparente, branco ou qualquer cor. Grátis, sem upload.
+1504|Preparando a foto…
+1505|Partes finas encontradas: o fundo entre elas foi removido. Mova o controle se sobrar algo.
+1506|Esta parte fica. Toque em mais para adicionar, ou use Remover e os pincéis para ajustar.
+1507|Toque no que quer manter. Ou pule: a IA escolhe o objeto principal.
+1508|O download parou. Verifique sua conexão com a internet e aperte o botão de novo.
+1509|Nada encontrado aí. Toque bem em cima do objeto.
+1510|Iniciando…
+1511|Esta parte fica. Segure Ctrl e clique para manter mais coisas. Use Remover e os pincéis para ajustar.
+1512|Ele acende com um contorno. Para manter mais coisas, segure Ctrl e clique nelas (no celular, basta tocar). Use Remover para tirar uma parte e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.

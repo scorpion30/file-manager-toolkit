@@ -68,10 +68,10 @@ const PAGES = [
   },
   // ---------------------------------------------------------------- remove background
   {
-    file: 'remove-bg.html', script: 'remove-bg.js', cat: 'convert', icon: 'removebg', accept: 'image',
-    title: 'Remove Background from Images, Free and Private, No Upload | File Manager Toolkit',
-    desc: 'Remove the background from photos automatically with AI that runs in your browser. Transparent PNG, white or any colour. Many photos at once, full size, free, no upload, no sign-up.',
-    h1: 'Remove Background', sub: 'Cut out people, products and objects from photos in one click. Transparent or any colour.',
+    file: 'remove-bg.html', script: 'remove-bg.js', cat: 'convert', icon: 'removebg', accept: 'image', pickBox: true,
+    title: 'Remove Background from Images: Tap to Choose, Free, No Upload | File Manager Toolkit',
+    desc: 'Remove the background from photos in your browser. Tap the object you want to keep, or let the AI find the subject. Clean cut-outs even of branches and wires. Transparent PNG, white or any colour. Free, no upload.',
+    h1: 'Remove Background', sub: 'Tap what you want to keep and the rest is removed. Or let the AI pick the subject. Transparent or any colour.',
     pick: 'Select images', runLabel: 'Remove background', sort: true,
     options: [
       opt('Background', seg('bg', [['none', 'Transparent', null, true], ['white', 'White'], ['color', 'Colour']])
@@ -79,14 +79,15 @@ const PAGES = [
       opt('Format', seg('format', [['png', 'PNG', null, true], ['webp', 'WebP'], ['jpg', 'JPG']]) + '<p class="hint" id="jpgNote" hidden>JPG has no transparency, so the background will be white.</p>'),
       opt('Edges', seg('edge', [['soft', 'Soft', 'hair, fur', true], ['sharp', 'Sharp', 'products']])),
       '<label class="check"><input type="checkbox" id="cropSubject"> Crop to the subject</label>',
-      '<p class="hint">The first run downloads the AI model (about 45 MB) once. After that it works offline. Your photos never leave your computer.</p>',
+      '<p class="hint">The first time, your browser downloads the AI: about 90 MB for tapping, 45 MB for the automatic cut-out. It is kept, so the next times start at once. Your photos never leave your computer.</p>',
     ],
-    howto: ['<b>Select your photos</b>, or a whole folder. They open in your browser and are not uploaded.', '<b>Choose the background</b>: transparent, white or a colour of your choice.', '<b>Remove background</b>, then download the images one by one or as a ZIP.'],
+    howto: ['<b>Select your photos</b>, or a whole folder. They open in your browser and are not uploaded.', '<b>Tap what you want to keep.</b> It lights up with an outline. To keep more things, hold Ctrl and click them (on a phone, just tap them). Use Remove to take a part away, and the brushes to fix the edges. Skip this and the AI picks the main subject.', '<b>Remove background</b>, then download the images one by one or as a ZIP.'],
     faq: [
+      ['Can I choose which object to keep?', 'Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, hold Ctrl and click each one (on a phone, just tap them). To take a part away, choose Remove and tap it.'],
+      ['Does it work on tree branches, wires and hair?', 'Yes. When you tap thin dark parts against a bright background, like branches against the sky, the background between them is removed too. A slider sets how much is cleaned.'],
       ['Is it really free with no limit?', 'Yes. The AI runs on your own computer, so there are no credits, no watermark and no size limit. You get the full-size image.'],
-      ['Are my photos uploaded?', 'No. The model is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.'],
-      ['What works best?', 'Photos where the subject stands out from the background: people, products, cars, animals. Choose "Soft" edges for hair and fur, "Sharp" for products with clean edges.'],
-      ['Why is the first run slow?', 'The first time, your browser downloads the AI model (about 45 MB). It is saved, so the next photos start in seconds. A computer with a recent graphics card is faster.'],
+      ['Are my photos uploaded?', 'No. The AI is downloaded to your browser once and every photo is processed on your device. This matters for ID photos and private pictures.'],
+      ['Why is the first time slow?', 'The first time, your browser downloads the AI (about 90 MB for tapping). It is saved, so the next photos start in seconds. A computer with a recent graphics card is faster.'],
     ],
   },
   // ---------------------------------------------------------------- compress
@@ -473,6 +474,17 @@ function page(p) {
         ${p.cropBox ? '<div class="crop-stage" id="cropStage"><p class="hint" id="cropHint">Drag on the page to draw the area to keep.</p><div class="crop-wrap" id="cropWrap"><img id="cropImg" alt=""><div class="crop-rect" id="cropRect" hidden></div></div></div>' : ''}
         ${p.pageGrid ? '<div class="page-grid" id="pageGrid"></div>' : ''}
         ${p.compare ? '<div class="cmp-view" id="cmpView"></div>' : ''}
+        ${p.pickBox ? `<div class="pick-stage" id="pickStage" hidden>
+          <div class="pick-head"><h2>Choose what to keep</h2><span class="pick-name" id="pickName" translate="no"></span></div>
+          <div class="pick-tools" id="pickTools" role="toolbar" aria-label="Selection tools">
+            <div class="pick-seg"><button type="button" data-tool="keep" title="Tap what you want to keep">✓ Keep</button><button type="button" data-tool="remove" title="Tap a part to take it away">✕ Remove</button><button type="button" data-tool="erase" title="Paint over what should go">Erase brush</button><button type="button" data-tool="restore" title="Paint over what should stay">Restore brush</button></div>
+            <span class="spacer"></span>
+            <button type="button" class="btn ghost" id="pickUndo">↶ Undo</button><button type="button" class="btn ghost" id="pickReset">Start over</button><button type="button" class="btn" id="pickPreview">Preview</button>
+          </div>
+          <div class="pick-wrap" id="pickWrap"><canvas id="pickCanvas" aria-label="Your photo. Tap what you want to keep."></canvas><div class="pick-busy" id="pickBusy" hidden><span class="spin" aria-hidden="true"></span><span id="pickBusyText"></span></div></div>
+          <p class="hint pick-status" id="pickStatus"></p>
+          <div class="pick-fine" id="pickFine" hidden><label for="pickStrength">Clean between thin parts</label><input type="range" id="pickStrength" min="0" max="100" value="36"><span class="hint">less ↔ more</span></div>
+        </div>` : ''}
       </div>
       <aside class="panel kit-side">
         <div class="kit-opts" id="kitOpts">

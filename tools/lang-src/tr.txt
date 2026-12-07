@@ -1474,3 +1474,40 @@
 1473|Temiz ve düzenlenebilir metin alırsınız: başlıklar büyük ve kalın kalır, yazılı PDF'lerdeki tablolar gerçek Word tablolarına dönüşür, iki sütunlu sayfalar sütun sütun okunur. Resimler ve sayfanın tam tasarımı kopyalanmaz, taranmış sayfalardaki tablolar metin olarak çıkar.
 1474|PDF tablosunu Word tablosuna çevirebilir mi?
 1475|Evet, yazılı PDF'lerde. Çizgili tablolar birleştirilmiş hücreler dahil hücre hücre yeniden oluşturulur, çizgisiz tablolar ise sütunlara dizilmiş metinden bulunur. Arapça tablolar sağdan sola sırasını korur. Taranmış sayfalardaki tablolar şimdilik metin olarak çıkar.
+1476|Kalacak olanı seçin
+1477|Seçim araçları
+1478|✓ Tut
+1479|✕ Çıkar
+1480|Silme fırçası
+1481|Geri getirme fırçası
+1482|Tutmak istediğinize dokunun
+1483|Çıkarmak için bir parçaya dokunun
+1484|Gitmesi gereken yeri boyayın
+1485|Kalması gereken yeri boyayın
+1486|↶ Geri al
+1487|Önizleme
+1488|Fotoğrafınız. Tutmak istediğinize dokunun.
+1489|İnce parçaların arasını temizle
+1490|az ↔ çok
+1491|İlk seferde tarayıcınız yapay zekâyı indirir: dokunarak seçim için yaklaşık 90 MB, otomatik kesim için 45 MB. Saklanır, sonraki seferler hemen başlar. Fotoğraflarınız bilgisayarınızdan hiç çıkmaz.
+1492|Tutmak istediğinize dokunun, gerisi silinir. Ya da konuyu yapay zekâ seçsin. Şeffaf veya istediğiniz renk.
+1493|<b>Tutmak istediğinize dokunun.</b> Etrafında bir çizgiyle parlar. Eklemek için başka şeylere dokunun, bir parçayı atmak için Çıkar’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.
+1494|Tutmak istediğinize dokunun.
+1495|Hangi nesnenin kalacağını seçebilir miyim?
+1496|Evet. Fotoğrafta ona dokunun: yalnızca o nesne kalır, geri kalan her şey silinir. Birden fazlasını tutmak için Ctrl’ye basılı tutup her birine tıklayın (telefonda sadece dokunun). Bir parçayı atmak için Çıkar’ı seçip ona dokunun.
+1497|Ağaç dalları, teller ve saçta işe yarıyor mu?
+1498|Evet. Açık bir arka plan önündeki ince koyu parçalara, örneğin gökyüzü önündeki dallara dokunduğunuzda aralarındaki arka plan da silinir. Bir kaydırıcı ne kadar temizleneceğini ayarlar.
+1499|Hayır. Yapay zekâ tarayıcınıza bir kez indirilir ve her fotoğraf cihazınızda işlenir. Bu, kimlik fotoğrafları ve özel resimler için önemlidir.
+1500|İlk sefer neden yavaş?
+1501|İlk seferde tarayıcınız yapay zekâyı indirir (dokunarak seçim için yaklaşık 90 MB). Kaydedilir, sonraki fotoğraflar saniyeler içinde başlar. Yeni bir ekran kartı olan bilgisayar daha hızlıdır.
+1502|Görsellerden Arka Planı Kaldır: Dokunarak Seç, Ücretsiz, Yüklemeden | File Manager Toolkit
+1503|Fotoğrafların arka planını tarayıcınızda kaldırın. Tutmak istediğiniz nesneye dokunun ya da konuyu yapay zekâ bulsun. Dallarda ve tellerde bile temiz kesim. Şeffaf PNG, beyaz veya istediğiniz renk. Ücretsiz, yüklemeden.
+1504|Fotoğraf hazırlanıyor…
+1505|İnce parçalar bulundu: aralarındaki arka plan silindi. Kalan varsa kaydırıcıyı oynatın.
+1506|Bu parça kalıyor. Eklemek için başka yerlere dokunun ya da düzeltmek için Çıkar’ı ve fırçaları kullanın.
+1507|Tutmak istediğinize dokunun. Ya da atlayın: ana konuyu yapay zekâ seçer.
+1508|İndirme durdu. İnternet bağlantınızı kontrol edip düğmeye tekrar basın.
+1509|Orada bir şey bulunamadı. Doğrudan nesneye dokunun.
+1510|Başlıyor…
+1511|Bu parça kalıyor. Başka şeyleri de tutmak için Ctrl’ye basılı tutup tıklayın. Düzeltmek için Çıkar’ı ve fırçaları kullanın.
+1512|Etrafında bir çizgiyle parlar. Başka şeyleri de tutmak için Ctrl’ye basılı tutup tıklayın (telefonda sadece dokunun). Bir parçayı atmak için Çıkar’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.

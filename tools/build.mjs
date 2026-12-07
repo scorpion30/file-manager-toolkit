@@ -145,10 +145,10 @@ const PAGES = [
   },
   {
     file: 'remove-bg.html', cat: 'files',
-    en: { title: `Remove Background from Images, Free and Private, No Upload | ${BRAND}`, name: 'Remove Background', pitch: 'Transparent PNG in one click, photos never uploaded' },
+    en: { title: `Remove Background from Images: Tap to Choose, Free, No Upload | ${BRAND}`, name: 'Remove Background', pitch: 'Tap what to keep, the rest is removed, photos never uploaded' },
     ar: {
-      title: `إزالة خلفية الصور مجاناً وبدون رفع | ${BRAND}`, name: 'إزالة الخلفية', pitch: 'صورة PNG شفافة بضغطة واحدة، وصورك ما بتترفعش',
-      desc: 'شيل خلفية الصور تلقائياً بالذكاء الاصطناعي اللي بيشتغل جوه المتصفح. PNG شفاف أو أبيض أو أي لون. صور كتير مرة واحدة وبالحجم الكامل، مجاني وبدون رفع وبدون تسجيل.',
+      title: `إزالة خلفية الصور: دوس واختار، مجاناً وبدون رفع | ${BRAND}`, name: 'إزالة الخلفية', pitch: 'دوس على اللي يفضل والباقي يتشال، وصورك ما بتترفعش',
+      desc: 'شيل خلفية الصور جوه المتصفح. دوس على الحاجة اللي عايزها تفضل (وCtrl لأكتر من حاجة)، أو سيب الذكاء الاصطناعي يختار. قص نضيف حتى لفروع الشجر والسلك. PNG شفاف أو أبيض أو أي لون، مجاني وبدون رفع.',
     },
   },
   // ---------- everyday tools (tools/util-pages.mjs) ----------

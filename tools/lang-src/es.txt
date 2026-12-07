@@ -1474,3 +1474,40 @@
 1473|Obtienes texto limpio y editable: los títulos quedan más grandes y en negrita, las tablas de PDF escritos se convierten en tablas reales de Word y las páginas a dos columnas se leen una columna tras otra. Las imágenes y el diseño exacto no se copian, y las tablas de páginas escaneadas salen como texto.
 1474|¿Puede convertir una tabla de PDF en una tabla de Word?
 1475|Sí, en PDF escritos. Las tablas con líneas se reconstruyen celda por celda, incluidas las celdas combinadas, y las tablas sin líneas se detectan por el texto alineado en columnas. Las tablas en árabe mantienen su orden de derecha a izquierda. Las tablas de páginas escaneadas salen como texto por ahora.
+1476|Elige qué conservar
+1477|Herramientas de selección
+1478|✓ Conservar
+1479|✕ Quitar
+1480|Pincel borrar
+1481|Pincel restaurar
+1482|Toca lo que quieres conservar
+1483|Toca una parte para quitarla
+1484|Pinta sobre lo que debe irse
+1485|Pinta sobre lo que debe quedarse
+1486|↶ Deshacer
+1487|Vista previa
+1488|Tu foto. Toca lo que quieres conservar.
+1489|Limpiar entre las partes finas
+1490|menos ↔ más
+1491|La primera vez, tu navegador descarga la IA: unos 90 MB para tocar y 45 MB para el recorte automático. Se guarda, así que las siguientes veces empieza al instante. Tus fotos nunca salen de tu ordenador.
+1492|Toca lo que quieres conservar y el resto se elimina. O deja que la IA elija el sujeto. Transparente o de cualquier color.
+1493|<b>Toca lo que quieres conservar.</b> Se ilumina con un contorno. Toca más cosas para añadirlas, usa Quitar para sacar una parte y los pinceles para retocar los bordes. Si te lo saltas, la IA elige el sujeto principal.
+1494|Toca lo que quieres conservar.
+1495|¿Puedo elegir qué objeto conservar?
+1496|Sí. Tócalo en la foto: solo se conserva ese objeto y todo lo demás se elimina. Para conservar más de uno, mantén Ctrl y haz clic en cada uno (en el móvil, solo tócalos). Para quitar una parte, elige Quitar y tócala.
+1497|¿Funciona con ramas, cables y pelo?
+1498|Sí. Cuando tocas partes finas y oscuras sobre un fondo claro, como ramas contra el cielo, también se elimina el fondo entre ellas. Un control deslizante ajusta cuánto se limpia.
+1499|No. La IA se descarga una vez en tu navegador y cada foto se procesa en tu dispositivo. Esto importa para fotos de documentos y fotos privadas.
+1500|¿Por qué la primera vez es lenta?
+1501|La primera vez, tu navegador descarga la IA (unos 90 MB para tocar). Se guarda, así que las siguientes fotos empiezan en segundos. Un ordenador con una tarjeta gráfica reciente es más rápido.
+1502|Quitar el fondo de imágenes: toca para elegir, gratis, sin subir | File Manager Toolkit
+1503|Quita el fondo de tus fotos en el navegador. Toca el objeto que quieres conservar o deja que la IA encuentre el sujeto. Recortes limpios incluso de ramas y cables. PNG transparente, blanco o de cualquier color. Gratis, sin subir.
+1504|Preparando la foto…
+1505|Partes finas encontradas: se elimina el fondo entre ellas. Mueve el control si queda algo.
+1506|Esta parte se conserva. Toca más para añadir, o usa Quitar y los pinceles para retocar.
+1507|Toca lo que quieres conservar. O sáltatelo: la IA elegirá el sujeto principal.
+1508|La descarga se detuvo. Revisa tu conexión a internet y pulsa el botón otra vez.
+1509|No se encontró nada ahí. Toca justo sobre el objeto.
+1510|Empezando…
+1511|Esta parte se conserva. Mantén Ctrl y haz clic para conservar más cosas. Usa Quitar y los pinceles para retocar.
+1512|Se ilumina con un contorno. Para conservar más cosas, mantén Ctrl y haz clic en ellas (en el móvil, solo tócalas). Usa Quitar para sacar una parte y los pinceles para retocar los bordes. Si te lo saltas, la IA elige el sujeto principal.
