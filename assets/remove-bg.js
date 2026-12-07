@@ -205,11 +205,12 @@
     // Thin detail (branches, wires) only when much of what SAM found is the same colour as the background
     // around it (sky between the branches). People, animals, products: almost none of it is, so they keep
     // their own colours and solid shape.
-    obj.thin = fill < 0.55 && contrast > 90 && skyInside(P, obj.sam) > 0.15;
+    obj.thin = fill < 0.55 && contrast > 90 && skyInside(P, obj.sam, 0.299 * F[0] + 0.587 * F[1] + 0.114 * F[2]) > 0.15;
   }
 
-  /** Share of the mask whose colour matches the background just outside it (outside colours spread inwards). */
-  function skyInside(P, mask) {
+  /** Share of the mask whose colour matches the background just outside it (outside colours spread inwards)
+   * and is clearly brighter than the thin parts (sky behind branches, not dark leaves around a dark arm). */
+  function skyInside(P, mask, darkLum) {
     const { W, H, px } = P; const N = W * H; const r = Math.max(4, Math.round(Math.max(W, H) / 25));
     const out = new Float32Array(N); for (let p = 0; p < N; p++) out[p] = mask[p] ? 0 : 1;
     const w = boxBlur(boxBlur(out, W, H, r), W, H, r);
@@ -218,9 +219,30 @@
     for (let p = 0; p < N; p++) {
       if (!mask[p]) continue; n++;
       const k = 1 / Math.max(1e-6, w[p]);
-      if (w[p] > 1e-4 && Math.hypot(px[p * 4] - B[0][p] * k, px[p * 4 + 1] - B[1][p] * k, px[p * 4 + 2] - B[2][p] * k) < 35) close++;
+      if (w[p] > 1e-4 && 0.299 * px[p * 4] + 0.587 * px[p * 4 + 1] + 0.114 * px[p * 4 + 2] > darkLum + 60 && Math.hypot(px[p * 4] - B[0][p] * k, px[p * 4 + 1] - B[1][p] * k, px[p * 4 + 2] - B[2][p] * k) < 35) close++;
     }
     return n ? close / n : 0;
+  }
+
+  /** Pixels of the enclosed holes in a mask (not touching the photo's edge) smaller than frac of the kept area. */
+  function smallHoles(A, W, H, frac) {
+    const N = W * H; let kept = 0; for (let p = 0; p < N; p++) if (A[p] > 127) kept++;
+    const seen = new Uint8Array(N); const stack = new Int32Array(N); const out = [];
+    for (let s0 = 0; s0 < N; s0++) {
+      if (seen[s0] || A[s0] > 127) continue;
+      let top = 0; stack[top++] = s0; seen[s0] = 1; const start = out.length; let edge = false;
+      while (top) {
+        const p = stack[--top]; out.push(p);
+        const x = p % W; const y = (p / W) | 0;
+        if (x === 0 || y === 0 || x === W - 1 || y === H - 1) edge = true;
+        if (x > 0 && !seen[p - 1] && A[p - 1] <= 127) { seen[p - 1] = 1; stack[top++] = p - 1; }
+        if (x < W - 1 && !seen[p + 1] && A[p + 1] <= 127) { seen[p + 1] = 1; stack[top++] = p + 1; }
+        if (y > 0 && !seen[p - W] && A[p - W] <= 127) { seen[p - W] = 1; stack[top++] = p - W; }
+        if (y < H - 1 && !seen[p + W] && A[p + W] <= 127) { seen[p + W] = 1; stack[top++] = p + W; }
+      }
+      if (edge || out.length - start >= frac * kept) out.length = start;
+    }
+    return out;
   }
 
   /** The final alpha (and the tint for thin parts) at work size, from the taps and brush strokes. */
@@ -237,10 +259,23 @@
           if (a > A[p]) { A[p] = a; tint[p] = i; }
         }
       } else {
-        for (let p = 0; p < N; p++) if (o.sam[p] && A[p] < 255) { A[p] = 255; tint[p] = -1; }
+        const sf = o.soft || o.sam;
+        for (let p = 0; p < N; p++) if (sf[p] > A[p]) { A[p] = sf[p]; tint[p] = -1; }
       }
     });
-    P.objs.forEach((o) => { if (o.label === 0) for (let p = 0; p < N; p++) if (o.sam[p]) A[p] = 0; });
+    // small holes the AI leaves inside what is kept (a fish in a hand, water drops, the gap between two people
+    // sitting close) are filled; real openings (between the legs) are bigger and stay
+    const key = P.objs.map((o) => o.id).join(',') + '|' + s;
+    if (P.holesKey !== key) {
+      P.holesKey = key; P.holes = null;
+      const solid = P.objs.filter((o) => o.label === 1 && !o.thin);
+      if (solid.length) {
+        const S = new Uint8Array(N); for (const o of solid) { const sf = o.soft || o.sam; for (let p = 0; p < N; p++) if (sf[p] > S[p]) S[p] = sf[p]; }
+        P.holes = smallHoles(S, W, H, 0.03);
+      }
+    }
+    if (P.holes) for (const p of P.holes) { A[p] = 255; tint[p] = -1; }
+    P.objs.forEach((o) => { if (o.label === 0) { const sf = o.soft || o.sam; for (let p = 0; p < N; p++) if (sf[p]) A[p] = Math.min(A[p], 255 - sf[p]); } });
     const br = P.brush;
     for (let p = 0; p < N; p++) { if (br[p] > 0) { A[p] = 255; tint[p] = -1; } else if (br[p] < 0) A[p] = 0; }
     P.alpha = A; P.tint = tint;
@@ -413,6 +448,7 @@
     return P.embP;
   }
 
+  let objSeq = 0;
   async function tap(x, y, label) {
     const it = cur; const P = it.pick;
     try {
@@ -421,9 +457,10 @@
       const { model, proc } = await pickModel(() => {});
       const inputs = await proc(P.raw, { input_points: [[[x, y]]], input_labels: [[1]] });
       const out = await model({ ...inputs, ...emb });
-      const masks = await proc.post_process_masks(out.pred_masks, inputs.original_sizes, inputs.reshaped_input_sizes);
+      // the model's confidence per pixel (not just yes/no), so the edges can be soft instead of jagged
+      const masks = await proc.post_process_masks(out.pred_masks, inputs.original_sizes, inputs.reshaped_input_sizes, { binarize: false });
       const sc = out.iou_scores.data; const m = masks[0]; const N = P.W * P.H;
-      const area = (i) => { let s = 0; for (let p = 0; p < N; p++) if (m.data[i * N + p]) s++; return s; };
+      const area = (i) => { let s = 0; for (let p = 0; p < N; p++) if (m.data[i * N + p] > 0) s++; return s; };
       let best = 0;
       if (label === 1) {
         // the most confident answer; but when a bigger one is almost as confident, the whole thing (both wings,
@@ -437,10 +474,12 @@
         let bestA = Infinity; for (let i = 0; i < sc.length; i++) { if (sc[i] < 0.6) continue; const a = area(i); if (a > 0 && a < bestA) { bestA = a; best = i; } }
       }
       const sam = new Uint8Array(N); let sx = 0; let sy = 0; let n = 0; let x0 = P.W; let y0 = P.H; let x1 = 0; let y1 = 0;
-      for (let p = 0; p < N; p++) if (m.data[best * N + p]) { sam[p] = 255; const px_ = p % P.W; const py_ = (p / P.W) | 0; sx += px_; sy += py_; n++; if (px_ < x0) x0 = px_; if (px_ > x1) x1 = px_; if (py_ < y0) y0 = py_; if (py_ > y1) y1 = py_; }
+      const soft = new Uint8Array(N);
+      for (let p = 0; p < N; p++) { const v = m.data[best * N + p]; const a = v > 3 ? 255 : v < -3 ? 0 : Math.round(255 / (1 + Math.exp(-v * 6))); soft[p] = a < 48 ? 0 : a; } // soft only right at the border, no haze
+      for (let p = 0; p < N; p++) if (m.data[best * N + p] > 0) { sam[p] = 255; const px_ = p % P.W; const py_ = (p / P.W) | 0; sx += px_; sy += py_; n++; if (px_ < x0) x0 = px_; if (px_ > x1) x1 = px_; if (py_ < y0) y0 = py_; if (py_ > y1) y1 = py_; }
       if (!n) { FM.toast('Nothing found there. Tap right on the object.'); return; }
       const k = Math.max(1, Math.round(Math.max(P.W, P.H) / 550));
-      const obj = { label, pt: [x, y], sam, region: dilate(sam, P.W, P.H, 6 * k), cx: sx / n, cy: sy / n, box: [x0, y0, x1, y1] };
+      const obj = { id: ++objSeq, label, pt: [x, y], sam, soft, region: dilate(sam, P.W, P.H, 6 * k), cx: sx / n, cy: sy / n, box: [x0, y0, x1, y1] };
       if (label === 1) refine(P, obj);
       P.objs.push(obj);
       P.history.push({ kind: 'obj' });
