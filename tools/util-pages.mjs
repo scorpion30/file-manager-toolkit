@@ -583,7 +583,72 @@ function punchBody() {
     </section>`;
 }
 
-const rfiLinks = linkRow('More tools for project documents', [['punch-list-template.html', 'Punch List'], ['rfi-log-template.html', 'RFI Log'], ['submittal-log-template.html', 'Submittal Register'], ['guides/document-transmittal-template-excel.html', 'Transmittal template'], ['guides/drawing-register-template-excel.html', 'Drawing register template'], ['comments.html', 'PDF Comments to Excel'], ['preflight.html', 'Pre-flight Check'], ['list.html', 'Files to Excel']]);
+// ------------------------------------------------------------------ Daily report (dailyreport.js)
+function dailyBody() {
+  const inp = (id, l, extra = '') => `<label class="opt"><span class="opt-label">${l}</span><input type="text" id="${id}" dir="auto" autocomplete="off"${extra}></label>`;
+  const area = (id, l, ph = '', rows = 2) => `<label class="opt"><span class="opt-label">${l}</span><textarea id="${id}" rows="${rows}" dir="auto"${ph ? ` placeholder="${ph}"` : ''}></textarea></label>`;
+  const sel = (id, l, opts) => `<label class="opt"><span class="opt-label">${l}</span><select id="${id}">${opts.map((o) => `<option value="${o}">${o}</option>`).join('')}</select></label>`;
+  return `<section class="panel util-box rfi dr" data-daily>
+      <details class="rf-proj" open><summary>Project details</summary>
+        <div class="rf-grid">
+          ${inp('drProj', 'Project name')}${inp('drProjNo', 'Project number (optional)')}
+          ${inp('drBy', 'Report by (superintendent)')}
+          ${sel('drUnit', 'Temperature', ['°F', '°C'])}
+        </div>
+      </details>
+      <div class="rf-editor" id="drEditor">
+        <div class="rf-edhead"><label class="opt dr-date"><span class="opt-label">Report date</span><input type="date" id="drDate"></label>
+          <div class="dr-headbtns"><button type="button" class="btn sm" id="drCopy">Start from the last report</button><button type="button" class="btn ghost sm" id="drNew">+ New day</button></div></div>
+        <h3 class="dr-h">Weather</h3>
+        <div class="rf-grid rf-grid4">
+          ${sel('drSky', 'Conditions', ['Clear sky', 'Partly cloudy', 'Cloudy', 'Light rain', 'Heavy rain', 'Storm', 'Windy', 'Snow', 'Extreme heat', 'Fog'])}
+          <label class="opt"><span class="opt-label">High temp</span><input type="text" id="drHi" inputmode="decimal" dir="ltr"></label>
+          <label class="opt"><span class="opt-label">Low temp</span><input type="text" id="drLo" inputmode="decimal" dir="ltr"></label>
+          <label class="opt"><span class="opt-label">Hours lost to weather</span><input type="text" id="drWHrs" inputmode="decimal" dir="ltr" placeholder="0"></label>
+        </div>
+        ${inp('drWNote', 'Weather impact (which work stopped, ground conditions)')}
+        <h3 class="dr-h">Manpower</h3>
+        <div class="table-wrap"><table class="dr-crew"><thead><tr><th>Company</th><th>Trade</th><th>Workers</th><th>Hours each</th><th></th></tr></thead><tbody id="drCrew"></tbody>
+          <tfoot><tr><td colspan="2"><button type="button" class="btn ghost sm" id="drAddCrew">+ Add a crew</button></td><td id="drWorkers" dir="ltr"></td><td id="drManHrs" dir="ltr"></td><td></td></tr></tfoot></table></div>
+        <h3 class="dr-h">Work and site</h3>
+        ${area('drWork', 'Work done today (where, what, how much)', 'Level 3: drywall boarding gridlines A–D finished; started taping C–D', 3)}
+        <div class="rf-grid">
+          ${area('drDelay', 'Delays and problems (cause, who, effect)')}
+          <label class="opt"><span class="opt-label">Crew-hours lost (not weather)</span><input type="text" id="drDHrs" inputmode="decimal" dir="ltr" placeholder="0"></label>
+        </div>
+        <div class="rf-grid">${area('drDeliv', 'Deliveries')}${area('drVisit', 'Visitors and inspections')}</div>
+        <div class="rf-grid">${area('drEquip', 'Equipment on site')}
+          <div class="opt"><span class="opt-label">Safety</span><select id="drSafe"><option value="none">No incidents</option><option value="near">Near miss</option><option value="incident">Incident</option></select>
+          <textarea id="drSafeNote" rows="1" dir="auto" placeholder="Toolbox talk topic, incident details"></textarea></div></div>
+        ${area('drNotes', 'Other notes, instructions received')}
+        <div class="pl-photos">
+          <div class="pl-thumbs" id="drThumbs"></div>
+          <label class="btn" id="drPhotoBtn"><input type="file" id="drPhoto" accept="image/*" capture="environment" multiple hidden>📷 <span>Add photo</span></label>
+        </div>
+        <div id="drCheck" class="rf-check" aria-live="polite"></div>
+        <div class="bc-actions">
+          <button type="button" class="btn primary" id="drSave">Save this day</button>
+          <button type="button" class="btn" id="drPrint">Print this report (PDF)</button>
+          <button type="button" class="btn ghost" id="drDel" hidden>Delete</button>
+        </div>
+      </div>
+      <div class="rf-log">
+        <div class="rf-loghead"><h2>Daily log</h2><p class="hint" id="drTotals"></p></div>
+        <p class="hint" id="drEmpty">No reports yet. Fill in today above and press “Save this day”, or <a href="#" id="drExampleLink">see an example</a>.</p>
+        <div class="table-wrap" id="drTableWrap" hidden><table class="rf-table"><thead><tr><th>Date</th><th>Weather</th><th>Workers</th><th>Work done</th><th>Lost hours</th></tr></thead><tbody id="drRows"></tbody></table></div>
+        <div class="bc-actions">
+          <button type="button" class="btn primary" id="drXlsx">Download the Excel log (all days)</button>
+          <button type="button" class="btn" id="drOpen">Open an Excel log</button><input type="file" id="drFile" accept=".xlsx" hidden>
+          <button type="button" class="btn ghost" id="drExample">Example</button>
+          <button type="button" class="btn ghost" id="drReset">Start over</button>
+        </div>
+        <p class="hint">Your reports and photos stay in this browser, on this device. Nothing is uploaded. Download the Excel or print the PDF to share them.</p>
+      </div>
+      <datalist id="drTradeList"><option value="General contractor"><option value="Concrete"><option value="Steel"><option value="Masonry"><option value="Carpentry"><option value="Drywall"><option value="Painting"><option value="Electrical"><option value="Plumbing"><option value="HVAC"><option value="Roofing"><option value="Glazing"><option value="Flooring"><option value="Landscaping"><option value="Laborers"></datalist>
+    </section>`;
+}
+
+const rfiLinks = linkRow('More tools for project documents', [['daily-report-template.html', 'Daily Report'], ['punch-list-template.html', 'Punch List'], ['rfi-log-template.html', 'RFI Log'], ['submittal-log-template.html', 'Submittal Register'], ['guides/document-transmittal-template-excel.html', 'Transmittal template'], ['guides/drawing-register-template-excel.html', 'Drawing register template'], ['comments.html', 'PDF Comments to Excel'], ['preflight.html', 'Pre-flight Check'], ['list.html', 'Files to Excel']]);
 
 const PAGES = [
   {
@@ -929,6 +994,23 @@ const PAGES = [
       ['How do I keep the log and the emails in step?', 'Use “Copy as email”. The subject line starts with the RFI number, so every reply in the thread carries it, and you can find the email from the log and the log from the email.'],
       ['Can I continue a log I already have in Excel?', 'Yes. Press “Open an Excel log” and choose the file. It reads the log you downloaded here, and most other RFI logs with headers like Subject, Question, Sent to and Status.'],
       ['Is it free? Where is my data?', 'Free, no email, no sign-up, no limit on the number of RFIs. The log stays in your browser on this device and is never uploaded. Download the Excel to share it with your team.'],
+    ],
+  },
+  {
+    file: 'daily-report-template.html', script: 'dailyreport.js', cat: 'eng', icon: 'daily',
+    title: 'Free Construction Daily Report Template: Manpower, Weather Delays, Excel Log',
+    desc: 'Fill in the construction daily report in two minutes: start from yesterday’s crews, log weather and lost hours every day, add photos. Print the report as PDF and keep one Excel log of every day with man-hours and delay totals. Free, no sign-up.',
+    h1: 'Construction Daily Report', sub: 'Start from yesterday, change what is different, add a photo. Every day goes into one Excel log with man-hours and lost hours added up.',
+    body: dailyBody(), extra: rfiLinks,
+    howto: ['<b>Press “Start from the last report”</b>: the crews and equipment from the last day are filled in. Change the numbers that are different today.', '<b>Log the weather every day</b>, also on good days, and the hours it cost. Type the work done with where and how much, and any delay with its cause. The check under the form warns when an entry is too vague to use later.', '<b>Print today’s report</b> as PDF for the client, or <b>download the Excel log</b>: one line per day, every crew, and totals of man-hours, weather days and lost hours.'],
+    faq: [
+      ['What goes in a construction daily report?', 'The date and weather, the crews on site (company, trade, number of workers, hours), the work done and where, deliveries, visitors and inspections, equipment, safety (toolbox talks, near misses, incidents), delays and problems with their cause, instructions received, and photos. This page has a field for each.'],
+      ['Why log the weather on good days too?', 'Because a delay claim is judged against the normal days. “Clear, 68°F, no impact” every ordinary day is what makes the rainy days believable. Logging only bad days looks selective. The Excel log counts the days with weather impact and the hours lost.'],
+      ['How does “Start from the last report” save time?', 'Most crews are the same as yesterday. It copies the crews, equipment and weather unit from your last saved day into a new day, so you only change what is different instead of typing the whole list again.'],
+      ['Why does the page warn about my entries?', 'Daily reports are often too vague to help when something is disputed weeks later. The check warns when the work done has no location, when “as planned” stands alone, when a delay has no cause or no hours, and when the weather is missing.'],
+      ['Does the Excel keep working after I download it?', 'Yes. It has a Daily log sheet (one line per day), a Manpower sheet (every crew on every day, man-hours as formulas) and a Summary with totals per company, days with weather impact and hours lost. Add days in Excel and the totals follow. No macros.'],
+      ['Does it work on a phone on site?', 'Yes. The page works on a phone, the camera button adds photos to the day, and after the first visit it keeps working offline. Everything is saved in the browser as you type.'],
+      ['Is it free? Where is my data?', 'Free, no email, no sign-up, no limit on days or photos. The reports and photos stay in your browser on this device and are never uploaded. Download the Excel or print the PDF to share them.'],
     ],
   },
   {

@@ -305,6 +305,14 @@ const PAGES = [
     },
   },
   {
+    file: 'daily-report-template.html', cat: 'qa',
+    en: { title: `Free Construction Daily Report Template: Manpower, Weather Delays, Excel Log | ${BRAND}`, name: 'Construction Daily Report', pitch: 'Daily report with crews from yesterday, weather and lost hours, Excel log' },
+    ar: {
+      title: `تقرير يومي للموقع مجاني: العمالة، تأخير الطقس، سجل Excel | ${BRAND}`, name: 'التقرير اليومي للموقع', pitch: 'تقرير يومي يبدأ من عمالة امبارح، بالطقس والساعات الضايعة، وسجل Excel',
+      desc: 'اكتب التقرير اليومي للموقع في دقيقتين: ابدأ من عمالة آخر يوم، سجّل الطقس والساعات الضايعة كل يوم، وأضف صور. اطبع التقرير PDF واحتفظ بسجل Excel واحد لكل الأيام بإجمالي ساعات العمل والتأخير. مجاني ومن غير تسجيل.',
+    },
+  },
+  {
     file: 'punch-list-template.html', cat: 'qa',
     en: { title: `Free Punch List Template: Photos, One List per Trade, Excel and PDF | ${BRAND}`, name: 'Punch List', pitch: 'Punch list with phone photos, one list per trade, Excel and PDF' },
     ar: {

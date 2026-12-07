@@ -2316,3 +2316,41 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .kit-facts dt { font-weight: 600; }
 .kit-facts dd { margin: 0; color: var(--muted); }
 @media (max-width: 700px) { .kit-facts dl { grid-template-columns: 1fr; gap: 4px; } .kit-facts dd { margin-bottom: 10px; } }
+
+/* Construction daily report (dailyreport.js), on top of the RFI log and punch list styles */
+.dr .rf-edhead { align-items: flex-end; flex-wrap: wrap; }
+.dr-date { max-width: 200px; }
+.dr-headbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.dr-headbtns [hidden] { display: none; }
+.dr-h { margin: 8px 0 0; font-size: 1rem; padding-top: 8px; border-top: 1px solid var(--border); }
+.dr-crew { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.dr-crew th { text-align: start; font-weight: 600; font-size: .85rem; color: var(--muted); padding: 4px; }
+.dr-crew td { padding: 3px 4px; }
+.dr .dr-crew input[data-k] { width: 100%; box-sizing: border-box; padding: 7px 9px; font-size: .9rem; line-height: 1.55; }
+.dr-crew th:nth-child(3), .dr-crew th:nth-child(4) { width: 90px; }
+.dr-crew th:last-child { width: 30px; }
+.dr-crew tfoot td { font-weight: 600; padding-top: 6px; white-space: nowrap; }
+.dr-x { position: static; background: var(--surface-2); color: var(--text); }
+.dr .opt textarea#drSafeNote { margin-top: 6px; }
+@media (max-width: 640px) {
+  /* crew rows become small cards: company on top, trade / workers / hours under it */
+  .dr-crew thead { display: none; }
+  .dr .table-wrap:has(> .dr-crew) { overflow: visible; }
+  .dr-crew, .dr-crew tbody, .dr-crew tfoot { display: block; }
+  .dr-crew tbody tr { display: grid; grid-template-columns: 1fr 64px 64px 34px; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .dr-crew tbody td { padding: 0; border: 0; }
+  .dr-crew tbody td:nth-child(1) { grid-column: 1 / 4; grid-row: 1; }
+  .dr-crew tbody td:nth-child(5) { grid-column: 4; grid-row: 1; }
+  .dr-crew tbody td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .dr-crew tbody td:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .dr-crew tbody td:nth-child(4) { grid-column: 3; grid-row: 2; }
+  .dr-crew tfoot tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+  .dr-crew tfoot td:empty { display: none; }
+  .dr .rf-table th:nth-child(4), .dr .rf-table td:nth-child(4) { display: none; }
+}
+@media print {
+  .dr-wd { display: block; font-size: 9pt; font-weight: 400; text-align: center; }
+  .dr-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dr-pics img { width: 100%; max-height: 62mm; object-fit: cover; border-radius: 3px; break-inside: avoid; }
+  .dr-tot td { border-top: 1.5px solid #111827; }
+}
