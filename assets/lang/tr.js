@@ -1537,7 +1537,12 @@
    "Ready. Tap what you want to keep.": "Hazır. Tutmak istediğinize dokunun.",
    "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Etrafında bir çizgiyle parlar. Başka şeyleri de tutmak için onlara dokunun. Bir parçayı atmak için Çıkar’ı, bir dokunuşu geri almak için Geri al’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.",
    "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Evet. Fotoğrafta ona dokunun: yalnızca o nesne kalır, geri kalan her şey silinir. Birden fazlasını tutmak için her birine dokunmanız yeterli. Bir parçayı atmak için Çıkar’ı seçip ona dokunun.",
-   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Tutuldu. Başka şeyleri de tutmak için onlara dokunun. Geri al son dokunuşu geri alır."
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Tutuldu. Başka şeyleri de tutmak için onlara dokunun. Geri al son dokunuşu geri alır.",
+   "Daily Report": "Günlük Rapor",
+   "Punch List": "Eksik İş Listesi",
+   "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "Dünkü ekiplerden başlayan şantiye günlük raporu. Her gün hava durumu ve kayıp saatler, fotoğraflar, tek bir Excel kaydı.",
+   "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "Telefon fotoğraflı eksik işler, her iş kolu için basılı bir liste, fotoğraflı Excel. Ancak kontrolden sonra kapanır.",
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Birçok PDF'ten (fatura, form, çizim) aynı alanları tek bir Excel tablosuna aktarın. OCR dahil."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

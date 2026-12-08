@@ -1535,5 +1535,10 @@
  "It read the wrong text",
  "A unit I need",
  "The code does not scan",
- "Ready. Tap what you want to keep."
+ "Ready. Tap what you want to keep.",
+ "Daily Report",
+ "Punch List",
+ "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.",
+ "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.",
+ "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included."
 ]

@@ -1535,3 +1535,8 @@
 1512|Se ilumina con un contorno. Toca más cosas para conservarlas también. Usa Quitar para sacar una parte, Deshacer para anular un toque y los pinceles para retocar los bordes. Si te lo saltas, la IA elige el sujeto principal.
 1496|Sí. Tócalo en la foto: solo se conserva ese objeto y todo lo demás se elimina. Para conservar más de uno, solo toca cada uno. Para quitar una parte, elige Quitar y tócala.
 1511|Conservado. Toca más cosas para conservarlas también. Deshacer anula el último toque.
+1537|Parte diario
+1538|Lista de pendientes
+1539|Parte diario de obra que parte de las cuadrillas de ayer. Clima y horas perdidas cada día, fotos, un solo registro en Excel.
+1540|Pendientes con fotos del móvil, una lista impresa por gremio, Excel con fotos. Se cierran solo tras una revisión.
+1541|Extrae los mismos campos de muchos PDF (facturas, formularios, planos) a una sola tabla de Excel. Incluye OCR.

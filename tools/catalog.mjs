@@ -101,7 +101,7 @@ export const TOOLS = [
   { href: 'organize.html', cat: 'files', icon: 'organize', name: 'Organize Files', desc: 'Move or copy files into folders by type or by a word in the name.', drop: 'folder', unique: true },
   { href: 'splitrename.html', cat: 'eng', icon: 'splitrename', name: 'Split & Rename PDF', desc: 'One PDF per sheet from a combined set, named from each title block.', unique: true },
   { href: 'titleblock.html', cat: 'eng', icon: 'titleblock', name: 'Rename from Title Block', desc: 'Name each PDF drawing after the number and title in its title block.', drop: 'folder', unique: true },
-  { href: 'extract.html', cat: 'eng', icon: 'extract', name: 'PDF to Excel', desc: 'Read the same boxes from every drawing into a spreadsheet. OCR included.', drop: 'pdf', unique: true },
+  { href: 'extract.html', cat: 'eng', icon: 'extract', name: 'PDF to Excel', desc: 'Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.', drop: 'pdf', unique: true },
   { href: 'comments.html', cat: 'eng', icon: 'comments', name: 'PDF Comments to Excel', desc: 'Review comments to an Excel response sheet, with a picture of each.', unique: true },
   { href: 'preflight.html', cat: 'eng', icon: 'preflight', name: 'Pre-flight Check', desc: 'Duplicate numbers, wrong names and missing drawings, before you send.', unique: true },
   { href: 'midp.html', cat: 'eng', icon: 'midp', name: 'MIDP Check', desc: 'A whole submission against the MIDP and TIDPs: missing, extra, wrong revisions.', unique: true },

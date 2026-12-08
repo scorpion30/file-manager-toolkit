@@ -1537,7 +1537,12 @@
    "Ready. Tap what you want to keep.": "तैयार। जो रखना है उस पर टैप करें।",
    "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "वह एक आउटलाइन के साथ चमक उठता है। और चीज़ें भी रखने के लिए उन पर टैप करें। कोई हिस्सा हटाने के लिए \"हटाएँ\", पिछला टैप वापस लेने के लिए \"पूर्ववत करें\" और किनारे ठीक करने के लिए ब्रश इस्तेमाल करें। छोड़ दें तो AI मुख्य चीज़ चुनता है।",
    "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "हाँ। फ़ोटो में उस पर टैप करें: सिर्फ़ वही चीज़ रहती है और बाकी सब हट जाता है। एक से ज़्यादा रखने के लिए बस हर एक पर टैप करें। कोई हिस्सा हटाने के लिए \"हटाएँ\" चुनकर उस पर टैप करें।",
-   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "रख लिया। और चीज़ें भी रखने के लिए उन पर टैप करें। \"पूर्ववत करें\" पिछला टैप वापस लेता है।"
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "रख लिया। और चीज़ें भी रखने के लिए उन पर टैप करें। \"पूर्ववत करें\" पिछला टैप वापस लेता है।",
+   "Daily Report": "दैनिक रिपोर्ट",
+   "Punch List": "पंच लिस्ट",
+   "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "साइट की दैनिक रिपोर्ट जो कल की टीमों से शुरू होती है। हर दिन मौसम और बर्बाद घंटे, फ़ोटो, एक Excel लॉग।",
+   "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "फ़ोन की फ़ोटो के साथ पंच आइटम, हर ट्रेड के लिए एक छपी सूची, फ़ोटो वाला Excel। जाँच के बाद ही बंद।",
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "कई PDF (बिल, फ़ॉर्म, ड्रॉइंग) से एक जैसे फ़ील्ड एक ही Excel तालिका में निकालें। OCR शामिल।"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

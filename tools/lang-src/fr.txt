@@ -1535,3 +1535,8 @@
 1512|Il s'éclaire avec un contour. Touchez d'autres éléments pour les garder aussi. Utilisez Retirer pour enlever une partie, Annuler pour reprendre un toucher, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.
 1496|Oui. Touchez-le sur la photo : seul cet objet est gardé et tout le reste est supprimé. Pour en garder plusieurs, touchez simplement chacun. Pour enlever une partie, choisissez Retirer et touchez-la.
 1511|Gardé. Touchez d'autres éléments pour les garder aussi. Annuler reprend le dernier toucher.
+1537|Rapport journalier
+1538|Liste de réserves
+1539|Rapport journalier de chantier qui reprend les équipes de la veille. Météo et heures perdues chaque jour, photos, un seul journal Excel.
+1540|Réserves avec photos prises au téléphone, une liste imprimée par corps de métier, Excel avec photos. Levées seulement après vérification.
+1541|Récupérez les mêmes champs de nombreux PDF (factures, formulaires, plans) dans un seul tableau Excel. OCR inclus.

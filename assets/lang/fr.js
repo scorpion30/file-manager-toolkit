@@ -1537,7 +1537,12 @@
    "Ready. Tap what you want to keep.": "Prêt. Touchez ce que vous voulez garder.",
    "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Il s'éclaire avec un contour. Touchez d'autres éléments pour les garder aussi. Utilisez Retirer pour enlever une partie, Annuler pour reprendre un toucher, et les pinceaux pour corriger les bords. Sinon, l'IA choisit le sujet principal.",
    "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Oui. Touchez-le sur la photo : seul cet objet est gardé et tout le reste est supprimé. Pour en garder plusieurs, touchez simplement chacun. Pour enlever une partie, choisissez Retirer et touchez-la.",
-   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Gardé. Touchez d'autres éléments pour les garder aussi. Annuler reprend le dernier toucher."
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Gardé. Touchez d'autres éléments pour les garder aussi. Annuler reprend le dernier toucher.",
+   "Daily Report": "Rapport journalier",
+   "Punch List": "Liste de réserves",
+   "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "Rapport journalier de chantier qui reprend les équipes de la veille. Météo et heures perdues chaque jour, photos, un seul journal Excel.",
+   "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "Réserves avec photos prises au téléphone, une liste imprimée par corps de métier, Excel avec photos. Levées seulement après vérification.",
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Récupérez les mêmes champs de nombreux PDF (factures, formulaires, plans) dans un seul tableau Excel. OCR inclus."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],

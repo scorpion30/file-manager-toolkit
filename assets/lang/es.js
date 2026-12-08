@@ -1537,7 +1537,12 @@
    "Ready. Tap what you want to keep.": "Listo. Toca lo que quieres conservar.",
    "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Se ilumina con un contorno. Toca más cosas para conservarlas también. Usa Quitar para sacar una parte, Deshacer para anular un toque y los pinceles para retocar los bordes. Si te lo saltas, la IA elige el sujeto principal.",
    "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Sí. Tócalo en la foto: solo se conserva ese objeto y todo lo demás se elimina. Para conservar más de uno, solo toca cada uno. Para quitar una parte, elige Quitar y tócala.",
-   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Conservado. Toca más cosas para conservarlas también. Deshacer anula el último toque."
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Conservado. Toca más cosas para conservarlas también. Deshacer anula el último toque.",
+   "Daily Report": "Parte diario",
+   "Punch List": "Lista de pendientes",
+   "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "Parte diario de obra que parte de las cuadrillas de ayer. Clima y horas perdidas cada día, fotos, un solo registro en Excel.",
+   "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "Pendientes con fotos del móvil, una lista impresa por gremio, Excel con fotos. Se cierran solo tras una revisión.",
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Extrae los mismos campos de muchos PDF (facturas, formularios, planos) a una sola tabla de Excel. Incluye OCR."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],

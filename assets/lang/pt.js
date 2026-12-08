@@ -1537,7 +1537,12 @@
    "Ready. Tap what you want to keep.": "Pronto. Toque no que quer manter.",
    "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Ele acende com um contorno. Toque em mais coisas para mantê-las também. Use Remover para tirar uma parte, Desfazer para voltar um toque e os pincéis para ajustar as bordas. Se pular, a IA escolhe o objeto principal.",
    "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Sim. Toque nele na foto: só esse objeto fica e todo o resto é removido. Para manter mais de um, basta tocar em cada um. Para tirar uma parte, escolha Remover e toque nela.",
-   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Mantido. Toque em mais coisas para mantê-las também. Desfazer volta o último toque."
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Mantido. Toque em mais coisas para mantê-las também. Desfazer volta o último toque.",
+   "Daily Report": "Diário de obra",
+   "Punch List": "Lista de pendências",
+   "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "Diário de obra que começa com as equipes de ontem. Clima e horas perdidas todo dia, fotos, um só registro em Excel.",
+   "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "Pendências com fotos do celular, uma lista impressa por disciplina, Excel com fotos. Fechadas só depois de uma verificação.",
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Extraia os mesmos campos de muitos PDFs (faturas, formulários, desenhos) para uma única tabela do Excel. OCR incluído."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 arquivos prontos"],

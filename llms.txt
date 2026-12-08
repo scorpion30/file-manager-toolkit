@@ -52,7 +52,7 @@ How anyone can check that nothing is uploaded: open a tool, open the browser Dev
 - [Submittal Register](https://filemanagertoolkit.com/submittal-log-template.html): Submittal log that works back from the site date to the latest day to submit and order. Excel with revisions.
 - [Split & Rename PDF](https://filemanagertoolkit.com/splitrename.html): One PDF per sheet from a combined set, named from each title block.
 - [Rename from Title Block](https://filemanagertoolkit.com/titleblock.html): Name each PDF drawing after the number and title in its title block.
-- [PDF to Excel](https://filemanagertoolkit.com/extract.html): Read the same boxes from every drawing into a spreadsheet. OCR included.
+- [PDF to Excel](https://filemanagertoolkit.com/extract.html): Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.
 - [PDF Comments to Excel](https://filemanagertoolkit.com/comments.html): Review comments to an Excel response sheet, with a picture of each.
 - [Pre-flight Check](https://filemanagertoolkit.com/preflight.html): Duplicate numbers, wrong names and missing drawings, before you send.
 - [MIDP Check](https://filemanagertoolkit.com/midp.html): A whole submission against the MIDP and TIDPs: missing, extra, wrong revisions.

@@ -3418,6 +3418,22 @@
     'Replace your reports with the example?': 'تستبدل تقاريرك بالمثال؟',
     'Clear every report, the photos and the project details? Download the Excel first if you need it.': 'تمسح كل التقارير والصور وبيانات المشروع؟ نزّل الـ Excel الأول لو محتاجه.',
   }).forEach(([k, v]) => { if (!(k in AR)) AR[k] = v; });
+  // PDF to Excel retitle (extract.html)
+  Object.entries({
+    "The PDFs to read": "ملفات الـ PDF المطلوب قراءتها",
+    "Extract Data from PDF to Excel": "استخراج بيانات من PDF إلى Excel",
+    "Draw a box around each value on one PDF. The same boxes are read from all your PDFs into one Excel table, one row per file.": "ارسم مربع حوالين كل قيمة في ملف PDF واحد. نفس المربعات بتتقرا من كل ملفاتك في جدول Excel واحد، صف لكل ملف.",
+    "Pull the same fields from hundreds of PDFs into one Excel table: invoice numbers, dates, totals, form answers, drawing numbers. Draw a box once and every file is read. OCR for scans. Free, nothing uploaded.": "اسحب نفس البيانات من مئات ملفات PDF إلى جدول Excel واحد: أرقام الفواتير والتواريخ والإجماليات، إجابات النماذج، أرقام اللوحات. ارسم المربع مرة واحدة ويتقرأ من كل الملفات. OCR للملفات الممسوحة. مجاني ومن غير رفع.",
+    "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "اسحب نفس الخانات من ملفات PDF كتير (فواتير، نماذج، لوحات) في جدول Excel واحد. فيه OCR.",
+    "Add the PDFs, open one and draw a box around each value you need, such as an invoice number, a date and a total, or a drawing number and title. The same boxes are read from every PDF and saved as one Excel table, one row per file.": "ضيف ملفات الـ PDF، افتح واحد وارسم مربع حوالين كل قيمة محتاجها، زي رقم الفاتورة والتاريخ والإجمالي، أو رقم اللوحة وعنوانها. نفس المربعات بتتقرا من كل ملف وتتحفظ في جدول Excel واحد، صف لكل ملف.",
+    "Can it pull invoice numbers, dates and totals from many invoices?": "ينفع يطلّع أرقام الفواتير والتواريخ والإجماليات من فواتير كتير؟",
+    "Yes, when the invoices share a layout, such as all invoices from one supplier. Box the invoice number, date and total once and every invoice becomes a row. For invoices from different suppliers, run each supplier as its own batch.": "أيوه، لما الفواتير يكون شكلها واحد، زي كل فواتير مورد واحد. حدد رقم الفاتورة والتاريخ والإجمالي مرة واحدة وكل فاتورة تبقى صف. ولو الفواتير من موردين مختلفين، شغّل كل مورد لوحده.",
+    "Why not use Export to Excel in Acrobat or a PDF converter?": "ليه مستخدمش التصدير لـ Excel في Acrobat أو أي محوّل PDF؟",
+    "Converters copy the whole page into cells, one file at a time, and the free Acrobat Reader cannot export to Excel at all. Here you pick only the values you need, all files are read in one go, and each file gives one tidy row. No daily limit and no subscription.": "المحوّلات بتنقل الصفحة كلها في خلايا، ملف ملف، وAcrobat Reader المجاني مبيصدّرش لـ Excel أصلاً. هنا بتختار القيم اللي محتاجها بس، وكل الملفات بتتقرا مرة واحدة، وكل ملف بيدّي صف واحد مترتب. من غير حد يومي ومن غير اشتراك.",
+    "What is it not made for?": "إيه اللي مش معمول له؟",
+    "It reads one value per box, so each PDF gives one row. A long table with many rows, like a bank statement, is not what it is made for.": "بيقرا قيمة واحدة في كل مربع، فكل PDF بيدّي صف واحد. جدول طويل فيه صفوف كتير، زي كشف حساب البنك، مش معمول له.",
+    "Read the same fields from many PDFs into one Excel table": "اقرأ نفس الخانات من ملفات PDF كثيرة في جدول Excel واحد",
+  }).forEach(([k, v]) => { if (!(k in AR)) AR[k] = v; });
   // t(s) translates into the page language; t(s, 'fr') into another one (used by tools/build.mjs).
   window.FMLang = {
     get: () => lang, set: setLang, names: NAMES,

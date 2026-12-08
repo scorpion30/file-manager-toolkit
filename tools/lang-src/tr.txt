@@ -1535,3 +1535,8 @@
 1512|Etrafında bir çizgiyle parlar. Başka şeyleri de tutmak için onlara dokunun. Bir parçayı atmak için Çıkar’ı, bir dokunuşu geri almak için Geri al’ı, kenarları düzeltmek için fırçaları kullanın. Atlarsanız ana konuyu yapay zekâ seçer.
 1496|Evet. Fotoğrafta ona dokunun: yalnızca o nesne kalır, geri kalan her şey silinir. Birden fazlasını tutmak için her birine dokunmanız yeterli. Bir parçayı atmak için Çıkar’ı seçip ona dokunun.
 1511|Tutuldu. Başka şeyleri de tutmak için onlara dokunun. Geri al son dokunuşu geri alır.
+1537|Günlük Rapor
+1538|Eksik İş Listesi
+1539|Dünkü ekiplerden başlayan şantiye günlük raporu. Her gün hava durumu ve kayıp saatler, fotoğraflar, tek bir Excel kaydı.
+1540|Telefon fotoğraflı eksik işler, her iş kolu için basılı bir liste, fotoğraflı Excel. Ancak kontrolden sonra kapanır.
+1541|Birçok PDF'ten (fatura, form, çizim) aynı alanları tek bir Excel tablosuna aktarın. OCR dahil.

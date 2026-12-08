@@ -1535,3 +1535,8 @@
 1512|Bagian itu menyala dengan garis tepi. Ketuk benda lain agar ikut dipertahankan. Pakai Hapus untuk membuang bagian, Urungkan untuk membatalkan ketukan, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.
 1496|Ya. Ketuk objek itu di foto: hanya objek itu yang dipertahankan dan sisanya dihapus. Untuk mempertahankan lebih dari satu, cukup ketuk masing-masing. Untuk membuang bagian, pilih Hapus lalu ketuk bagian itu.
 1511|Dipertahankan. Ketuk benda lain agar ikut dipertahankan. Urungkan membatalkan ketukan terakhir.
+1537|Laporan Harian
+1538|Daftar Punch
+1539|Laporan harian proyek yang dimulai dari kru kemarin. Cuaca dan jam hilang setiap hari, foto, satu log Excel.
+1540|Item punch dengan foto dari ponsel, satu daftar cetak per pekerjaan, Excel dengan foto. Ditutup hanya setelah dicek.
+1541|Ambil kolom yang sama dari banyak PDF (faktur, formulir, gambar) ke satu tabel Excel. Termasuk OCR.

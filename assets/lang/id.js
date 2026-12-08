@@ -1537,7 +1537,12 @@
    "Ready. Tap what you want to keep.": "Siap. Ketuk yang ingin dipertahankan.",
    "It lights up with an outline. Tap more things to keep them too. Use Remove to take a part away, Undo to take back a tap, and the brushes to fix the edges. Skip this and the AI picks the main subject.": "Bagian itu menyala dengan garis tepi. Ketuk benda lain agar ikut dipertahankan. Pakai Hapus untuk membuang bagian, Urungkan untuk membatalkan ketukan, dan kuas untuk merapikan tepi. Kalau dilewati, AI memilih subjek utama.",
    "Yes. Tap it in the photo: only that object is kept and everything else is removed. To keep more than one, just tap each one. To take a part away, choose Remove and tap it.": "Ya. Ketuk objek itu di foto: hanya objek itu yang dipertahankan dan sisanya dihapus. Untuk mempertahankan lebih dari satu, cukup ketuk masing-masing. Untuk membuang bagian, pilih Hapus lalu ketuk bagian itu.",
-   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Dipertahankan. Ketuk benda lain agar ikut dipertahankan. Urungkan membatalkan ketukan terakhir."
+   "Kept. Tap more things to keep them too. Undo takes back the last tap.": "Dipertahankan. Ketuk benda lain agar ikut dipertahankan. Urungkan membatalkan ketukan terakhir.",
+   "Daily Report": "Laporan Harian",
+   "Punch List": "Daftar Punch",
+   "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "Laporan harian proyek yang dimulai dari kru kemarin. Cuaca dan jam hilang setiap hari, foto, satu log Excel.",
+   "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "Item punch dengan foto dari ponsel, satu daftar cetak per pekerjaan, Excel dengan foto. Ditutup hanya setelah dicek.",
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Ambil kolom yang sama dari banyak PDF (faktur, formulir, gambar) ke satu tabel Excel. Termasuk OCR."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

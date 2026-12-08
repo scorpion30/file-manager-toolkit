@@ -530,10 +530,10 @@ const PAGES = [
   },
   {
     file: 'extract.html', cat: 'pdf',
-    en: { title: `PDF Drawings to Excel: Drawing Register from Title Blocks | ${BRAND}`, name: 'PDF to Excel', pitch: 'Read the same boxes from every drawing into Excel' },
+    en: { title: `Extract Data from PDF to Excel: Same Fields from Many PDFs, Free | ${BRAND}`, name: 'PDF to Excel', pitch: 'Read the same fields from many PDFs into one Excel table' },
     ar: {
-      title: `تحويل PDF إلى Excel من مناطق في اللوحة (OCR عربي) | ${BRAND}`, name: 'PDF إلى Excel', pitch: 'اقرأ نفس الخانات من كل اللوحات إلى Excel',
-      desc: 'ارسم مربعات على اللوحة واقرأ النص داخلها من عشرات ملفات PDF إلى جدول Excel. يدعم نص الـ PDF والملفات الممسوحة ضوئياً بالعربي والإنجليزي.',
+      title: `استخراج بيانات من PDF إلى Excel: نفس الخانات من ملفات كثيرة، مجاناً | ${BRAND}`, name: 'PDF إلى Excel', pitch: 'اقرأ نفس الخانات من ملفات PDF كثيرة في جدول Excel واحد',
+      desc: 'اسحب نفس البيانات من مئات ملفات PDF إلى جدول Excel واحد: أرقام الفواتير والتواريخ والإجماليات، إجابات النماذج، أرقام اللوحات. ارسم المربع مرة واحدة ويتقرأ من كل الملفات. OCR للملفات الممسوحة بالعربي والإنجليزي. مجاني وبدون رفع.',
     },
   },
   {
