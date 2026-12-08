@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-08",
  "days": 30,
  "tools": [
   "pdf-to-word.html",
   "list.html",
   "rename.html",
-  "titleblock.html",
-  "splitrename.html",
-  "merge.html"
+  "remove-bg.html",
+  "merge.html",
+  "splitrename.html"
  ]
 }
