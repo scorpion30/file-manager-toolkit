@@ -1541,3 +1541,6 @@
 1540|Telefon fotoğraflı eksik işler, her iş kolu için basılı bir liste, fotoğraflı Excel. Ancak kontrolden sonra kapanır.
 1541|Birçok PDF'ten (fatura, form, çizim) aynı alanları tek bir Excel tablosuna aktarın. OCR dahil.
 1542|Durdur ve okunan sayfaları koru
+1543|Resimleri ve çizimleri kopyala
+1544|Tablolar yalnızca yazılı PDF’lerden yeniden oluşturulur: taranmış sayfalarda metin olarak çıkar. Yazılı PDF’lerdeki resimler ve çizimler resim olarak kopyalanır; yalnızca metin için “Resimleri ve çizimleri kopyala” işaretini kaldırın. OCR bir harfi yanlış okuyabilir, bu yüzden adları ve sayıları kontrol edin. Parola korumalı PDF’lerin önce kilidi açılmalıdır. Uzun taranmış dosyalar zaman alır, çünkü okuma bilgisayarınızda yapılır.
+1545|Temiz, düzenlenebilir metin alırsınız: başlıklar daha büyük ve kalın kalır, listeler madde işaretlerini korur, yazılı PDF’lerdeki tablolar gerçek Word tablolarına dönüşür, resimler kopyalanır, sayfa numaraları ve tekrarlanan sayfa başlıkları Word üst ve alt bilgisine taşınır, sütunlu sayfalar sütun sütun okunur. Sayfanın tam tasarımı kopyalanmaz ve taranmış sayfalardaki tablolar metin olarak çıkar.

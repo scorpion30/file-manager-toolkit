@@ -1541,3 +1541,6 @@
 1540|Réserves avec photos prises au téléphone, une liste imprimée par corps de métier, Excel avec photos. Levées seulement après vérification.
 1541|Récupérez les mêmes champs de nombreux PDF (factures, formulaires, plans) dans un seul tableau Excel. OCR inclus.
 1542|Arrêter et garder les pages déjà lues
+1543|Copier les images et les dessins
+1544|Les tableaux sont reconstruits uniquement à partir des PDF tapés : dans les pages scannées, ils sortent en texte. Les images et dessins des PDF tapés sont copiés comme images ; décochez « Copier les images et dessins » pour n’avoir que le texte. L’OCR peut mal lire une lettre, vérifiez donc les noms et les chiffres. Les PDF protégés par mot de passe doivent d’abord être déverrouillés. Les longs fichiers scannés prennent du temps, car la lecture se fait sur votre ordinateur.
+1545|Vous obtenez un texte propre et modifiable : les titres restent plus grands et en gras, les listes gardent leurs puces, les tableaux des PDF tapés deviennent de vrais tableaux Word, les images sont copiées, les numéros de page et les titres répétés passent dans l’en-tête et le pied de page Word, et les pages en colonnes sont lues colonne après colonne. La mise en page exacte n’est pas copiée, et les tableaux des pages scannées sortent en texte.

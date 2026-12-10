@@ -1541,3 +1541,6 @@
 1540|Pendientes con fotos del móvil, una lista impresa por gremio, Excel con fotos. Se cierran solo tras una revisión.
 1541|Extrae los mismos campos de muchos PDF (facturas, formularios, planos) a una sola tabla de Excel. Incluye OCR.
 1542|Detener y conservar las páginas ya leídas
+1543|Copiar imágenes y dibujos
+1544|Las tablas solo se reconstruyen en PDF escritos: en páginas escaneadas salen como texto. Las imágenes y dibujos de los PDF escritos se copian como imágenes; desmarca «Copiar imágenes y dibujos» para obtener solo texto. El OCR puede leer mal una letra, así que revisa nombres y números. Los PDF con contraseña deben desbloquearse primero. Los archivos escaneados largos tardan, porque la lectura se hace en tu computadora.
+1545|Obtienes texto limpio y editable: los títulos siguen más grandes y en negrita, las listas conservan sus viñetas, las tablas de PDF escritos se vuelven tablas reales de Word, las imágenes se copian, los números de página y los títulos repetidos pasan al encabezado y pie de página de Word, y las páginas en columnas se leen columna por columna. El diseño exacto de la página no se copia, y las tablas de páginas escaneadas salen como texto.

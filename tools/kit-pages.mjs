@@ -298,19 +298,20 @@ const PAGES = [
       `<details class="more"><summary>More options</summary><div>
         ${opt('Font', '<select id="font" aria-label="Font"><option>Arial</option><option>Calibri</option><option>Times New Roman</option><option>Tahoma</option><option>Simplified Arabic</option><option>Traditional Arabic</option></select>')}
         <label class="check"><input type="checkbox" id="pageBreaks" checked> Start each PDF page on a new Word page</label>
+        <label class="check"><input type="checkbox" id="pictures" checked> Copy pictures and drawings</label>
       </div></details>`,
       '<p class="hint">Scanned pages: the first run downloads the reading engine and language files (a few MB), then it works offline.</p>',
     ],
     facts: [
       ['What it does', 'Turns each PDF into an editable Word file (.docx). Pages that contain text are read directly; scanned pages are read with OCR. Headings stay bigger and bold, tables come out as Word tables, and Arabic paragraphs are set right-to-left.'],
       ['Works with', 'Typed and scanned PDFs, many at once: each PDF gives its own .docx, and several come together in one ZIP. OCR reads Arabic, English, French, Urdu, Turkish and Hindi. You can convert only some pages.'],
-      ['Limits', 'Tables are rebuilt from typed PDFs only: in scanned pages they come out as text, and pictures are not copied yet. OCR can misread a letter, so check names and numbers. Password-protected PDFs must be unlocked first. Long scanned files take a while, because the reading happens on your computer.'],
+      ['Limits', 'Tables are rebuilt from typed PDFs only: in scanned pages they come out as text. Pictures and drawings in typed PDFs are copied as images; untick “Copy pictures and drawings” for text only. OCR can misread a letter, so check names and numbers. Password-protected PDFs must be unlocked first. Long scanned files take a while, because the reading happens on your computer.'],
     ],
     howto: ['<b>Select your PDFs</b>, typed or scanned. They open in your browser and are not uploaded.', '<b>Tick the languages</b> written in them. Arabic and English are ticked already.', '<b>Convert to Word</b> and open the .docx in Word, Google Docs or LibreOffice to edit it.'],
     faq: [
       ['Does it work with Arabic?', 'Yes. Arabic paragraphs are written right-to-left in Word, with the letters in the right order, so you can edit them straight away. Mixed Arabic and English documents work too.'],
       ['Can it convert scanned PDFs?', 'Yes. Pages without text are read with OCR. Clear scans at 300 DPI give the best result. Check names and numbers after converting, as OCR can misread a letter.'],
-      ['Will it look exactly like the PDF?', 'You get clean, editable text: headings stay bigger and bold, tables in typed PDFs become real Word tables, and pages in two columns are read one column after the other. Pictures and the exact page design are not copied, and tables in scanned pages come out as text.'],
+      ['Will it look exactly like the PDF?', 'You get clean, editable text: headings stay bigger and bold, lists keep their bullets, tables in typed PDFs become real Word tables, pictures are copied, page numbers and repeated page titles move to the Word header and footer, and pages in columns are read one column after the other. The exact page design is not copied, and tables in scanned pages come out as text.'],
       ['Can it turn a PDF table into a Word table?', 'Yes, in typed PDFs. Tables with lines are rebuilt cell by cell, joined cells included, and tables without lines are found from text that sits in columns. Arabic tables keep their right-to-left order. Tables in scanned pages come out as text for now.'],
       ['Are my files uploaded?', 'No. Everything runs on your own computer, so private documents stay with you. There is no page or file limit.'],
       ["Why does Arabic text come out reversed when I convert a PDF to Word?", "Many Arabic PDFs store the letters in drawing order, not reading order, so most converters give reversed words, \"لا\" turned into \"ال\" and numbers on the wrong side. This tool puts the text back in reading order, and re-reads the page with OCR when the text inside the PDF is damaged."],

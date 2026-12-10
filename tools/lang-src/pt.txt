@@ -1541,3 +1541,6 @@
 1540|Pendências com fotos do celular, uma lista impressa por disciplina, Excel com fotos. Fechadas só depois de uma verificação.
 1541|Extraia os mesmos campos de muitos PDFs (faturas, formulários, desenhos) para uma única tabela do Excel. OCR incluído.
 1542|Parar e manter as páginas já lidas
+1543|Copiar imagens e desenhos
+1544|As tabelas só são reconstruídas a partir de PDFs digitados: em páginas digitalizadas elas saem como texto. Imagens e desenhos de PDFs digitados são copiados como imagens; desmarque “Copiar imagens e desenhos” para ter só o texto. O OCR pode ler uma letra errado, então confira nomes e números. PDFs protegidos por senha precisam ser desbloqueados antes. Arquivos digitalizados longos demoram, porque a leitura acontece no seu computador.
+1545|Você recebe texto limpo e editável: os títulos continuam maiores e em negrito, as listas mantêm os marcadores, as tabelas de PDFs digitados viram tabelas reais do Word, as imagens são copiadas, números de página e títulos repetidos vão para o cabeçalho e o rodapé do Word, e páginas em colunas são lidas uma coluna depois da outra. O design exato da página não é copiado, e tabelas de páginas digitalizadas saem como texto.
