@@ -39,6 +39,32 @@
 
   /** Sorts the letters of a right-to-left line by their position, then turns Latin and number runs back. */
   function rtlLine(chars) {
+    // Many PDFs (browsers, Word) already store Arabic in reading order. Sorting those by position breaks
+    // ligatures such as لا, whose second letter has no width (الاسم came out as السام), so they are kept.
+    const ar = chars.filter((c) => /[\u0621-\u064A]/.test(c.c) && c.x1 - c.x0 > 0.3);
+    let dec = 0;
+    for (let k = 1; k < ar.length; k++) if (ar[k].x0 <= ar[k - 1].x0 + 0.5) dec++;
+    if (ar.length >= 4 && dec / (ar.length - 1) >= 0.7) {
+      // A line can be stored as several pieces, each in reading order (words, numbers): a new piece starts
+      // where a letter does not sit next to the one before it. The pieces then go right to left.
+      const pieces = [];
+      let cur = []; let last = null;
+      for (const c of chars) {
+        if (last && c.c.trim() && c.x1 - c.x0 > 0.3) {
+          const tol = Math.max(1.5, (c.size || 10) * 0.5);
+          const near = Math.abs(c.x1 - last.x0) <= tol || Math.abs(c.x0 - last.x1) <= tol;
+          if (!near) { pieces.push(cur); cur = []; }
+        }
+        cur.push(c);
+        if (c.x1 - c.x0 > 0.3) last = c;
+      }
+      if (cur.length) pieces.push(cur);
+      const right = (p) => Math.max(...p.map((c) => c.x1));
+      let text = pieces.sort((p, q) => right(q) - right(p)).map((p) => p.map((c) => c.c).join('')).join(' ');
+      // Some PDFs store the brackets as drawn (mirrored) in right-to-left lines: ]7[ instead of [7].
+      if (/^[^()[\]{}]*[)\]}]/.test(text)) text = text.replace(/[()[\]{}]/g, (b) => ({ '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{' })[b]);
+      return text;
+    }
     const s = chars.slice().sort((a, b) => b.x1 - a.x1 || a.i - b.i).map((c) => c.c).join('');
     return s.replace(/[A-Za-z0-9À-ɏ][A-Za-z0-9À-ɏ@#%&+\-=/.,:_' ]*[A-Za-z0-9À-ɏ]|[A-Za-z0-9À-ɏ]/g,
       (run) => [...run].reverse().join(''));
@@ -56,7 +82,8 @@
    *  out as "?" boxes, private-use codes or strings of symbols instead of words. */
   function textBroken(text) {
     if (isRtl(text)) return looksBroken(text);
-    const s = text.replace(/\s/g, '');
+    // Dot leaders in a table of contents (.....) and blank form lines (____) are not broken text.
+    const s = text.replace(/(?:[.\-_·…•] ?){3,}/g, '').replace(/\s/g, '');
     if (s.length < 40) return false;
     const odd = (s.match(/[�-\u0000-\u001F]/g) || []).length;
     if (odd / s.length > 0.03) return true;
@@ -79,9 +106,13 @@
   function imageCover(page, m) {
     const pb = page.getBounds();
     const pw = pb[2] - pb[0]; const ph = pb[3] - pb[1];
-    let area = 0;
+    let area = 0; let shown = 0; let hidden = 0;
     try {
       const dev = new m.Device({
+        fillText() { shown++; },
+        strokeText() { shown++; },
+        // Invisible text (render mode 3) is what OCR programs put over a scanned picture.
+        ignoreText() { hidden++; },
         fillImage(image, ctm) {
           const [a, b, c, d, e, f] = ctm;
           const xs = [e, a + e, c + e, a + c + e]; const ys = [f, b + f, d + f, b + d + f];
@@ -93,6 +124,7 @@
       page.run(dev, m.Matrix.identity);
       dev.close();
     } catch { return 0; }
+    page.__hiddenText = hidden > shown;
     return area / Math.max(1, pw * ph);
   }
 
@@ -142,7 +174,8 @@
       }
     }
     for (const g of grids) { const t = gridTable(g); if (t) items.push(t); else free.push(...g.lines.map(lineItem).filter(Boolean)); }
-    const rest = findAligned(free, items);
+    // On a scan with a hidden OCR layer, text that lines up is usually stamps and specks, not a table.
+    const rest = m && imageCover(page, m) > 0.6 && page.__hiddenText ? free : findAligned(free, items);
     const whole = [];
     const seen = new Set();
     for (const r of rest) {
@@ -367,15 +400,25 @@
     const left = Math.min(...lines.map((l) => l.x0));
     const right = Math.max(...lines.map((l) => l.x1));
     const width = right - left || 1;
+    // Line steps (centre to centre). Double-spaced pages (typewriter letters) have a big step on every line,
+    // and hidden OCR text often has tall boxes that overlap, so a new paragraph needs a step clearly bigger
+    // than the usual one on this page.
+    const yc = (l) => (l.y0 + l.y1) / 2;
+    const steps = [];
+    for (let k = 1; k < lines.length; k++) { const d = yc(lines[k]) - yc(lines[k - 1]); if (d > lh * 0.3 && d < lh * 3) steps.push(d); }
+    steps.sort((a, b) => a - b);
+    const usual = steps.length >= 4 ? steps[Math.floor(steps.length / 2)] : 0;
+    const lhEff = usual && usual < lh * 1.2 ? usual / 1.2 : lh;
+    const paraStep = Math.max(lhEff * 1.75, usual && usual < lh * 2.5 ? usual * 1.4 : 0);
     const paras = [];
     let cur = null; let prev = null;
     for (const l of lines) {
       const rtl = isRtl(l.text);
       let split = !cur;
       if (!split) {
-        const gap = l.y0 - prev.y1;
+        const step = yc(l) - yc(prev);
         const prevShort = isRtl(prev.text) ? prev.x0 - left > width * 0.18 : right - prev.x1 > width * 0.18;
-        split = gap > lh * 0.75 || gap < -lh * 0.3 || prevShort || l.para !== prev.para
+        split = step > paraStep || step < lhEff * 0.4 || prevShort || l.para !== prev.para
           || Math.abs(l.size - cur.size) > Math.max(1.2, cur.size * sizeJump) || rtl !== cur.rtl;
       }
       if (split) {
@@ -448,6 +491,11 @@
         for (const l of p.lines || []) {
           if (l.confidence != null && l.confidence < 30) continue;
           let words = (l.words || []).map((x) => ({ text: clean(x.text), conf: x.confidence, bbox: x.bbox }));
+          // With Arabic and English both ticked, specks on an English page are read as single Arabic letters.
+          if (lang.includes('ara') && !isRtl(words.map((x) => x.text).join(' '))) {
+            const latin = words.filter((x) => /[A-Za-z]{2}/.test(x.text)).length;
+            if (latin >= 2) words = words.filter((x) => !(isRtl(x.text) && (x.text.length === 1 || (x.text.length === 2 && (x.conf == null || x.conf < 80)))));
+          }
           const lineText = words.map((x) => x.text).join(' ');
           if (recheck && isRtl(lineText)) {
             for (const wd of words) {
@@ -616,12 +664,17 @@
           const chars = layer.replace(/\s/g, '').length;
           let ocr = mode === 'ocr' || chars <= 30;
           // Mostly a picture with only a little typed text on it (a stamp, a page number): a scan.
-          if (mode === 'auto' && !ocr && chars < 400 && imageCover(page, m) > 0.6) ocr = true;
+          const cover = mode === 'auto' && !ocr ? imageCover(page, m) : 0;
+          // A scan fills the whole page; a typed cover page over a photo usually does not.
+          if (cover > 0.9 && chars < 400) ocr = true;
           if (mode === 'text') ocr = false;
           if (!ocr) {
             const paras = readTextLayer(page, m);
             // Damaged text layers (any language) give wrong words: reading the page itself is cleaner.
-            if (mode === 'auto' && textBroken(paras.map((p) => p.text).join(' '))) { fixed++; ocr = true; }
+            // A scan whose hidden OCR text falls apart into one-word pieces was read badly by another program.
+            const words1 = paras.filter((p) => !p.type).map((p) => p.text.split(/\s+/).length).sort((a, b) => a - b);
+            const pieces = cover > 0.6 && page.__hiddenText && words1.length >= 15 && words1[Math.floor(words1.length / 2)] <= 2;
+            if (mode === 'auto' && (pieces || textBroken(paras.map((p) => p.text).join(' ')))) { fixed++; ocr = true; }
             else { typed++; words += paras.reduce((s, p) => s + p.text.split(/\s+/).length, 0); pages[j] = paras; }
           }
           if (ocr) jobs.push({ j, i });
