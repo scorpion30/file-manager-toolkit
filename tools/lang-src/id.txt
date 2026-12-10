@@ -1540,3 +1540,4 @@
 1539|Laporan harian proyek yang dimulai dari kru kemarin. Cuaca dan jam hilang setiap hari, foto, satu log Excel.
 1540|Item punch dengan foto dari ponsel, satu daftar cetak per pekerjaan, Excel dengan foto. Ditutup hanya setelah dicek.
 1541|Ambil kolom yang sama dari banyak PDF (faktur, formulir, gambar) ke satu tabel Excel. Termasuk OCR.
+1542|Berhenti dan simpan halaman yang sudah dibaca

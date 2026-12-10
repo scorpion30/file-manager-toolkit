@@ -1542,7 +1542,8 @@
    "Punch List": "Eksik İş Listesi",
    "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "Dünkü ekiplerden başlayan şantiye günlük raporu. Her gün hava durumu ve kayıp saatler, fotoğraflar, tek bir Excel kaydı.",
    "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "Telefon fotoğraflı eksik işler, her iş kolu için basılı bir liste, fotoğraflı Excel. Ancak kontrolden sonra kapanır.",
-   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Birçok PDF'ten (fatura, form, çizim) aynı alanları tek bir Excel tablosuna aktarın. OCR dahil."
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Birçok PDF'ten (fatura, form, çizim) aynı alanları tek bir Excel tablosuna aktarın. OCR dahil.",
+   "Stop and keep the pages read so far": "Durdur ve okunan sayfaları koru"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

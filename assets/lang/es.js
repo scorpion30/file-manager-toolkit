@@ -1542,7 +1542,8 @@
    "Punch List": "Lista de pendientes",
    "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "Parte diario de obra que parte de las cuadrillas de ayer. Clima y horas perdidas cada día, fotos, un solo registro en Excel.",
    "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "Pendientes con fotos del móvil, una lista impresa por gremio, Excel con fotos. Se cierran solo tras una revisión.",
-   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Extrae los mismos campos de muchos PDF (facturas, formularios, planos) a una sola tabla de Excel. Incluye OCR."
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Extrae los mismos campos de muchos PDF (facturas, formularios, planos) a una sola tabla de Excel. Incluye OCR.",
+   "Stop and keep the pages read so far": "Detener y conservar las páginas ya leídas"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],

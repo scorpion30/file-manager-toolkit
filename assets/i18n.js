@@ -1324,6 +1324,7 @@
   AR['Export Bluebeam or any PDF comments to Excel'] = 'تصدير تعليقات Bluebeam أو أي PDF إلى Excel';
   // ===== 2026-11 redesign: home, menu, every PDF tool page =====
   const ADD = {
+    'Stop and keep the pages read so far': 'وقّف واحتفظ بالصفحات اللي اتقرت',
     // ----- PDF to Word tables -----
     "Turns each PDF into an editable Word file (.docx). Pages that contain text are read directly; scanned pages are read with OCR. Headings stay bigger and bold, tables come out as Word tables, and Arabic paragraphs are set right-to-left.": "بتحوّل كل ملف PDF لملف Word قابل للتعديل (.docx). الصفحات اللي فيها نص بتتقري مباشرة، والصفحات الممسوحة ضوئياً بتتقري بالـOCR. العناوين بتفضل أكبر وبخط عريض، والجداول بتطلع جداول Word، والفقرات العربي بتتظبط من اليمين للشمال.",
     "Tables are rebuilt from typed PDFs only: in scanned pages they come out as text, and pictures are not copied yet. OCR can misread a letter, so check names and numbers. Password-protected PDFs must be unlocked first. Long scanned files take a while, because the reading happens on your computer.": "الجداول بتتعمل من جديد في ملفات PDF المكتوبة بس: في الصفحات الممسوحة بتطلع نص، والصور لسه مش بتتنقل. الـOCR ممكن يغلط في حرف، فراجع الأسماء والأرقام. ملفات PDF المحمية بباسورد لازم تتفتح الأول. الملفات الممسوحة الطويلة بتاخد وقت، لأن القراية بتحصل على جهازك.",
@@ -2605,6 +2606,7 @@
     [/^Saved (\d+) file\(s\) into “(.*)”\.$/, 'اتحفظ $1 ملف في “$2”.'],
     [/^(.+) · page (\d+) of (\d+)$/, '$1 · صفحة $2 من $3'],
     [/^(.+) · reading page (\d+) of (\d+)$/, '$1 · جاري قراءة صفحة $2 من $3'],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+)$/, '$1 · جاري قراءة الصفحات الممسوحة $2 / $3'],
     [/^(.+) · part (\d+) of (\d+)$/, '$1 · جزء $2 من $3'],
     [/^(.+) · picture (\d+) of (\d+)$/, '$1 · صورة $2 من $3'],
     [/^page (\d+) of (\d+)$/, 'صفحة $1 من $2'],

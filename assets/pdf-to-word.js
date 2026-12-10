@@ -52,6 +52,50 @@
     return bad >= 2;
   }
 
+  /** Signs that a text layer in any language gives wrong words: fonts without a proper letter map come
+   *  out as "?" boxes, private-use codes or strings of symbols instead of words. */
+  function textBroken(text) {
+    if (isRtl(text)) return looksBroken(text);
+    const s = text.replace(/\s/g, '');
+    if (s.length < 40) return false;
+    const odd = (s.match(/[�-\u0000-\u001F]/g) || []).length;
+    if (odd / s.length > 0.03) return true;
+    // Text whose "letters" are mostly symbols: !"#$%&'()*+ ... is what a font with no letter map gives.
+    const sym = (s.match(/[!-/:-@[-`{-~]/g) || []).length;
+    // Tables of numbers (12.5%, 1,250.00) are full of symbols too, so pages with many digits do not count.
+    const digits = (s.match(/[0-9]/g) || []).length;
+    if (sym / s.length > 0.3 && digits / s.length < 0.15) return true;
+    // Latin words with no vowel at all, again and again, are letters mapped to the wrong codes.
+    const words = text.match(/[A-Za-z]{4,}/g) || [];
+    if (words.length >= 20) {
+      const novowel = words.filter((w) => !/[aeiouyAEIOUY]/.test(w)).length;
+      if (novowel / words.length > 0.35) return true;
+    }
+    return false;
+  }
+
+  /** Share of the page covered by pictures. A scan with a stamp, a page number or a typed line on top
+   *  has a small text layer but is still mostly a picture, so it must be read with OCR. */
+  function imageCover(page, m) {
+    const pb = page.getBounds();
+    const pw = pb[2] - pb[0]; const ph = pb[3] - pb[1];
+    let area = 0;
+    try {
+      const dev = new m.Device({
+        fillImage(image, ctm) {
+          const [a, b, c, d, e, f] = ctm;
+          const xs = [e, a + e, c + e, a + c + e]; const ys = [f, b + f, d + f, b + d + f];
+          const x0 = Math.max(pb[0], Math.min(...xs)); const x1 = Math.min(pb[2], Math.max(...xs));
+          const y0 = Math.max(pb[1], Math.min(...ys)); const y1 = Math.min(pb[3], Math.max(...ys));
+          if (x1 > x0 && y1 > y0) area = Math.max(area, (x1 - x0) * (y1 - y0));
+        },
+      });
+      page.run(dev, m.Matrix.identity);
+      dev.close();
+    } catch { return 0; }
+    return area / Math.max(1, pw * ph);
+  }
+
   // ---------------------------------------------------------------- reading a page
   /** Text of some letters of one line: right-to-left lines are sorted by position, shaped Arabic fixed. */
   function textOf(chars) {
@@ -361,24 +405,38 @@
   }
 
   const workers = {};
-  async function getWorker(lang, ui, psm) {
-    const key = lang + (psm || '');
-    if (workers[key]) return workers[key];
-    ui.progress(0, 1, 'Loading the reading engine and language files (first time only)…');
-    const Tesseract = await FM.tesseract();
-    const w = await Tesseract.createWorker(lang, 1);
-    if (psm) await w.setParameters({ tessedit_pageseg_mode: psm });
-    workers[key] = w;
-    return w;
+  /** One reading engine per language set and slot. Several slots read several pages at the same time. */
+  function getWorker(lang, ui, psm, slot = 0) {
+    const key = lang + (psm || '') + '#' + slot;
+    if (!workers[key]) {
+      workers[key] = (async () => {
+        if (!slot) ui.progress(0, 1, 'Loading the reading engine and language files (first time only)…');
+        const Tesseract = await FM.tesseract();
+        const w = await Tesseract.createWorker(lang, 1);
+        if (psm) await w.setParameters({ tessedit_pageseg_mode: psm });
+        return w;
+      })();
+      workers[key].catch(() => { delete workers[key]; });
+    }
+    return workers[key];
+  }
+  /** How many pages to read at once: each engine needs its own memory, so phones get fewer. */
+  function slots() {
+    const cores = navigator.hardwareConcurrency || 2;
+    const mem = navigator.deviceMemory || 4;
+    const phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    if (phone || mem <= 2) return 1;
+    return Math.max(1, Math.min(4, Math.floor(cores / 2), Math.floor(mem / 2)));
   }
 
   /** Scanned pages: lines from Tesseract, grouped into paragraphs. Sizes are in points.
    *  In Arabic lines, a Latin "word" read with low confidence is almost always a misread Arabic
    *  word, so that spot is read again in Arabic only. */
-  async function readScan(m, page, ctx) {
+  async function readScan(m, page, ctx, w) {
     const { dpi, lang } = ctx;
     const png = new Blob([P.render(m, page, dpi, 'gray').asPNG().slice()], { type: 'image/png' });
-    const { data } = await ctx.w.recognize(png, {}, { text: true, blocks: true });
+    // rotateAuto straightens pages that were scanned a little crooked, which gives fewer wrong words.
+    const { data } = await w.recognize(png, { rotateAuto: true }, { text: true, blocks: true });
     const px2pt = 72 / dpi;
     const recheck = lang.includes('ara') && lang !== 'ara';
     let bmp = null;
@@ -527,49 +585,105 @@
     const dpi = Number(val('dpi'));
     const breaks = $('pageBreaks').checked;
     const font = $('font').value;
-    const ctx = { dpi, lang, ui, w: null };
+    const ctx = { dpi, lang, ui, stop: false };
+    const S = mode === 'text' ? 0 : slots();
+    // A long scanned file can take many minutes on a slow computer: the visitor can stop and keep what is read.
+    const busy = $('kitBusy');
+    const stopBtn = document.createElement('button');
+    stopBtn.type = 'button'; stopBtn.className = 'btn'; stopBtn.id = 'p2wStop'; stopBtn.hidden = true;
+    stopBtn.style.marginTop = '14px';
+    stopBtn.textContent = 'Stop and keep the pages read so far';
+    stopBtn.addEventListener('click', () => { ctx.stop = true; stopBtn.disabled = true; FM.log('pdf2word-stop'); });
+    if (busy) busy.appendChild(stopBtn);
+    const t0 = performance.now();
+    let scanMs = 0; let scanTotal = 0; let pagesTotal = 0; let fixedTotal = 0; let stopped = false;
     const out = [];
-    for (const [k, it] of items.entries()) {
-      const doc = await FM.openPdf(it.file);
-      const n = doc.countPages();
-      const list = pagesIn($('optPages').value, n);
-      const pages = [];
-      let scanned = 0; let typed = 0; let words = 0; let empty = 0; let fixed = 0; let tables = 0;
-      for (const [j, i] of list.entries()) {
-        ui.progress(k + j / list.length, items.length, `${it.file.name} · page ${i + 1} of ${n}`);
-        await ui.yield();
-        const page = doc.loadPage(i);
-        const layer = page.toStructuredText('').asText();
-        const hasText = layer.replace(/\s/g, '').length > 30;
-        let paras = null;
-        if (mode === 'text' || (mode === 'auto' && hasText)) {
-          paras = readTextLayer(page, m);
-          // Arabic text layers are often damaged; reading the page itself gives cleaner text.
-          if (mode === 'auto' && isRtl(layer) && looksBroken(paras.map((p) => p.text).join(' '))) { paras = null; fixed++; }
-          else { typed++; words += paras.reduce((s, p) => s + p.text.split(/\s+/).length, 0); }
+    try {
+      for (const [k, it] of items.entries()) {
+        const doc = await FM.openPdf(it.file);
+        const n = doc.countPages();
+        const list = pagesIn($('optPages').value, n);
+        pagesTotal += list.length;
+        const pages = new Array(list.length).fill(null);
+        const jobs = [];
+        let scanned = 0; let typed = 0; let words = 0; let empty = 0; let fixed = 0; let tables = 0;
+        // Pass 1: pages with good text are read straight away (fast); pages that need OCR wait for pass 2.
+        for (const [j, i] of list.entries()) {
+          ui.progress(k + (j / list.length) * 0.1, items.length, `${it.file.name} · page ${i + 1} of ${n}`);
+          await ui.yield();
+          const page = doc.loadPage(i);
+          const layer = page.toStructuredText('').asText();
+          const chars = layer.replace(/\s/g, '').length;
+          let ocr = mode === 'ocr' || chars <= 30;
+          // Mostly a picture with only a little typed text on it (a stamp, a page number): a scan.
+          if (mode === 'auto' && !ocr && chars < 400 && imageCover(page, m) > 0.6) ocr = true;
+          if (mode === 'text') ocr = false;
+          if (!ocr) {
+            const paras = readTextLayer(page, m);
+            // Damaged text layers (any language) give wrong words: reading the page itself is cleaner.
+            if (mode === 'auto' && textBroken(paras.map((p) => p.text).join(' '))) { fixed++; ocr = true; }
+            else { typed++; words += paras.reduce((s, p) => s + p.text.split(/\s+/).length, 0); pages[j] = paras; }
+          }
+          if (ocr) jobs.push({ j, i });
         }
-        if (!paras) {
-          if (!ctx.w) ctx.w = await getWorker(lang, ui);
-          ui.progress(k + j / list.length, items.length, `${it.file.name} · reading page ${i + 1} of ${n}`);
-          const r = await readScan(m, page, ctx);
-          paras = r.paras; words += r.words; scanned++;
+        // Pass 2: OCR, several pages at the same time.
+        if (jobs.length) {
+          let next = 0; let done = 0;
+          const tick = () => ui.progress(k + 0.1 + (done / jobs.length) * 0.9, items.length,
+            `${it.file.name} · reading scanned pages ${done} / ${jobs.length}`);
+          if (jobs.length > 1) stopBtn.hidden = false;
+          tick();
+          const runner = async (slot) => {
+            const w = await getWorker(lang, ui, null, slot);
+            while (next < jobs.length && !ctx.stop) {
+              const job = jobs[next++];
+              const ts = performance.now();
+              const r = await readScan(m, doc.loadPage(job.i), ctx, w);
+              scanMs += performance.now() - ts;
+              pages[job.j] = r.paras; words += r.words; scanned++; done++;
+              tick();
+            }
+          };
+          // The first engine loads the language files; the others start once they are cached.
+          await getWorker(lang, ui, null, 0);
+          await Promise.all([...Array(Math.min(S, jobs.length)).keys()].map(runner));
+          if (ctx.stop && done < jobs.length) stopped = true;
         }
-        paras.sort((a, b) => a.y - b.y);
-        tables += paras.filter((p) => p.type === 'table').length;
-        if (!paras.length) empty++;
-        pages.push(paras);
+        scanTotal += scanned; fixedTotal += fixed;
+        const kept = pages.filter((p) => p);
+        for (const p of kept) {
+          p.sort((a, b) => a.y - b.y);
+          tables += p.filter((x) => x.type === 'table').length;
+          if (!p.length) empty++;
+        }
+        const base = FMKit.baseOf(it.file.name);
+        const blob = await buildDocx(kept, { breaks, font, title: base });
+        const bits = [];
+        if (typed) bits.push(`${typed} page(s) with text`);
+        if (scanned) bits.push(`${scanned} scanned page(s) read`);
+        if (tables) bits.push(`${tables} table(s)`);
+        if (fixed) bits.push(`${fixed} page(s) re-read for clean text`);
+        if (empty) bits.push(`${empty} with nothing to read`);
+        if (kept.length < list.length) bits.push(`stopped: ${list.length - kept.length} page(s) not read`);
+        out.push({ name: FMKit.safeName(base + '.docx'), blob, folder: it.folder, note: bits.join(', '), noteKind: words && kept.length === list.length ? 'good' : 'warn', words });
+        if (ctx.stop) break;
       }
-      const base = FMKit.baseOf(it.file.name);
-      const blob = await buildDocx(pages, { breaks, font, title: base });
-      const bits = [];
-      if (typed) bits.push(`${typed} page(s) with text`);
-      if (scanned - fixed) bits.push(`${scanned - fixed} scanned page(s) read`);
-      if (tables) bits.push(`${tables} table(s)`);
-      if (fixed) bits.push(`${fixed} Arabic page(s) re-read for clean text`);
-      if (empty) bits.push(`${empty} with nothing to read`);
-      out.push({ name: FMKit.safeName(base + '.docx'), blob, folder: it.folder, note: bits.join(', '), noteKind: words ? 'good' : 'warn', words });
+    } finally {
+      stopBtn.remove();
     }
     ui.progress(1, 1);
+    // Counted in the usage sheet, so slow or wrong runs can be traced to scanned files, broken text or size.
+    const bucket = (x) => (x <= 1 ? String(x) : x <= 5 ? '2-5' : x <= 20 ? '6-20' : x <= 50 ? '21-50' : '50plus');
+    FM.log('pdf2word-pages-' + bucket(pagesTotal));
+    if (scanTotal) {
+      FM.log('pdf2word-scanned-' + bucket(scanTotal));
+      const per = scanMs / scanTotal / 1000;
+      FM.log('pdf2word-sec-per-scan-' + (per < 5 ? 'under5' : per < 15 ? '5-15' : per < 30 ? '15-30' : 'over30'));
+    }
+    if (fixedTotal) FM.log('pdf2word-reread-' + bucket(fixedTotal));
+    if (stopped) FM.log('pdf2word-stopped');
+    const total = (performance.now() - t0) / 1000;
+    FM.log('pdf2word-total-' + (total < 30 ? 'under30s' : total < 120 ? '30s-2m' : total < 600 ? '2-10m' : 'over10m'));
     return out;
   }
 
@@ -595,5 +709,5 @@
   });
 
   // Exposed for the browser tests.
-  window.__pdf2word = { fixVisualArabic, isRtl, buildDocx, readTextLayer, looksBroken };
+  window.__pdf2word = { fixVisualArabic, isRtl, buildDocx, readTextLayer, looksBroken, textBroken, imageCover };
 })();

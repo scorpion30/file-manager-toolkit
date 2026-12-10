@@ -1540,5 +1540,6 @@
  "Punch List",
  "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.",
  "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.",
- "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included."
+ "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.",
+ "Stop and keep the pages read so far"
 ]

@@ -1540,3 +1540,4 @@
 1539|Parte diario de obra que parte de las cuadrillas de ayer. Clima y horas perdidas cada día, fotos, un solo registro en Excel.
 1540|Pendientes con fotos del móvil, una lista impresa por gremio, Excel con fotos. Se cierran solo tras una revisión.
 1541|Extrae los mismos campos de muchos PDF (facturas, formularios, planos) a una sola tabla de Excel. Incluye OCR.
+1542|Detener y conservar las páginas ya leídas

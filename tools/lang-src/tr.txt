@@ -1540,3 +1540,4 @@
 1539|Dünkü ekiplerden başlayan şantiye günlük raporu. Her gün hava durumu ve kayıp saatler, fotoğraflar, tek bir Excel kaydı.
 1540|Telefon fotoğraflı eksik işler, her iş kolu için basılı bir liste, fotoğraflı Excel. Ancak kontrolden sonra kapanır.
 1541|Birçok PDF'ten (fatura, form, çizim) aynı alanları tek bir Excel tablosuna aktarın. OCR dahil.
+1542|Durdur ve okunan sayfaları koru

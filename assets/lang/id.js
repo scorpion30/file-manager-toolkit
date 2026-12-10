@@ -1542,7 +1542,8 @@
    "Punch List": "Daftar Punch",
    "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "Laporan harian proyek yang dimulai dari kru kemarin. Cuaca dan jam hilang setiap hari, foto, satu log Excel.",
    "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "Item punch dengan foto dari ponsel, satu daftar cetak per pekerjaan, Excel dengan foto. Ditutup hanya setelah dicek.",
-   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Ambil kolom yang sama dari banyak PDF (faktur, formulir, gambar) ke satu tabel Excel. Termasuk OCR."
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "Ambil kolom yang sama dari banyak PDF (faktur, formulir, gambar) ke satu tabel Excel. Termasuk OCR.",
+   "Stop and keep the pages read so far": "Berhenti dan simpan halaman yang sudah dibaca"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

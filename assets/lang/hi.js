@@ -1542,7 +1542,8 @@
    "Punch List": "पंच लिस्ट",
    "Construction daily report that starts from yesterday’s crews. Weather and lost hours every day, photos, one Excel log.": "साइट की दैनिक रिपोर्ट जो कल की टीमों से शुरू होती है। हर दिन मौसम और बर्बाद घंटे, फ़ोटो, एक Excel लॉग।",
    "Punch items with phone photos, one printed list per trade, Excel with photos. Closed only after a check.": "फ़ोन की फ़ोटो के साथ पंच आइटम, हर ट्रेड के लिए एक छपी सूची, फ़ोटो वाला Excel। जाँच के बाद ही बंद।",
-   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "कई PDF (बिल, फ़ॉर्म, ड्रॉइंग) से एक जैसे फ़ील्ड एक ही Excel तालिका में निकालें। OCR शामिल।"
+   "Pull the same fields from many PDFs (invoices, forms, drawings) into one Excel table. OCR included.": "कई PDF (बिल, फ़ॉर्म, ड्रॉइंग) से एक जैसे फ़ील्ड एक ही Excel तालिका में निकालें। OCR शामिल।",
+   "Stop and keep the pages read so far": "रोकें और अब तक पढ़े पेज रखें"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

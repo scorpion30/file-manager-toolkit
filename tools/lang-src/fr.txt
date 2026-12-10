@@ -1540,3 +1540,4 @@
 1539|Rapport journalier de chantier qui reprend les équipes de la veille. Météo et heures perdues chaque jour, photos, un seul journal Excel.
 1540|Réserves avec photos prises au téléphone, une liste imprimée par corps de métier, Excel avec photos. Levées seulement après vérification.
 1541|Récupérez les mêmes champs de nombreux PDF (factures, formulaires, plans) dans un seul tableau Excel. OCR inclus.
+1542|Arrêter et garder les pages déjà lues
