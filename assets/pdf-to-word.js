@@ -638,12 +638,11 @@
   /** Cleans a scanned page before reading: evens out yellowed or unevenly lit paper, stretches faded ink
    *  to full black, and removes lone specks. Returns a PNG of the cleaned page. */
   async function cleanScan(pix, dpi = 300) {
-    const w = pix.getWidth(); const h = pix.getHeight();
-    const n = pix.getNumberOfComponents() + (pix.getAlpha() ? 1 : 0);
-    const stride = pix.getStride();
-    const src = pix.getPixels();
-    const g = new Uint8ClampedArray(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g[y * w + x] = src[y * stride + x * n];
+    const { g, w, h } = pixGray(pix);
+    return grayPNG(cleanGray(g, w, h, dpi), w, h);
+  }
+
+  function cleanGray(g, w, h, dpi = 300) {
     // 1. Paper level: mean of 32 px blocks, then the brightest block nearby (ink darkens a block, paper does not).
     const B = 32; const bw = Math.ceil(w / B); const bh = Math.ceil(h / B);
     const mean = new Float32Array(bw * bh);
@@ -704,20 +703,311 @@
       }
       if (count <= minArea && !top) for (const p of blob) g[p] = 255;
     }
+    return g;
+  }
+
+  /** Gray pixels (one byte each) of a MuPDF pixmap. */
+  function pixGray(pix) {
+    const w = pix.getWidth(); const h = pix.getHeight();
+    const n = pix.getNumberOfComponents() + (pix.getAlpha() ? 1 : 0);
+    const stride = pix.getStride();
+    const src = pix.getPixels();
+    const g = new Uint8ClampedArray(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g[y * w + x] = src[y * stride + x * n];
+    return { g, w, h };
+  }
+
+  function grayCanvas(g, w, h) {
     const c = new OffscreenCanvas(w, h);
     const cx = c.getContext('2d');
     const img = cx.createImageData(w, h);
     for (let i = 0, j = 0; i < g.length; i++, j += 4) { img.data[j] = img.data[j + 1] = img.data[j + 2] = g[i]; img.data[j + 3] = 255; }
     cx.putImageData(img, 0, 0);
-    return c.convertToBlob({ type: 'image/png' });
+    return c;
   }
+  const grayPNG = (g, w, h) => grayCanvas(g, w, h).convertToBlob({ type: 'image/png' });
+
+  /** How many degrees the page was turned when it was scanned or photographed (lines of text and table
+   *  rules are sharpest when the page is straight). 0 when there is too little or too much ink to tell. */
+  function skewAngle(g, w, h) {
+    const step = Math.max(2, Math.round(Math.sqrt((w * h) / 400000)));
+    const pts = [];
+    for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (g[y * w + x] < 128) pts.push(x, y);
+    const n = pts.length / 2;
+    if (n < 400 || n > ((w * h) / (step * step)) * 0.3) return 0;
+    const score = (deg) => {
+      const t = Math.tan((deg * Math.PI) / 180);
+      const off = Math.ceil((Math.abs(t) * w) / step) + 2;
+      const H = new Float32Array(Math.ceil(h / step) + 2 * off);
+      for (let i = 0; i < pts.length; i += 2) H[Math.round((pts[i + 1] - pts[i] * t) / step) + off]++;
+      let s = 0; for (let i = 0; i < H.length; i++) s += H[i] * H[i];
+      return s;
+    };
+    let best = 0; let bs = score(0);
+    for (let d = -4; d <= 4.001; d += 0.1) { const s = score(d); if (s > bs * 1.0001) { bs = s; best = d; } }
+    const c = best;
+    for (let d = c - 0.1; d <= c + 0.1001; d += 0.02) { const s = score(d); if (s > bs) { bs = s; best = d; } }
+    return Math.abs(best) < 0.05 ? 0 : best;
+  }
+
+  function rotateGray(g, w, h, deg) {
+    const src = grayCanvas(g, w, h);
+    const c = new OffscreenCanvas(w, h);
+    const cx = c.getContext('2d');
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+    cx.translate(w / 2, h / 2); cx.rotate((-deg * Math.PI) / 180); cx.drawImage(src, -w / 2, -h / 2);
+    const d = cx.getImageData(0, 0, w, h).data;
+    const out = new Uint8ClampedArray(w * h);
+    for (let i = 0; i < out.length; i++) out[i] = d[i * 4];
+    return out;
+  }
+
+  /** Ruled tables in a scanned page: long horizontal rules stacked with the same width, and in the
+   *  bands between them, vertical rules that run from one horizontal rule to the next. */
+  function findGrid(g, w, h, dpi) {
+    const minLen = Math.round(dpi * 0.8);
+    const maxThick = Math.max(3, Math.round(dpi * 0.035));
+    // Rules in photos are often thin and grey, so they count as ink at a lighter level than letters.
+    const INK = 150; const gapMax = Math.max(2, Math.round(dpi * 0.017));
+    // Light grey rules (printed invoices) only stand out against the paper right next to them.
+    const D = maxThick + 2;
+    const hInk = (i, y) => g[i] < INK || (g[i] < 225 && y >= D && y < h - D && g[i] < g[i - D * w] - 12 && g[i] < g[i + D * w] - 12);
+    const vInk = (i, x) => g[i] < INK || (g[i] < 225 && x >= D && x < w - D && g[i] < g[i - D] - 12 && g[i] < g[i + D] - 12);
+    const lines = [];
+    for (let y = 0; y < h; y++) {
+      const row = y * w; let x = 0;
+      while (x < w) {
+        if (!hInk(row + x, y)) { x++; continue; }
+        const s = x; let e = x; let gap = 0;
+        while (x < w && gap <= gapMax) { if (hInk(row + x, y)) { e = x; gap = 0; } else gap++; x++; }
+        if (e - s + 1 < minLen) continue;
+        const l = lines.find((q) => y - q.y1 <= 1 && Math.min(q.x1, e) - Math.max(q.x0, s) > 0.8 * Math.min(q.x1 - q.x0, e - s));
+        if (l) { l.y1 = y; l.x0 = Math.min(l.x0, s); l.x1 = Math.max(l.x1, e); } else lines.push({ y0: y, y1: y, x0: s, x1: e });
+      }
+    }
+    // Pieces of one rule (broken by a faded spot, or one pixel row off) become one rule.
+    for (let again = true; again;) {
+      again = false;
+      for (let i = 0; i < lines.length && !again; i++) {
+        for (let j = i + 1; j < lines.length; j++) {
+          const a = lines[i]; const b = lines[j];
+          if (Math.abs((a.y0 + a.y1) / 2 - (b.y0 + b.y1) / 2) > maxThick || Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1) > dpi * 0.5) continue;
+          a.x0 = Math.min(a.x0, b.x0); a.x1 = Math.max(a.x1, b.x1); a.y0 = Math.min(a.y0, b.y0); a.y1 = Math.max(a.y1, b.y1);
+          lines.splice(j, 1); again = true; break;
+        }
+      }
+    }
+    const hl = lines.filter((l) => l.y1 - l.y0 + 1 <= maxThick).sort((a, b) => a.y0 - b.y0);
+    // Rules of one table have (almost) the same left and right ends.
+    const chains = [];
+    for (const l of hl) {
+      const same = (q) => Math.min(q.x1, l.x1) - Math.max(q.x0, l.x0) > 0.85 * Math.max(q.x1 - q.x0, l.x1 - l.x0);
+      const ch = chains.find((c) => { const q = c[c.length - 1]; return same(q) && l.y0 - q.y1 < h * 0.3; });
+      if (!ch) { chains.push([l]); continue; }
+      const q = ch[ch.length - 1];
+      if (l.y0 - q.y1 < dpi * 0.08) { q.y1 = Math.max(q.y1, l.y1); q.x0 = Math.min(q.x0, l.x0); q.x1 = Math.max(q.x1, l.x1); } else ch.push(l);
+    }
+    // Two tables of the same width, one under the other (items, then a summary), are split where the
+    // gap between rules is far bigger than the usual row.
+    for (let i = 0; i < chains.length; i++) {
+      const ch = chains[i];
+      if (ch.length < 4) continue;
+      const gaps = ch.slice(1).map((l, k) => l.y0 - ch[k].y1);
+      const med = gaps.slice().sort((p, q) => p - q)[Math.floor(gaps.length / 2)];
+      const k = gaps.findIndex((x) => x > med * 3);
+      if (k >= 0) chains.splice(i + 1, 0, ch.splice(k + 1));
+    }
+    const tables = [];
+    for (let ci = 0; ci < chains.length; ci++) {
+      const ch = chains[ci];
+      if (ch.length < 3) continue;
+      const X0 = Math.min(...ch.map((l) => l.x0)); const X1 = Math.max(...ch.map((l) => l.x1));
+      const bands = [];
+      for (let k = 0; k + 1 < ch.length; k++) {
+        const ya = ch[k].y1 + 2; const yb = ch[k + 1].y0 - 2;
+        const band = { y0: ch[k].y0, y1: ch[k + 1].y1, ya, yb, seps: [] };
+        bands.push(band);
+        if (yb - ya < dpi * 0.06) { band.short = true; continue; }
+        let run = null;
+        for (let x = Math.max(1, X0 - 4); x <= Math.min(w - 2, X1 + 4); x++) {
+          let c = 0;
+          for (let y = ya; y <= yb; y++) { const i = y * w + x; if (vInk(i, x) || vInk(i - 1, x - 1) || vInk(i + 1, x + 1)) c++; }
+          const on = c >= (yb - ya + 1) * 0.9;
+          if (on) { if (run) run.x1 = x; else run = { x0: x, x1: x }; }
+          if ((!on || x === X1 + 4) && run) { if (run.x1 - run.x0 <= maxThick * 2) band.seps.push(run); run = null; }
+        }
+      }
+      const tol = Math.max(4, dpi * 0.04);
+      // A boxed table has its side rules in every row; a row without them is the gap to the next table.
+      const edged = (b) => b.short || (b.seps.some((sp) => sp.x0 <= X0 + tol) && b.seps.some((sp) => sp.x1 >= X1 - tol));
+      const nEdged = bands.filter(edged).length;
+      if (nEdged >= bands.length * 0.6 && nEdged < bands.length) {
+        const k = bands.findIndex((b) => !edged(b));
+        chains.push(ch.slice(0, k + 1), ch.slice(k + 1));
+        continue;
+      }
+      // A table needs at least two rows with a rule inside them (two or more columns).
+      const inner = (b) => b.seps.filter((s) => s.x0 > X0 + tol && s.x1 < X1 - tol).length;
+      if (bands.filter((b) => inner(b) >= 1).length < 2) {
+        // Rows ruled across but no column rules (common in invoices): the columns come from the words later.
+        for (const b of bands) b.seps = b.seps.filter((sp) => !(sp.x0 > X0 + tol && sp.x1 < X1 - tol));
+        tables.push({ x0: X0, x1: X1, y0: ch[0].y0, y1: ch[ch.length - 1].y1, xs: [X0, X1], bands, rules: ch, open: true });
+        continue;
+      }
+      // Column edges: the rules found in all rows, plus the two ends.
+      const xs = [X0, X1];
+      for (const b of bands) for (const s of b.seps) { const c = (s.x0 + s.x1) / 2; if (!xs.some((x) => Math.abs(x - c) <= tol)) xs.push(c); }
+      xs.sort((a, b) => a - b);
+      for (const b of bands) {
+        const at = [0, xs.length - 1];
+        for (const s of b.seps) { const c = (s.x0 + s.x1) / 2; const k = xs.findIndex((x) => Math.abs(x - c) <= tol); if (k > 0 && k < xs.length - 1) at.push(k); }
+        const cut = [...new Set(at)].sort((p, q) => p - q);
+        b.cells = cut.slice(0, -1).map((k, i) => ({ c0: k, span: cut[i + 1] - k, words: [] }));
+      }
+      tables.push({ x0: X0, x1: X1, y0: ch[0].y0, y1: ch[ch.length - 1].y1, xs, bands, rules: ch });
+    }
+    return tables;
+  }
+
+  /** Columns of a table without column rules: the vertical strips that no word touches in any row. */
+  function openColumns(t, words, dpi) {
+    const ws = words.filter((x) => { const cx = (x.bbox.x0 + x.bbox.x1) / 2; const cy = (x.bbox.y0 + x.bbox.y1) / 2; return realWord(x) && cx > t.x0 && cx < t.x1 && cy > t.y0 && cy < t.y1; });
+    if (ws.length < 4) return false;
+    const X0 = Math.round(t.x0); const X1 = Math.round(t.x1);
+    const cover = new Uint8Array(X1 - X0 + 1);
+    for (const x of ws) cover.fill(1, Math.max(0, x.bbox.x0 - X0), Math.min(cover.length, x.bbox.x1 - X0 + 1));
+    const minGap = dpi * 0.08;
+    const xs = [X0];
+    let k = 0;
+    while (k < cover.length && !cover[k]) k++;
+    for (let a = -1; k < cover.length; k++) {
+      if (!cover[k]) { if (a < 0) a = k; continue; }
+      if (a >= 0 && k - a >= minGap) xs.push(X0 + (a + k) / 2);
+      a = -1;
+    }
+    xs.push(X1);
+    // Three columns at least: lined note paper with a margin line would otherwise look like a 2-column table.
+    if (xs.length < 4) return false;
+    // Tables ruled only under each row have their heading row above the first rule.
+    const rowH = t.bands.map((b) => b.y1 - b.y0).sort((a, b) => a - b)[Math.floor(t.bands.length / 2)];
+    const above = words.filter((x) => { const cx = (x.bbox.x0 + x.bbox.x1) / 2; const cy = (x.bbox.y0 + x.bbox.y1) / 2; return realWord(x) && cx > t.x0 && cx < t.x1 && cy < t.y0 && cy > t.y0 - rowH * 1.2; });
+    if (above.length >= 2 && above.every((x) => !xs.some((v, i) => i > 0 && i < xs.length - 1 && x.bbox.x0 < v && x.bbox.x1 > v))) {
+      const top = Math.min(...above.map((x) => x.bbox.y0)) - 4;
+      t.bands.unshift({ y0: top, y1: t.y0, ya: top, yb: t.rules[0].y0 - 2, seps: [] });
+      t.y0 = top;
+    }
+    // A real table: at least three rows with words in two or more columns.
+    let good = 0;
+    for (const b of t.bands) {
+      const cols = new Set(ws.filter((x) => { const cy = (x.bbox.y0 + x.bbox.y1) / 2; return cy >= b.y0 && cy <= b.y1; })
+        .map((x) => xs.findIndex((v, i) => i < xs.length - 1 && (x.bbox.x0 + x.bbox.x1) / 2 < xs[i + 1])));
+      if (cols.size >= 2) good++;
+    }
+    if (good < 3) return false;
+    t.xs = xs;
+    for (const b of t.bands) b.cells = xs.slice(0, -1).map((_, c0) => ({ c0, span: 1, words: [] }));
+    return true;
+  }
+
+  /** Paints the table rules white, so they are not read as | or l, and letters next to them read better. */
+  function eraseGrid(g, w, t) {
+    const pad = 2;
+    for (const l of t.rules) for (let y = Math.max(0, l.y0 - pad); y <= l.y1 + pad; y++) g.fill(255, y * w + Math.max(0, l.x0 - pad), y * w + Math.min(w, l.x1 + pad + 1));
+    for (const b of t.bands) for (const s of b.seps) for (let y = b.ya - 3; y <= b.yb + 3; y++) g.fill(255, y * w + s.x0 - pad, y * w + s.x1 + pad + 1);
+  }
+
+  /** Puts an OCR word in its table cell; false when it is outside every table. */
+  function wordToCell(grids, x) {
+    const cx = (x.bbox.x0 + x.bbox.x1) / 2; const cy = (x.bbox.y0 + x.bbox.y1) / 2;
+    for (const t of grids) {
+      if (cx < t.x0 || cx > t.x1 || cy < t.y0 || cy > t.y1) continue;
+      const b = t.bands.find((q) => cy >= q.y0 && cy <= q.y1);
+      const cell = b && b.cells.find((c) => cx >= t.xs[c.c0] && cx <= t.xs[c.c0 + c.span]);
+      if (cell) { cell.words.push(x); return true; }
+    }
+    return false;
+  }
+
+  const realWord = (x) => /[\p{L}\p{N}]/u.test(x.text) ? x.conf == null || x.conf >= 20 : x.conf != null && x.conf >= 60;
+
+  /** Cells that came out empty or unsure are cut out and read on their own: a page-wide read often
+   *  skips short cells (a lone number, a one-letter heading) or mixes them with the rules nearby. */
+  async function rereadCells(grids, g, W, H, lang, ctx) {
+    let budget = 160;
+    for (const t of grids) {
+      // In an Arabic table a cell read as a few Latin letters is usually an Arabic word misread.
+      const arTable = lang.includes('ara') && isRtl(t.bands.flatMap((b) => b.cells.flatMap((c) => c.words.map((x) => x.text))).join(' '));
+      for (const b of t.bands) {
+        for (const c of b.cells) {
+          const ws = c.words.filter(realWord);
+          const conf = ws.length ? ws.reduce((s, x) => s + (x.conf || 0), 0) / ws.length : 0;
+          const latin = arTable && ws.some((x) => /[A-Za-z]/.test(x.text));
+          if (ws.length && conf >= 90 && !latin) continue;
+          const x0 = Math.round(t.xs[c.c0]) + 4; const x1 = Math.round(t.xs[c.c0 + c.span]) - 4;
+          const y0 = b.ya + 1; const y1 = b.yb - 1;
+          if (x1 - x0 < 6 || y1 - y0 < 6 || budget <= 0) continue;
+          let ink = 0;
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y * W + x] < 128) ink++;
+          if (ink < 12) { if (!ws.length) c.text = ''; continue; }
+          budget--;
+          const P = 12; const cw = x1 - x0 + 1 + 2 * P; const ch = y1 - y0 + 1 + 2 * P;
+          const cg = new Uint8ClampedArray(cw * ch).fill(255);
+          for (let y = y0; y <= y1; y++) cg.set(g.subarray(y * W + x0, y * W + x1 + 1), (y - y0 + P) * cw + P);
+          const img = await grayPNG(cg, cw, ch);
+          const tidy = (r) => ({ text: clean((r.data.text || '').replace(/\s+/g, ' ')).replace(/^[|\[\]_~]+|[|\[\]_~]+$/g, '').trim(), conf: r.data.confidence || 0 });
+          let best = tidy(await (await getWorker(lang, ctx.ui, '6')).recognize(img));
+          if (arTable && /[A-Za-z]/.test(best.text)) {
+            const ar = tidy(await (await getWorker('ara', ctx.ui, '6')).recognize(img));
+            if (ar.text && ar.conf >= best.conf - 10) best = ar;
+          }
+          const old = ws.map((x) => x.text).join(' ');
+          // Keep the first reading when the second one only swaps Arabic for Latin letters.
+          if (arTable && isRtl(old) && !isRtl(best.text) && /[A-Za-z]/.test(best.text)) continue;
+          if (best.text && best.conf >= Math.max(40, Math.min(conf, 85))) c.text = best.text;
+        }
+      }
+    }
+  }
+
+  /** A found table → the same table item the typed-PDF reader makes. */
+  function scanTable(t, px2pt) {
+    const cellText = (ws) => {
+      if (!ws.length) return '';
+      const rtl = isRtl(ws.map((x) => x.text).join(' '));
+      const hgt = ws.reduce((s, x) => s + x.bbox.y1 - x.bbox.y0, 0) / ws.length;
+      const rows = [];
+      for (const x of ws.slice().sort((a, b) => a.bbox.y0 - b.bbox.y0)) {
+        const r = rows.find((q) => Math.abs(q.y - (x.bbox.y0 + x.bbox.y1) / 2) < hgt * 0.6);
+        if (r) r.ws.push(x); else rows.push({ y: (x.bbox.y0 + x.bbox.y1) / 2, ws: [x] });
+      }
+      return rows.map((r) => r.ws.sort((a, b) => (rtl ? b.bbox.x0 - a.bbox.x0 : a.bbox.x0 - b.bbox.x0)).map((x) => x.text).join(' ')).join(' ');
+    };
+    const rows = t.bands.map((b) => b.cells.map((c) => ({ text: c.text != null ? c.text : cellText(c.words.filter(realWord)), bold: false, span: c.span })));
+    const text = rows.flat().map((c) => c.text).filter(Boolean).join(' ');
+    const widths = t.xs.slice(1).map((x, k) => (x - t.xs[k]) * px2pt);
+    return { type: 'table', rows, widths, rtl: isRtl(text), y: t.y0 * px2pt, text, size: 10 };
+  }
+
 
   async function readScan(m, page, ctx, w) {
     const { dpi, lang } = ctx;
     const pix = P.render(m, page, dpi, 'gray');
-    const png = ctx.clean === false ? new Blob([pix.asPNG().slice()], { type: 'image/png' }) : await cleanScan(pix, dpi);
-    // rotateAuto straightens pages that were scanned a little crooked, which gives fewer wrong words.
-    const { data } = await w.recognize(png, { rotateAuto: true }, { text: true, blocks: true });
+    const { w: W, h: H } = pixGray(pix);
+    let { g } = pixGray(pix);
+    if (ctx.clean !== false) cleanGray(g, W, H, dpi);
+    // A page scanned or photographed a little crooked is turned straight, so table rules run level.
+    const deg = skewAngle(g, W, H);
+    if (deg) g = rotateGray(g, W, H, deg);
+    let grids = ctx.tables === false ? [] : findGrid(g, W, H, dpi);
+    for (const t of grids) eraseGrid(g, W, t);
+    const png = await grayPNG(g, W, H);
+    // rotateAuto straightens what is still crooked (not when tables were found: their cells need these exact positions).
+    const { data } = await w.recognize(png, { rotateAuto: !deg && !grids.length }, { text: true, blocks: true });
+    if (grids.some((t) => t.open)) {
+      const all = [];
+      for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const x of l.words || []) all.push({ text: clean(x.text), conf: x.confidence, bbox: x.bbox });
+      grids = grids.filter((t) => !t.open || openColumns(t, all, dpi));
+    }
     const px2pt = 72 / dpi;
     const recheck = lang.includes('ara') && lang !== 'ara';
     let bmp = null;
@@ -727,8 +1017,11 @@
       for (const p of b.paragraphs || []) {
         pi++;
         for (const l of p.lines || []) {
-          if (l.confidence != null && l.confidence < 30) continue;
           let words = (l.words || []).map((x) => ({ text: clean(x.text), conf: x.confidence, bbox: x.bbox }));
+          // Words inside a table go to their cell as they are; weak cells are read again below.
+          if (grids.length) words = words.filter((x) => !wordToCell(grids, x));
+          if (!words.length) continue;
+          if (l.confidence != null && l.confidence < 30) continue;
           // Specks and smudges come out as junk "words" (~~, ©, |, 0, he) that Tesseract itself is unsure of.
           words = words.filter((x) => {
             const letters = (x.text.match(/[\p{L}\p{N}]/gu) || []).length;
@@ -776,7 +1069,7 @@
           }
           const text = words.map((x) => x.text).join(' ');
           if (!text) continue;
-          const bb = l.bbox;
+          const bb = { x0: Math.min(...words.map((x) => x.bbox.x0)), x1: Math.max(...words.map((x) => x.bbox.x1)), y0: l.bbox.y0, y1: l.bbox.y1 };
           lines.push({ text, x0: bb.x0 * px2pt, x1: bb.x1 * px2pt, y0: bb.y0 * px2pt, y1: bb.y1 * px2pt,
             // A line box is a bit taller than the letters; ~0.75 of it is close to the font size.
             size: (bb.y1 - bb.y0) * px2pt * 0.75, bold: false, para: pi });
@@ -784,9 +1077,10 @@
       }
     }
     if (bmp) bmp.close();
+    if (grids.length) await rereadCells(grids, g, W, H, lang, ctx);
     // OCR line boxes change height with tall letters and marks, so only a big jump means a new size.
-    const paras = groupLines(lines, 0.35);
-    return { paras, words: paras.reduce((s, p) => s + p.text.split(/\s+/).length, 0) };
+    const paras = groupLines(lines, 0.35).concat(grids.map((t) => scanTable(t, px2pt)));
+    return { paras, words: paras.reduce((s, p) => s + (p.text ? p.text.split(/\s+/).length : 0), 0) };
   }
 
   // ---------------------------------------------------------------- writing the .docx
@@ -929,7 +1223,7 @@
     stopBtn.addEventListener('click', () => { ctx.stop = true; stopBtn.disabled = true; FM.log('pdf2word-stop'); });
     if (busy) busy.appendChild(stopBtn);
     const t0 = performance.now();
-    let scanMs = 0; let scanTotal = 0; let pagesTotal = 0; let fixedTotal = 0; let stopped = false;
+    let scanMs = 0; let scanTotal = 0; let pagesTotal = 0; let fixedTotal = 0; let stopped = false; let scanTables = 0;
     const out = [];
     try {
       for (const [k, it] of items.entries()) {
@@ -981,6 +1275,7 @@
               r.paras.pageH = pg.getBounds()[3] - pg.getBounds()[1];
               scanMs += performance.now() - ts;
               pages[job.j] = r.paras; words += r.words; scanned++; done++;
+              scanTables += r.paras.filter((x) => x.type === 'table').length;
               tick();
             }
           };
@@ -1024,6 +1319,7 @@
       FM.log('pdf2word-sec-per-scan-' + (per < 5 ? 'under5' : per < 15 ? '5-15' : per < 30 ? '15-30' : 'over30'));
     }
     if (fixedTotal) FM.log('pdf2word-reread-' + bucket(fixedTotal));
+    if (scanTables) FM.log('pdf2word-scan-tables-' + bucket(scanTables));
     if (stopped) FM.log('pdf2word-stopped');
     const total = (performance.now() - t0) / 1000;
     FM.log('pdf2word-total-' + (total < 30 ? 'under30s' : total < 120 ? '30s-2m' : total < 600 ? '2-10m' : 'over10m'));
@@ -1052,5 +1348,5 @@
   });
 
   // Exposed for the browser tests.
-  window.__pdf2word = { readScan, getWorker, cleanScan, fixVisualArabic, isRtl, buildDocx, readTextLayer, looksBroken, textBroken, imageCover };
+  window.__pdf2word = { readScan, getWorker, cleanScan, findGrid, skewAngle, pixGray, cleanGray, rotateGray, fixVisualArabic, isRtl, buildDocx, readTextLayer, looksBroken, textBroken, imageCover };
 })();

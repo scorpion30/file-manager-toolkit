@@ -8,8 +8,13 @@
   // ---------- page numbers typed by people: "1-3, 5, 8-" ----------
   /** Returns 0-based page indexes, in the order typed, without duplicates. Empty = all pages. */
   P.parsePages = function (spec, count) {
-    const text = String(spec || '').trim();
-    if (!text || /^all$/i.test(text)) return Array.from({ length: count }, (_, i) => i);
+    // People type words too: "all pages", "الكل", "pages 1-3", "2 to end", Arabic digits.
+    const text = String(spec || '').trim().toLowerCase()
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+      .replace(/(?:^|\s)(?:pages?|pp?\.|pgs?\.?)\s*/g, ' ').replace(/(?:الصفحات|صفحات|صفحة|من)\s*/g, ' ')
+      .replace(/\s+(?:and|&|و)\s*/g, ',').replace(/(?:last page|\bend\b|الأخيرة|الاخيرة|آخر|اخر)/g, 'last')
+      .replace(/\s*(?:إلى|الى|لحد|حتى)\s*/g, '-').replace(/\s+(?:les|the|of|them|pages?)\b/g, '').trim();
+    if (!text || (!/\d|last/.test(text) && /(?:^|\s)(?:all|every|everything|whole|entire|tout|tous|toutes|todo|todos|todas|tudo|semua|hepsi|tüm|tümü|tamamı|सभी|सब)(?:\s|$)|كل|جميع/.test(text))) return Array.from({ length: count }, (_, i) => i);
     const out = [];
     const seen = new Set();
     for (let part of text.split(/[,،;]/)) {
