@@ -119,10 +119,7 @@
     return o;
   }
 
-  let S;
-  try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; }
-  if (!S || !Array.isArray(S.items)) S = fromTpl('villa');
-  norm(S);
+  let S; // loaded below, once every helper it needs is ready
   let path = [];
   const undo = [];
   const veOpen = new Set();
@@ -747,6 +744,11 @@
     hlChart($('ppDonut'), id);
     box.querySelectorAll('.pp-row, .pp-g-row').forEach((x) => x.classList.toggle('hl', x.dataset.id === id));
   });
+  // ---------- load the project (or start a villa) ----------
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; }
+  if (!S || !Array.isArray(S.items)) S = fromTpl('villa');
+  norm(S);
+
   $('ppDonut').insertAdjacentHTML('beforebegin', chartPicker(S.chart || 'donut'));
 
   // ---------- timeline: scale, drag, right-click menu ----------
