@@ -368,8 +368,8 @@
     const id = (r && r.dataset.id) || '';
     if (id === box.dataset.hl) return;
     box.dataset.hl = id;
-    const h = here();
-    $('ppDonut').innerHTML = donutSvg(h, id);
+    // thicken the slice in place: redrawing the circle here swallowed the first click on a slice
+    $('ppDonut').querySelectorAll('.mp-sl').forEach((s) => s.setAttribute('stroke-width', s.dataset.id === id ? 42 : 34));
     box.querySelectorAll('.pp-row, .pp-g-row').forEach((x) => x.classList.toggle('hl', x.dataset.id === id));
   });
   $('ppAdd').onclick = () => {
