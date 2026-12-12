@@ -23,6 +23,7 @@
   const parse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
   const addDays = (s, n) => { const d = parse(s) || new Date(); d.setDate(d.getDate() + n); return iso(d); };
   const diff = (a, b) => Math.round((parse(b) - parse(a)) / DAY);
+  const addMonths = (s, n) => { const d = parse(s) || new Date(), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
   const showDate = (s) => { const d = parse(s); return d ? d.toLocaleDateString(AR ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
 
   // ---------- templates ----------
@@ -277,35 +278,98 @@
   const hlChart = (svg, id) => svg.querySelectorAll('.mp-sl').forEach((s) => s.classList.toggle('on', !!id && s.dataset.id === id));
 
   // ---------- Gantt ----------
+  // ---------- timeline (Gantt) ----------
+  // Scale: 'fit' squeezes the whole project into the width; day/week/month/year use a fixed size per day and scroll sideways.
+  const SCALES = ['fit', 'day', 'week', 'month', 'year'];
+  const SCALE_NAME = { fit: 'Fit', day: 'Days', week: 'Weeks', month: 'Months', year: 'Years' };
+  const PPD = { day: 30, week: 9, month: 3.2, year: 0.8 }; // pixels per day
+  const LOC = AR ? 'ar-EG' : 'en-GB';
+  const fmt = (d, o) => d.toLocaleDateString(LOC, o);
+  function range(s0, e0, sc) {
+    const a = parse(s0), b = parse(e0);
+    if (sc === 'day') { a.setDate(a.getDate() - 2); b.setDate(b.getDate() + 4); }
+    else if (sc === 'week') { a.setDate(a.getDate() - ((a.getDay() + 6) % 7) - 7); b.setDate(b.getDate() + 14); }
+    else if (sc === 'month') { a.setDate(1); b.setDate(1); b.setMonth(b.getMonth() + 2); }
+    else if (sc === 'year') { a.setMonth(0, 1); b.setFullYear(b.getFullYear() + 1, 0, 1); }
+    return [iso(a), iso(b)];
+  }
+  // two rows of labels: the big unit on top, the small one under it
+  function ticks(s0, e0, sc, span) {
+    const top = [], bot = [];
+    const d = parse(s0);
+    const push = (arr, label, cls) => arr.push({ at: diff(s0, iso(d)) / span * 100, label, cls });
+    if (sc === 'fit') {
+      d.setDate(1);
+      while (iso(d) <= e0) { if (iso(d) >= s0) push(bot, fmt(d, { month: 'short', year: span > 300 ? '2-digit' : undefined })); d.setMonth(d.getMonth() + 1); }
+      return { top, bot };
+    }
+    const start = parse(s0);
+    while (iso(d) < e0) {
+      const first = iso(d) === s0;
+      if (sc === 'day') {
+        if (d.getDate() === 1 || first) push(top, fmt(d, { month: 'long', year: 'numeric' }));
+        push(bot, fmt(d, { day: 'numeric' }), d.getDay() === 5 || d.getDay() === 6 ? 'we' : '');
+        d.setDate(d.getDate() + 1);
+      } else if (sc === 'week') {
+        if (d.getDate() <= 7 || first) push(top, fmt(d, { month: 'short', year: 'numeric' }));
+        push(bot, fmt(d, { day: 'numeric' }));
+        d.setDate(d.getDate() + 7);
+      } else if (sc === 'month') {
+        if (d.getMonth() === 0 || first) push(top, String(d.getFullYear()));
+        push(bot, fmt(d, { month: 'short' }));
+        d.setMonth(d.getMonth() + 1);
+      } else {
+        if (d.getMonth() === 0) push(top, String(d.getFullYear()));
+        push(bot, (AR ? 'ر' : 'Q') + (Math.floor(d.getMonth() / 3) + 1));
+        d.setMonth(d.getMonth() + 3);
+      }
+      if (d - start > 4000 * DAY) break;
+    }
+    return { top, bot };
+  }
+  // the rows of this level, plus the parts of any row opened with the round arrow
+  function ganttRows(list, pc, depth, out = []) {
+    list.forEach((n, i) => {
+      const c = colorOf(list, i, pc);
+      out.push({ n, c, depth, s: startOf(n), e: endOf(n), p: progOf(n) });
+      if (n.kids.length && expOpen.has(n.id)) ganttRows(n.kids, c, depth + 1, out);
+    });
+    return out;
+  }
   function ganttHtml(h, hl, print) {
-    const list = h.list;
-    const rows = list.map((n, i) => ({ n, c: colorOf(list, i, h.color), s: startOf(n), e: endOf(n), p: progOf(n) })).filter((r) => r.s && r.e);
+    const rows = ganttRows(h.list, h.color, 0).filter((r) => r.s && r.e);
     if (!rows.length) return `<p class="mp-empty">${esc(T('Add items with a start date to see the timeline.'))}</p>`;
-    const s0 = rows.map((r) => r.s).sort()[0], e0 = rows.map((r) => r.e).sort().pop();
+    const sc = print ? 'fit' : (S.scale || 'fit');
+    const [s0, e0] = range(rows.map((r) => r.s).sort()[0], rows.map((r) => r.e).sort().pop(), sc);
     const span = Math.max(7, diff(s0, e0));
     const x = (d) => (diff(s0, d) / span) * 100;
-    // month marks
-    let marks = '';
-    const d = parse(s0); d.setDate(1);
-    while (iso(d) <= e0) {
-      const at = Math.max(0, x(iso(d)));
-      if (at < 100) marks += `<span style="inset-inline-start:${at}%">${d.toLocaleDateString(AR ? 'ar-EG' : 'en-GB', { month: 'short', year: span > 300 ? '2-digit' : undefined })}</span>`;
-      d.setMonth(d.getMonth() + 1);
-    }
+    const tk = ticks(s0, e0, sc, span);
+    const lab = (arr) => arr.map((m) => `<span class="${m.cls || ''}" style="inset-inline-start:${m.at}%">${esc(m.label)}</span>`).join('');
     const today = iso(new Date());
     const tl = today >= s0 && today <= e0 ? `<i class="pp-today" style="inset-inline-start:${x(today)}%" title="${esc(T('Today'))}"></i>` : '';
-    return `<div class="pp-gantt${print ? ' print' : ''}">
-      <div class="pp-g-row pp-g-head"><span></span><div class="pp-g-track pp-months">${marks}</div></div>
+    const fixed = sc !== 'fit';
+    const W = fixed ? Math.round(span * PPD[sc]) : 0;
+    const grid = sc === 'day' ? PPD.day : sc === 'week' ? PPD.week * 7 : 0;
+    return `<div class="pp-gantt sc-${sc}${fixed ? ' fixed' : ''}${print ? ' print' : ''}" data-s0="${s0}" data-span="${span}" style="${fixed ? `--gw:${W}px;` : ''}${grid ? `--gg:${grid}px;` : ''}">
+      <div class="pp-g-row pp-g-head"><span class="pp-g-lab"></span><div class="pp-g-track pp-months${tk.top.length ? ' two' : ''}">${tk.top.length ? `<div class="pp-tk1">${lab(tk.top)}</div>` : ''}<div class="pp-tk2">${lab(tk.bot)}</div></div></div>
       ${rows.map((r) => {
         const over = sum(r.n, 'spent') > sum(r.n, 'budget') && sum(r.n, 'budget') > 0;
         const late = r.e < today && r.p < 100;
-        return `<div class="pp-g-row${hl === r.n.id ? ' hl' : ''}" data-id="${r.n.id}" style="--c:${r.c}">
-          <button type="button" class="pp-g-name" data-open="${r.n.id}">${esc(r.n.name)}</button>
-          <div class="pp-g-track">${tl}<div class="pp-bar${over ? ' over' : ''}${late ? ' late' : ''}" data-open="${r.n.id}" style="inset-inline-start:${x(r.s)}%;width:${Math.max(0.8, x(r.e) - x(r.s))}%" title="${esc(r.n.name)} · ${showDate(r.s)} → ${showDate(r.e)} · ${Math.round(r.p)}%"><b style="width:${r.p}%"></b><span class="${r.p < 18 ? 'lo' : ''}">${Math.round(r.p)}%</span></div></div>
+        const parts = r.n.kids.length, ex = parts && expOpen.has(r.n.id);
+        const tip = `${r.n.name} · ${showDate(r.s)} → ${showDate(r.e)} · ${diff(r.s, r.e)} ${T('days')} · ${Math.round(r.p)}%`;
+        return `<div class="pp-g-row${hl === r.n.id ? ' hl' : ''}${r.depth ? ' sub' : ''}" data-id="${r.n.id}" style="--c:${r.c};--d:${r.depth}">
+          <span class="pp-g-lab">${parts && !print ? `<button type="button" class="pp-g-exp${ex ? ' on' : ''}" data-exp="${r.n.id}" aria-expanded="${ex ? 'true' : 'false'}" aria-label="${esc(T(ex ? 'Hide its parts' : 'Show its parts here'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>` : ''}<button type="button" class="pp-g-name" data-open="${r.n.id}">${esc(r.n.name)}</button></span>
+          <div class="pp-g-track">${tl}<div class="pp-bar${over ? ' over' : ''}${late ? ' late' : ''}${parts ? ' group' : ''}" data-open="${r.n.id}" data-bar="${r.n.id}" style="inset-inline-start:${x(r.s)}%;width:${Math.max(0.8, x(r.e) - x(r.s))}%" title="${esc(tip)}"><b style="width:${r.p}%"></b><span class="${r.p < 18 ? 'lo' : ''}">${Math.round(r.p)}%</span>${print ? '' : `${parts ? '' : '<i class="pp-h s" data-h="s"></i><i class="pp-h e" data-h="e"></i>'}`}</div></div>
         </div>`;
       }).join('')}
     </div>`;
   }
+  // move a task, or every task of a section, by some days
+  function shift(n, dd) {
+    if (n.kids.length) n.kids.forEach((c) => shift(c, dd));
+    else if (n.start) n.start = addDays(n.start, dd);
+  }
+  function drawGantt() { $('ppGantt').innerHTML = ganttHtml(here()); }
 
   // ---------- page ----------
   function cards() {
@@ -334,7 +398,7 @@
     $('ppPath').lastElementChild.classList.add('on');
     box.querySelectorAll('[data-chart]').forEach((x) => { const on = x.dataset.chart === (S.chart || 'donut'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
     $('ppDonut').innerHTML = donutSvg(h);
-    $('ppGantt').innerHTML = ganttHtml(h);
+    drawGantt();
     const B = sum(h.node || root(), 'budget');
     if (!keepRows) $('ppRows').innerHTML = h.list.length ? rowsHtml(h.list, h.color, 0)
       : `<p class="mp-empty">${esc(T(h.node ? 'Split this item into tasks, for example survey, excavation and backfill.' : 'Add your first trade.'))}</p>`;
@@ -409,7 +473,7 @@
     const h = here();
     $('ppCards').innerHTML = cards();
     $('ppDonut').innerHTML = donutSvg(h);
-    $('ppGantt').innerHTML = ganttHtml(h);
+    drawGantt();
     const B = sum(h.node || root(), 'budget');
     box.querySelectorAll('.pp-row').forEach((r) => {
       const f = find(r.dataset.id); if (!f) return;
@@ -467,6 +531,8 @@
     const t = e.target.closest('button, .mp-sl, .pp-bar');
     if (!t) return;
     if (t.dataset.chart) { S.chart = t.dataset.chart; save(); box.querySelectorAll('[data-chart]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); $('ppDonut').innerHTML = donutSvg(here()); log('pp-chart-' + S.chart); return; }
+    if (t.dataset.scale) return setScale(t.dataset.scale);
+    if (t.dataset.today) { if ((S.scale || 'fit') === 'fit') setScale('week'); scrollToDay(iso(new Date())); return; }
     if (t.dataset.go) return goTo(t.dataset.go);
     if (t.dataset.exp) { expOpen.has(t.dataset.exp) ? expOpen.delete(t.dataset.exp) : expOpen.add(t.dataset.exp); render(); log('pp-expand'); return; }
     if (t.dataset.vetag) { showVe(t.dataset.vetag); log('pp-ve-here'); return; }
@@ -490,6 +556,154 @@
     box.querySelectorAll('.pp-row, .pp-g-row').forEach((x) => x.classList.toggle('hl', x.dataset.id === id));
   });
   $('ppDonut').insertAdjacentHTML('beforebegin', chartPicker(S.chart || 'donut'));
+
+  // ---------- timeline: scale, drag, right-click menu ----------
+  const G = $('ppGantt');
+  { const w = document.createElement('div'); w.className = 'pp-gwrap'; G.before(w); w.append(G); } // the scale bar and the timeline share the second column
+  G.insertAdjacentHTML('beforebegin', `<div class="pp-gbar"><div class="mp-charts pp-scales" role="group" aria-label="${esc(T('Timeline'))}">${SCALES.map((s) => `<button type="button" data-scale="${s}" aria-pressed="false">${esc(T(SCALE_NAME[s]))}</button>`).join('')}</div><button type="button" class="pp-go-today" data-today="1">${esc(T('Today'))}</button><p class="pp-ghint">${esc(T('Drag a bar to move it, or its ends to change the dates. Right-click a bar for more.'))}</p></div>`);
+  const syncScale = () => box.querySelectorAll('[data-scale]').forEach((b) => { const on = b.dataset.scale === (S.scale || 'fit'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  // scroll the timeline so a day is in view (today, or the first bar)
+  function scrollToDay(d) {
+    const g = G.querySelector('.pp-gantt'); if (!g || !g.classList.contains('fixed')) return;
+    const tr = g.querySelector('.pp-g-row:not(.pp-g-head) .pp-g-track'); if (!tr) return;
+    const px = diff(g.dataset.s0, d) / +g.dataset.span * tr.clientWidth;
+    const lab = g.querySelector('.pp-g-lab').offsetWidth;
+    G.scrollLeft = (getComputedStyle(G).direction === 'rtl' ? -1 : 1) * Math.max(0, px - 40);
+    void lab;
+  }
+  function setScale(s) {
+    S.scale = s; save(); syncScale(); drawGantt();
+    const today = iso(new Date()), r = root();
+    scrollToDay(today >= startOf(r) && today <= endOf(r) ? today : startOf(r));
+    log('pp-scale-' + s);
+  }
+  syncScale();
+
+  let drag = null, noClick = false;
+  G.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const bar = e.target.closest('.pp-bar'); if (!bar) return;
+    const f = find(bar.dataset.bar); if (!f) return;
+    const mode = e.target.dataset.h || 'move';
+    if (mode !== 'move' && f.n.kids.length) return;
+    const g = bar.closest('.pp-gantt'), track = bar.parentElement;
+    drag = { f, mode, bar, g, x0: e.clientX, dpx: track.clientWidth / +g.dataset.span, rtl: getComputedStyle(g).direction === 'rtl', s: startOf(f.n), e: endOf(f.n), dd: 0, moved: false, id: e.pointerId };
+    bar.setPointerCapture(e.pointerId);
+  });
+  G.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const px = e.clientX - drag.x0;
+    if (!drag.moved && Math.abs(px) < 4) return;
+    drag.moved = true; drag.bar.classList.add('dragging');
+    const dd = Math.round((drag.rtl ? -px : px) / drag.dpx);
+    let s = drag.s, en = drag.e;
+    if (drag.mode === 'move') { s = addDays(s, dd); en = addDays(en, dd); }
+    else if (drag.mode === 's') { s = addDays(s, Math.min(dd, diff(drag.s, drag.e) - 1)); }
+    else { en = addDays(en, Math.max(dd, 1 - diff(drag.s, drag.e))); }
+    drag.ns = s; drag.ne = en; drag.dd = dd;
+    const s0 = drag.g.dataset.s0, span = +drag.g.dataset.span;
+    drag.bar.style.insetInlineStart = (diff(s0, s) / span * 100) + '%';
+    drag.bar.style.width = Math.max(0.8, diff(s, en) / span * 100) + '%';
+    let tip = drag.bar.parentElement.querySelector('.pp-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'pp-tip'; drag.bar.parentElement.appendChild(tip); }
+    tip.style.insetInlineStart = (diff(s0, s) / span * 100) + '%';
+    tip.textContent = `${showDate(s)} → ${showDate(en)} · ${diff(s, en)} ${T('days')}`;
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    noClick = true; setTimeout(() => { noClick = false; }, 0);
+    if (!d.ns || (d.ns === d.s && d.ne === d.e)) { drawGantt(); return; }
+    snap();
+    if (d.mode === 'move') shift(d.f.n, diff(d.s, d.ns));
+    else { d.f.n.start = d.ns; d.f.n.days = Math.max(1, diff(d.ns, d.ne)); }
+    save(); render(); log('pp-drag-' + d.mode);
+  };
+  G.addEventListener('pointerup', endDrag);
+  G.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) { drag = null; drawGantt(); } });
+  // a drag ends with a click on the bar: do not open the item then
+  G.addEventListener('click', (e) => { if (noClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  // right-click (or long press) on a bar or a name: dates, duration in days/weeks/months/years, move, scale
+  const UNITS = ['days', 'weeks', 'months', 'years'];
+  function durOf(n) {
+    const s = startOf(n), d = Math.max(1, diff(s, endOf(n)));
+    for (let k = 1; k <= 40; k++) { if (addMonths(s, 12 * k) === endOf(n)) return [k, 'years']; }
+    for (let k = 1; k <= 120; k++) { if (addMonths(s, k) === endOf(n)) return [k, 'months']; }
+    if (d % 7 === 0) return [d / 7, 'weeks'];
+    return [d, 'days'];
+  }
+  const daysFor = (s, k, u) => (u === 'weeks' ? 7 * k : u === 'months' ? diff(s, addMonths(s, k)) : u === 'years' ? diff(s, addMonths(s, 12 * k)) : k);
+  let menu = null;
+  function closeMenu() { if (menu) { menu.remove(); menu = null; } }
+  function menuHtml(n) {
+    const parts = n.kids.length, [k, u] = durOf(n);
+    const mv = [['d', -1, '−1 day'], ['d', 1, '+1 day'], ['d', -7, '−1 week'], ['d', 7, '+1 week'], ['m', -1, '−1 month'], ['m', 1, '+1 month']];
+    return `<div class="pp-menu-h"><i style="background:${box.querySelector(`.pp-g-row[data-id="${n.id}"]`)?.style.getPropertyValue('--c') || 'var(--accent)'}"></i><b>${esc(n.name)}</b><button type="button" class="pp-menu-x" data-mx="1" aria-label="${esc(T('Close'))}">×</button></div>
+      <label><span>${esc(T('Start'))}</span><input type="date" data-m="start" value="${startOf(n)}"></label>
+      ${parts ? `<p class="pp-menu-note">${esc(T('A section follows its parts: changing its start moves all of them.'))}</p>`
+        : `<label><span>${esc(T('Duration'))}</span><span class="pp-menu-dur"><input type="number" min="1" dir="ltr" data-m="dur" value="${k}"><select data-m="unit">${UNITS.map((x) => `<option value="${x}"${x === u ? ' selected' : ''}>${esc(T(x))}</option>`).join('')}</select></span></label>`}
+      <p class="pp-menu-end">${esc(T('Finish'))}: <b>${esc(showDate(endOf(n)))}</b> · ${diff(startOf(n), endOf(n))} ${esc(T('days'))}</p>
+      <div class="pp-menu-sec">${esc(T('Move'))}</div>
+      <div class="pp-menu-mv">${mv.map(([t2, v, l]) => `<button type="button" data-mv="${t2}${v}">${esc(T(l))}</button>`).join('')}</div>
+      <div class="pp-menu-sec">${esc(T('Timeline'))}</div>
+      <div class="pp-menu-sc">${SCALES.map((s) => `<button type="button" data-msc="${s}" class="${(S.scale || 'fit') === s ? 'on' : ''}">${esc(T(SCALE_NAME[s]))}</button>`).join('')}</div>
+      <div class="pp-menu-acts"><button type="button" data-mopen="${n.id}">${esc(T(parts ? 'Open its tasks' : 'Break down'))} ›</button>${parts ? '' : `<button type="button" data-mve="${n.id}">${esc(T('Value engineering'))}</button>`}</div>`;
+  }
+  function openMenu(id, cx, cy) {
+    const f = find(id); if (!f) return;
+    closeMenu();
+    menu = document.createElement('div');
+    menu.className = 'pp-menu'; menu.dataset.id = id; menu.setAttribute('role', 'dialog'); menu.dir = AR ? 'rtl' : 'ltr';
+    menu.innerHTML = menuHtml(f.n);
+    document.body.appendChild(menu);
+    const r = menu.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(cx, innerWidth - r.width - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(cy, innerHeight - r.height - 8)) + 'px';
+    log('pp-menu');
+  }
+  function refreshMenu() { if (!menu) return; const f = find(menu.dataset.id); if (!f) return closeMenu(); const a = document.activeElement, k = a && a.dataset.m; menu.innerHTML = menuHtml(f.n); if (k) menu.querySelector(`[data-m="${k}"]`)?.focus(); }
+  G.addEventListener('contextmenu', (e) => {
+    const el = e.target.closest('.pp-bar, .pp-g-name'); if (!el) return;
+    e.preventDefault();
+    openMenu(el.dataset.bar || el.dataset.open, e.clientX, e.clientY);
+  });
+  document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target)) closeMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  window.addEventListener('resize', closeMenu);
+  document.addEventListener('change', (e) => {
+    if (!menu || !menu.contains(e.target)) return;
+    const f = find(menu.dataset.id); if (!f) return;
+    const n = f.n, m = e.target.dataset.m;
+    snap();
+    if (m === 'start' && parse(e.target.value)) { if (n.kids.length) shift(n, diff(startOf(n), e.target.value)); else n.start = e.target.value; }
+    else if (m === 'dur' || m === 'unit') {
+      const k = Math.max(1, Math.round(+menu.querySelector('[data-m=dur]').value || 1)), u = menu.querySelector('[data-m=unit]').value;
+      n.days = Math.max(1, daysFor(startOf(n), k, u));
+    }
+    save(); render(); refreshMenu();
+  });
+  document.addEventListener('click', (e) => {
+    if (!menu || !menu.contains(e.target)) return;
+    const b = e.target.closest('button'); if (!b) return;
+    const f = find(menu.dataset.id); if (!f) return closeMenu();
+    if (b.dataset.mx) return closeMenu();
+    if (b.dataset.mv) {
+      snap();
+      const k = +b.dataset.mv.slice(1), s = startOf(f.n);
+      shift(f.n, b.dataset.mv[0] === 'm' ? diff(s, addMonths(s, k)) : k);
+      save(); render(); refreshMenu(); log('pp-menu-move'); return;
+    }
+    if (b.dataset.msc) { setScale(b.dataset.msc); refreshMenu(); return; }
+    if (b.dataset.mopen) { closeMenu(); const x = find(b.dataset.mopen); if (x) { path = pathTo(b.dataset.mopen); render(); $('ppPath').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }
+    if (b.dataset.mve) { const id = b.dataset.mve; closeMenu(); pathTo(id).slice(path.length).forEach((y) => expOpen.add(y)); veOpen.add(id); render(); const i = box.querySelector(`.pp-row[data-id="${id}"] [data-k=ve]`); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); } }
+  });
+  // ids from the top down to (and including) an item
+  function pathTo(id, list = S.items, trail = []) {
+    for (const n of list) { if (n.id === id) return [...trail, n.id]; const r = pathTo(id, n.kids, [...trail, n.id]); if (r) return r; }
+    return null;
+  }
   $('ppAdd').onclick = () => {
     snap();
     const h = here();
