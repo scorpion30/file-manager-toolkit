@@ -269,7 +269,7 @@ const PAGES = [
     en: { title: `Construction Project Planner: Budget and Gantt Chart, Free | ${BRAND}`, name: 'Project Planner', pitch: 'Budget by trade with a Gantt timeline' },
     ar: {
       title: `مخطط المشروع: ميزانية المقاولات وجدول زمني Gantt مجاني | ${BRAND}`, name: 'مخطط المشروع', pitch: 'ميزانية كل بند وجدوله الزمني في مكان واحد',
-      desc: 'خطّط مشروع البناء: ميزانية كل بند، المصروف مقابل الميزانية، نسبة الإنجاز وجدول Gantt. دوس على أي بند تخطّط أعماله. قوالب فيلا وتشطيب شقة، Excel وPDF. مجاني ومن غير تسجيل.',
+      desc: 'مخطط مشاريع بناء مجاني: ميزانية كل بند، جدول Gantt بربط المهام والمسار الحرج، خط الأساس، التدفق النقدي، الهندسة القيمية وشهادات الدفع. تصدير Excel وPDF وMS Project. من غير تسجيل.',
     },
   },
   {
@@ -1047,7 +1047,7 @@ fs.writeFileSync(path.join(ROOT, 'robots.txt'), ['User-agent: *', 'Allow: /', ''
   for (const c of CAT_LIST) {
     const list = shown.filter((t) => t.cat === c.key);
     if (!list.length) continue;
-    out.push(`## ${c.name}`, '', ...list.map((t) => `- [${t.name}](${SITE}${t.href}): ${t.desc}`), '');
+    out.push(`## ${c.name}`, '', ...list.map((t) => `- [${t.name}](${SITE}${t.href}): ${t.ai || t.desc}`), '');
   }
   out.push('## About', '', `- [About](${SITE}about.html): why the site exists and how it is funded (ads and donations; source code public on GitHub)`,
     `- [Privacy policy](${SITE}privacy.html)`, `- [Arabic version](${SITE}ar/)`, '- [Source code](https://github.com/scorpion30/file-manager-toolkit)',

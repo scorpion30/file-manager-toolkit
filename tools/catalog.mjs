@@ -78,7 +78,7 @@ export const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}<
 // (iLovePDF and the like) don't have; the home grid shows them in their own group with a NEW badge.
 export const TOOLS = [
   { href: 'merge.html', cat: 'organize', icon: 'merge', name: 'Merge PDF', desc: 'Combine PDFs, or a whole folder with its subfolders, into one file with a bookmark for each.', drop: 'pdf' },
-  { href: 'pdf-to-word.html', cat: 'convert', icon: 'toword', name: 'PDF to Word', desc: 'Editable Word files from PDFs, scanned ones too. Arabic stays right-to-left.', drop: 'pdf' },
+  { href: 'pdf-to-word.html', ai: 'Editable Word (.docx) or Excel (.xlsx) from PDFs, scanned ones too: keeps the layout, bold and font sizes, rebuilds tables (also from scans), pictures, lists, headers, footers and columns. Arabic stays right-to-left.', cat: 'convert', icon: 'toword', name: 'PDF to Word', desc: 'Editable Word files from PDFs, scanned ones too. Arabic stays right-to-left.', drop: 'pdf' },
   { href: 'compress.html', cat: 'optimize', icon: 'compress', name: 'Compress PDF', desc: 'Make PDFs smaller. Pick a target size, like under 2 MB for email.', drop: 'pdf' },
   { href: 'pdf-to-image.html', cat: 'convert', icon: 'toimg', name: 'PDF to JPG', desc: 'Pages to JPG, PNG, WebP or TIFF, at the resolution you choose.', drop: 'pdf' },
   { href: 'remove-bg.html', cat: 'convert', icon: 'removebg', name: 'Remove Background', desc: 'Cut the background out of photos with AI. Transparent PNG, white or any colour.', drop: 'image' },
@@ -122,12 +122,12 @@ export const TOOLS = [
   { href: 'hijri-converter.html', hidden: true, cat: 'units', icon: 'hijri', name: 'Hijri Date Converter', desc: 'Hijri to Gregorian and back, and today’s date in both calendars.' },
   { href: 'percentage-calculator.html', cat: 'calc', icon: 'percent', name: 'Percentage Calculator', desc: 'X% of Y, what percent, increase, decrease and discounts. Answers as you type.' },
   { href: 'vat-calculator.html', cat: 'calc', icon: 'vat', name: 'VAT Calculator', desc: 'Add VAT to a price or take it out. 5%, 14%, 15% or any rate.' },
-  { href: 'money-planner.html', cat: 'calc', icon: 'wallet', name: 'Money Planner', desc: 'Split your salary into spending, saving and investing. Click any part to break it down.' },
+  { href: 'money-planner.html', ai: 'Split a salary into spending, saving and investing, break each part down, any currency, five chart types, Excel and PDF, and save the plan to a file to open it on another device.', cat: 'calc', icon: 'wallet', name: 'Money Planner', desc: 'Split your salary into spending, saving and investing. Click any part to break it down.' },
   { href: 'square-footage-calculator.html', cat: 'calc', icon: 'sqft', name: 'Square Footage Calculator', desc: 'Rooms, L-shapes, triangles and circles in feet and inches. Waste, boxes and cost.' },
   { href: 'concrete-calculator.html', cat: 'calc', icon: 'concrete', name: 'Concrete Calculator', desc: 'Slabs, footings, columns and stairs in one order. Yards, bags and waste.' },
   { href: 'roof-pitch-calculator.html', cat: 'calc', icon: 'roof', name: 'Roof Pitch Calculator', desc: 'Pitch, angle, rafter length with and without overhang, squares and bundles.' },
   { href: 'linear-feet-calculator.html', cat: 'calc', icon: 'ruler', name: 'Linear Feet Calculator', desc: 'Total length, boards to buy with a cut list, and board feet.' },
-  { href: 'project-planner.html', cat: 'calc', icon: 'gantt', name: 'Project Planner', desc: 'Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.' },
+  { href: 'project-planner.html', ai: 'Construction project planner: budget by trade, Gantt timeline (day to year scale, drag bars), task links and critical path, baseline, cash flow, working days, value engineering, variations and payment certificates. Excel, PDF and Microsoft Project export.', cat: 'calc', icon: 'gantt', name: 'Project Planner', desc: 'Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.' },
   { href: 'invoice-generator.html', cat: 'generate', icon: 'invoice', name: 'Invoice Generator', desc: 'A clean invoice with VAT and the total in words, in Arabic or English. Save it as PDF.' },
   { href: 'password-generator.html', cat: 'generate', icon: 'password', name: 'Password Generator', desc: 'Strong random passwords, made in your browser. Nothing is sent or saved.' },
   { href: 'qr-code.html', cat: 'generate', icon: 'qr', name: 'QR Code Generator', desc: 'QR codes for links, Wi-Fi, WhatsApp and contacts. Free forever, they never expire.' },
