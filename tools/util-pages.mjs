@@ -198,6 +198,7 @@ function projectBody() {
         <div class="mp-tools">
           <button type="button" class="btn" id="ppXlsx">Download Excel</button>
           <button type="button" class="btn" id="ppPdf">Download PDF</button>
+          <button type="button" class="btn ghost" id="ppMsp" title="Opens in Microsoft Project">MS Project file</button>
           <button type="button" class="btn ghost" id="ppSaveFile">Save file</button>
           <button type="button" class="btn ghost" id="ppOpenFile">Open file</button>
           <button type="button" class="btn ghost" id="ppUndo">Undo</button>
@@ -893,12 +894,15 @@ const PAGES = [
     desc: 'Plan a construction project: budget by section and trade, spent vs budget, value engineering savings, progress and a Gantt timeline. Click any trade to plan its tasks. Villa and fit-out templates, Excel and PDF. Free, no sign-up.',
     h1: 'Project Planner', sub: 'Budget by trade with a Gantt timeline. Click any trade to plan its tasks.',
     body: projectBody(),
-    howto: ['<b>Start from a template</b> (villa or apartment fit-out) or an empty project, and name it.', '<b>Click a trade</b>, its colour or its bar, to open its tasks. Set the budget, what you spent, the start date, the days and how much is done.', '<b>Value engineering</b>: press VE on any item to log a saving, what changed and whether it is proposed, approved or rejected. The VE log adds them up as a share of the original cost.', '<b>Watch the colours</b>: a red line means over budget, a striped bar means late. The totals add up on every level.', '<b>Download Excel or PDF</b>. The Excel has a week-by-week Gantt in coloured cells.'],
+    howto: ['<b>Start from a template</b> (villa or apartment fit-out) or an empty project, and name it.', '<b>Click a trade</b>, its colour or its bar, to open its tasks. Set the budget, what you spent, the start date, the days and how much is done.', '<b>Value engineering</b>: press VE on any item to log a saving, what changed and whether it is proposed, approved or rejected. The VE log adds them up as a share of the original cost.', '<b>Watch the colours</b>: a red line means over budget, a striped bar means late. The totals add up on every level.', '<b>Link the tasks</b>: drag the dot after a bar onto the next task, or right-click a bar. A task then waits for the one before it, and Critical path shows in red the tasks that move the finish date.', '<b>Save a baseline</b> before you start. Every bar then shows the plan under it, so you see what is late, and the Cash flow tab draws the S-curve of planned against actual spending.', '<b>Log variations and print a payment certificate</b> with retention, advance payment recovery and VAT.', '<b>Download Excel or PDF</b>. The Excel has a week-by-week Gantt in coloured cells.', '<b>MS Project file</b> opens in Microsoft Project with the tasks, their levels, dates, progress and links.'],
     faq: [
       ['Is my project uploaded?', 'No. The project is kept in your browser on this device. Nothing is sent to us.'],
       ['Can I split a task into smaller tasks?', 'Yes. Open any item and add parts inside it, as many levels as you like. The item then shows the total budget, the dates and the progress of its parts.'],
       ['How is value engineering counted?', 'Keep each item\'s budget at the new cost and enter the saving under VE. Approved savings are added up, and the original cost is the budget plus the approved savings. Proposed and rejected ideas are listed but not counted.'],
       ['How is the progress worked out?', 'Each task has its own percent done. A trade or the project is the average of its tasks, weighted by their budget.'],
+      ['What is the critical path?', 'The chain of linked tasks with no spare time. If one of them is a day late, the whole project finishes a day late. Link your tasks and press Critical path to see it in red.'],
+      ['Can I count working days only?', 'Yes. Press Working days, pick the days off in your week and add holidays. A task of 10 days then skips them and ends later.'],
+      ['Can I open the plan in Microsoft Project?', 'Yes. MS Project file downloads an XML file that Microsoft Project opens, with the tasks, their levels, the dates, the progress and the links.'],
     ],
   },
   {
