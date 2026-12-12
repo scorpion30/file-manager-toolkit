@@ -1550,3 +1550,10 @@
 1549|Pada halaman hasil pindai, teks yang tidak sejajar dalam kolom keluar sebagai paragraf, dan coretan pena atau stempel masih bisa terbaca sebagai huruf. Gambar dan diagram di PDF teks disalin sebagai gambar; hapus centang “Salin gambar dan diagram” untuk teks saja. OCR bisa salah membaca huruf, jadi periksa nama dan angka. PDF berkata sandi harus dibuka dulu. File pindaian yang panjang butuh waktu, karena pembacaan dilakukan di komputer Anda.
 1550|Anda mendapat teks yang bisa diedit dengan tata letak seperti halamannya: judul tetap berukuran sama, tebal tetap tebal dan teks biasa tetap biasa, daftar tetap berpoin, tabel menjadi tabel Word sungguhan (juga di halaman pindaian), baris abu-abu tetap berwarna abu-abu, blok berdampingan dan teks di kanan tetap di tempatnya, gambar disalin, dan nomor halaman serta judul berulang pindah ke header dan footer Word. Jenis huruf dan jarak persisnya tidak disalin.
 1551|Ya. Di PDF teks, tabel bergaris dibangun ulang sel demi sel, termasuk sel gabungan, dan tabel tanpa garis dikenali dari teks yang sejajar dalam kolom. Halaman pindaian dan foto juga sama: tabel bergaris, dan tabel yang hanya punya baris abu-abu atau tanpa garis sama sekali (seperti kebanyakan faktur), bahkan saat halamannya agak miring. Tabel Arab tetap berurutan dari kanan ke kiri.
+1552|Simpan sebagai
+1553|Ubah ke Excel
+1554|Buka file di Excel, Google Sheets, atau LibreOffice: tabel ada di sel sungguhan.
+1555|Bisakah saya mendapat file Excel, bukan Word?
+1556|Ya. Pilih Excel di “Simpan sebagai”. Setiap tabel menjadi sel Excel sungguhan, angkanya bisa dijumlahkan, teks tebal dan baris abu-abu tetap ada, dan teks di atas dan di bawah tiap tabel tetap di tempatnya. Tabel panjang yang berlanjut ke beberapa halaman, seperti rekening koran, berlanjut dalam satu sheet. Halaman pindaian dan foto juga bisa.
+1557|Alat ini membaca satu nilai per kotak, jadi setiap PDF menghasilkan satu baris. Untuk tabel panjang dengan banyak baris, seperti rekening koran, gunakan PDF ke Word dan pilih Excel: setiap tabel di halaman keluar dalam sel sungguhan.
+1558|Tabel utuh ke Excel →

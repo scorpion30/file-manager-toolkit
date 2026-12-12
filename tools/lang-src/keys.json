@@ -1550,5 +1550,12 @@
  "Yes. In typed PDFs, tables with lines are rebuilt cell by cell, joined cells included, and tables without lines are found from text that sits in columns. In scanned pages and photos, tables with ruled lines are rebuilt too, even when the page is a little crooked. Arabic tables keep their right-to-left order.",
  "In scanned pages, text that does not line up in columns comes out as paragraphs, and a mark from a pen or a stamp can still be read as a letter. Pictures and drawings in typed PDFs are copied as images; untick “Copy pictures and drawings” for text only. OCR can misread a letter, so check names and numbers. Password-protected PDFs must be unlocked first. Long scanned files take a while, because the reading happens on your computer.",
  "You get editable text laid out like the page: headings keep their size, bold stays bold and normal text stays normal, lists keep their bullets, tables become real Word tables (in scanned pages too), grey rows keep their shading, blocks side by side and text on the right stay where they are, pictures are copied, and page numbers and repeated page titles move to the Word header and footer. Fonts and exact spacing are not copied.",
- "Yes. In typed PDFs, tables with lines are rebuilt cell by cell, joined cells included, and tables without lines are found from text that sits in columns. Scanned pages and photos work the same way: tables with ruled lines, and tables with only grey rows or no lines at all (like most invoices), even when the page is a little crooked. Arabic tables keep their right-to-left order."
+ "Yes. In typed PDFs, tables with lines are rebuilt cell by cell, joined cells included, and tables without lines are found from text that sits in columns. Scanned pages and photos work the same way: tables with ruled lines, and tables with only grey rows or no lines at all (like most invoices), even when the page is a little crooked. Arabic tables keep their right-to-left order.",
+ "Save as",
+ "Convert to Excel",
+ "Open the file in Excel, Google Sheets or LibreOffice: tables are in real cells.",
+ "Can I get an Excel file instead of Word?",
+ "Yes. Choose Excel under “Save as”. Every table becomes real Excel cells, numbers you can add up included, bold and grey rows stay, and the text above and below each table keeps its place. A long table that runs over several pages, like a statement, carries on in one sheet. Scanned pages and photos work too.",
+ "It reads one value per box, so each PDF gives one row. For a long table with many rows, like a bank statement, use PDF to Word and choose Excel: every table on the page comes out in real cells.",
+ "Whole tables to Excel →"
 ]

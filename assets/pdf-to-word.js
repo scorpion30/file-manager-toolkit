@@ -1392,6 +1392,20 @@
     // Big letters that Tesseract is unsure of are pen marks or stamps, not headings.
     const bodyEm = median(recs.map((r) => r.em));
     recs = recs.filter((r) => !(r.em > bodyEm * 2.2 && r.conf < 60) && !(r.em < bodyEm * 0.45 && r.conf < 80));
+    // With Arabic ticked, pen strokes on a page in a Latin script come back as stray Arabic letters:
+    // on such a page, short or unsure Arabic pieces are dropped.
+    const recText = (r) => r.words.map((x) => x.text).join(' ');
+    const latinN = recs.reduce((s, r) => s + (recText(r).match(/[A-Za-zÀ-ɏ]/g) || []).length, 0);
+    const arabN = recs.reduce((s, r) => s + (recText(r).match(/[؀-ۿ]/g) || []).length, 0);
+    if (latinN > 200 && latinN >= arabN * 6) {
+      const arab = (t) => (t.match(/[؀-ۿ]/g) || []).length;
+      recs = recs.filter((r) => { const a = arab(recText(r)); return !a || (a >= 4 && r.conf >= 75) || a * 2 < nLetters(recText(r)); });
+      // A stray Arabic word inside a Latin line goes, the line stays.
+      for (const r of recs) {
+        const a = arab(recText(r));
+        if (a && a * 2 < nLetters(recText(r))) r.words = r.words.filter((x) => !arab(x.text) || (arab(x.text) >= 3 && x.conf >= 80));
+      }
+    }
     if (grids.length) await rereadCells(grids, g, W, H, lang, ctx);
     // Bold: strokes clearly thicker than the usual text of this page, for the size of the letters.
     const sample = recs.flatMap((r) => r.words.filter((x) => x.fill < 0.45 && (x.conf || 0) >= 60 && nLetters(x.text) >= 3).map((x) => x.run));
@@ -1693,6 +1707,235 @@
     return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   }
 
+  // ---------------------------------------------------------------- writing the .xlsx
+  /** A cell that holds only a number becomes a real number (sums work); leading zeros and codes stay text. */
+  function asNumber(s) {
+    const t0 = String(s || '').trim();
+    // 1.234,50 or 45,00: a decimal comma.
+    const eu = t0.match(/^([-+]?)(\d{1,3}(?:\.\d{3})+|\d+),(\d{1,2})$/);
+    const t = eu ? eu[1] + eu[2].replace(/\./g, ',') + '.' + eu[3] : t0;
+    const m = t.match(/^([-+]?)((?:\d{1,3}(?:,\d{3})+)|\d+)(?:\.(\d+))?$/);
+    if (!m || (/^0\d/.test(m[2]))) return null;
+    const v = Number(m[1] + m[2].replace(/,/g, '') + (m[3] ? '.' + m[3] : ''));
+    if (!Number.isFinite(v) || m[2].replace(/,/g, '').length > 15) return null;
+    const dec = m[3] ? '.' + '0'.repeat(m[3].length) : '';
+    return { v, fmt: (m[2].includes(',') ? '#,##0' : '0') + dec };
+  }
+
+  /** The first table of a page that holds most of it: a long table that runs over several pages
+   *  (a statement, a price list) continues on the same sheet instead of starting a new one. */
+  const mainTable = (items) => items.filter((x) => x.type === 'table' && x.borders !== 'none')
+    .sort((a, b) => b.rows.length * b.widths.length - a.rows.length * a.widths.length)[0];
+  const rowText = (row) => row.map((c) => (c.text || '').trim()).join('|');
+
+  async function buildXlsx(pages, { font, title, header, footer, pageNum, pictures }) {
+    const ExcelJS = await FM.excel();
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'File Manager Toolkit'; wb.title = title;
+    const all = pages.flat().flatMap((p) => (p.type === 'block' ? p.paras : p.type ? [] : [p]));
+    const sz = sizeMap(all.length ? all : [{ size: 11, text: 'x' }]);
+    // Each sheet reads right to left when its pages are mostly Arabic.
+    const rtlOf = (items) => { const t = items.map((p) => p.text || '').join(' '); return (t.match(/[؀-ۿ]/g) || []).length > (t.match(/[A-Za-z]/g) || []).length; };
+    const TOTAL = 92; // A4 text width in Excel column units (about one digit each)
+    const hfText = (s) => String(s).replace(/&/g, '&&');
+
+    // Pages that carry on the table of the page before share its sheet.
+    const groups = [];
+    for (const [i, items] of pages.entries()) {
+      const prev = groups[groups.length - 1];
+      const firstBig = items.find((x) => x.type === 'table' || (x.text && x.text.trim().length > 2));
+      const t = mainTable(items);
+      if (prev && prev.table && t && firstBig === t && t.widths.length === prev.table.widths.length && groups.length) {
+        prev.pages.push(i); prev.table = t;
+      } else groups.push({ pages: [i], table: t });
+    }
+
+    for (const [gi, g] of groups.entries()) {
+      const p0 = g.pages[0] + 1; const p1 = g.pages[g.pages.length - 1] + 1;
+      const rtlBook = rtlOf(g.pages.flatMap((i) => pages[i]));
+      const name = (p0 === p1 ? `Page ${p0}` : `Pages ${p0}-${p1}`).slice(0, 31);
+      const ws = wb.addWorksheet(groups.length > 1 ? name : (title || 'Sheet1').replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Sheet1', {
+        views: [{ rightToLeft: rtlBook, showGridLines: false }],
+        pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.5, right: 0.5, top: 0.6, bottom: 0.6, header: 0.3, footer: 0.3 } },
+      });
+      if (header) ws.headerFooter.oddHeader = '&C' + hfText(header);
+      if (footer || pageNum) ws.headerFooter.oddFooter = '&C' + (footer ? hfText(footer) : '') + (pageNum ? (footer ? '  ' : '') + '&P' : '');
+      // Columns follow the biggest table of the sheet, so its cells line up with Excel's columns.
+      const t0 = mainTable(g.pages.flatMap((i) => pages[i]));
+      let widths;
+      if (t0) {
+        const sum = t0.widths.reduce((a, b) => a + b, 0) || 1;
+        widths = t0.widths.map((w) => Math.max(4, Math.round((w / sum) * TOTAL * Math.min(1, t0.frac || 1) * 10) / 10));
+        // A right-to-left sheet starts at the right, so its first column is the page's last.
+        if (rtlBook) widths.reverse();
+      } else widths = Array(8).fill(TOTAL / 8);
+      const setCols = () => { ws.columns = widths.map((w) => ({ width: w })); };
+      setCols();
+      const NC = () => widths.length;
+      const edge = (k) => widths.slice(0, k).reduce((a, b) => a + b, 0);
+      const colAt = (chars) => { let k = 0; while (k < NC() - 1 && edge(k + 1) <= chars + widths[k] * 0.3) k++; return k + 1; };
+      const need = (n) => { while (widths.length < n) widths.push(12); setCols(); };
+
+      let r = 1;
+      const fontOf = (pt, bold, rtl) => ({ name: font, size: Math.round((rtl ? pt + 1 : pt) * 2) / 2, bold: !!bold });
+      const richOf = (p, pt, rtl) => {
+        if (p.runs && !p.bold && p.runs.some((x) => x.bold) && p.runs.some((x) => !x.bold && x.text.trim())) {
+          return { richText: p.runs.filter((x) => x.text).map((x) => ({ text: x.text, font: fontOf(pt, x.bold, rtl) })) };
+        }
+        return null;
+      };
+      const fillOf = (hex) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + hex } });
+      const height = (row, pt, lines = 1) => { const h = Math.max(15, Math.ceil(pt * 1.35 * lines)); if (!row.height || row.height < h) row.height = h; };
+      const bullet = (s) => s.replace(BULLET, '• ');
+
+      const putPara = (p, startCol = 1, endCol = NC(), forceRight = false) => {
+        const size = sz(p.size);
+        const rtl = isRtl(p.text);
+        const text = bullet(p.text);
+        const row = ws.getRow(r);
+        const span = edge(endCol) - edge(startCol - 1);
+        const fits = text.length * (size.pt / 11) <= span * 1.05;
+        let col = startCol;
+        const al = { vertical: 'top', readingOrder: rtl ? 'rtl' : 'ltr' };
+        if (p.center && fits) { if (endCol > startCol) ws.mergeCells(r, startCol, r, endCol); al.horizontal = 'center'; }
+        else if ((p.right || forceRight) && fits && !rtl) { col = rtlBook ? startCol : endCol; al.horizontal = 'right'; }
+        else if (!fits) {
+          if (endCol > startCol) ws.mergeCells(r, startCol, r, endCol);
+          al.wrapText = true; al.horizontal = p.center ? 'center' : rtl ? 'right' : 'left';
+          height(row, size.pt, Math.ceil((text.length * (size.pt / 11)) / (span * 0.95)));
+        } else if (p.indent && !rtl) col = Math.min(endCol, startCol - 1 + colAt(p.indent / 5.25 + edge(startCol - 1)) - (startCol - 1));
+        const cell = row.getCell(col);
+        const rich = richOf({ ...p, runs: p.runs && p.runs.map((x, k) => (k ? x : { ...x, text: bullet(x.text) })) }, size.pt, rtl);
+        const num = !rich && asNumber(text);
+        cell.value = rich || (num ? num.v : text);
+        if (num) cell.numFmt = num.fmt;
+        cell.font = fontOf(size.pt, p.bold, rtl);
+        cell.alignment = al;
+        if (p.fill) for (let c = startCol; c <= endCol; c++) row.getCell(c).fill = fillOf(p.fill);
+        height(row, size.pt);
+        r++;
+      };
+
+      const putTable = (t, skipFirst) => {
+        let rows = t.rows; let fills = t.fills || [];
+        if (skipFirst) { rows = rows.slice(1); fills = fills.slice(1); }
+        const n = t.widths.length;
+        // Cells are kept left to right as on the page; a right-to-left sheet starts at the right.
+        if (rtlBook) rows = rows.map((row) => row.slice().reverse());
+        // Each column of the table starts at the sheet column nearest to where it starts on the page,
+        // so a small table beside a big one is not squeezed into the big one's narrow columns.
+        const tw = rtlBook ? t.widths.slice().reverse() : t.widths;
+        const tsum = tw.reduce((a, b) => a + b, 0) || 1;
+        let at = [1]; let acc = 0;
+        for (const w of tw) {
+          acc += w;
+          const chars = (acc / tsum) * TOTAL * Math.min(1, t.frac || 1);
+          let k = 1; while (k < NC() && Math.abs(edge(k + 1) - chars) < Math.abs(edge(k) - chars)) k++;
+          at.push(Math.max(k + 1, at[at.length - 1] + 1));
+        }
+        if (at[n] - 1 > NC()) { at = [...Array(n + 1).keys()].map((k) => k + 1); need(n); }
+        const last = at[n] - 1;
+        const thin = (c) => ({ style: 'thin', color: { argb: 'FF' + c } });
+        const sizeCell = (c) => (c.size ? sz(c.size).pt : 10);
+        rows.forEach((row, ri) => {
+          const xr = ws.getRow(r);
+          let tc = 0; let maxPt = 10;
+          for (const cell of row) {
+            const c0 = at[tc]; const c1 = at[Math.min(n, tc + cell.span)] - 1;
+            if (c1 > c0) ws.mergeCells(r, c0, r, c1);
+            const x = xr.getCell(c0);
+            const rtl = isRtl(cell.text || '');
+            const pt = sizeCell(cell); maxPt = Math.max(maxPt, pt);
+            const rich = richOf(cell, pt, rtl);
+            const num = !rich && asNumber(cell.text);
+            x.value = rich || (num ? num.v : (cell.text || '').trim());
+            if (num) x.numFmt = num.fmt;
+            x.font = fontOf(pt, cell.bold, rtl);
+            x.alignment = { vertical: 'top', wrapText: true, readingOrder: rtl ? 'rtl' : 'ltr', horizontal: num && !cell.align ? 'right' : (!rtl && cell.align) || (rtl ? 'right' : 'left') };
+            const fill = cell.fill || fills[ri];
+            for (let c = c0; c <= c1; c++) {
+              const y = xr.getCell(c);
+              if (fill) y.fill = fillOf(fill);
+              if (t.borders !== 'none') {
+                const box = t.borders === 'box';
+                const b = {};
+                if (!box || ri === 0) b.top = thin(box ? 'BFBFBF' : '808080');
+                if (!box || ri === rows.length - 1) b.bottom = thin(box ? 'BFBFBF' : '808080');
+                if (!box || c === 1) b.left = thin(box ? 'BFBFBF' : '808080');
+                if (!box || c === last) b.right = thin(box ? 'BFBFBF' : '808080');
+                y.border = b;
+              }
+            }
+            // Wrapped text: rows get taller when a cell's text is longer than its column.
+            const w = edge(c1) - edge(c0 - 1);
+            const len = (cell.text || '').length * (pt / 11);
+            height(xr, pt, Math.max(1, Math.ceil(len / Math.max(4, w * 0.95))));
+            tc += cell.span;
+          }
+          height(xr, maxPt);
+          r++;
+        });
+      };
+
+      // Blocks side by side (a logo beside an address): each block keeps its own column.
+      const putSide = (t) => {
+        const sum = t.widths.reduce((a, b) => a + b, 0) || 1;
+        let cells = t.rows[0]; let ws0 = t.widths;
+        if (rtlBook) { cells = cells.slice().reverse(); ws0 = ws0.slice().reverse(); }
+        const start = r; let end = r;
+        let acc = 0;
+        const spans = cells.map((cell, k) => {
+          const a = colAt(acc / sum * TOTAL * (t.frac || 1));
+          acc += ws0.slice(k, k + cell.span).reduce((x, y) => x + y, 0);
+          return a;
+        });
+        // Every block gets a column of its own, even when two would start in the same one.
+        for (let k = 1; k < spans.length; k++) spans[k] = Math.max(spans[k], spans[k - 1] + 1);
+        need(spans[spans.length - 1]);
+        cells.forEach((cell, k) => {
+          r = start;
+          const from = spans[k]; const to = k + 1 < spans.length ? Math.max(from, spans[k + 1] - 1) : NC();
+          for (const q of cell.paras || [{ text: cell.text || '', size: cell.size || 10, bold: cell.bold }]) putPara(q, from, to, false);
+          end = Math.max(end, r);
+        });
+        r = end;
+      };
+
+      let lastTable = null;
+      for (const [k, pi] of g.pages.entries()) {
+        for (const p of pages[pi]) {
+          if (p.type === 'table') {
+            if (p.borders === 'none' && p.rows.length === 1 && p.rows[0].some((c) => c.paras)) { putSide(p); continue; }
+            const cont = k > 0 && p === mainTable(pages[pi]) && lastTable && p.rows.length && lastTable.rows.length && rowText(p.rows[0]) === rowText(lastTable.rows[0]);
+            if (r > 1 && !(k > 0 && p === mainTable(pages[pi]))) r++;
+            putTable(p, cont);
+            lastTable = p;
+            r++;
+          } else if (p.type === 'image') {
+            if (!pictures) continue;
+            const kk = Math.min(1, 481.9 / p.w);
+            const wpx = p.w * kk * 1.333; const hpx = p.h * kk * 1.333;
+            let bin = ''; const u = p.data instanceof Uint8Array ? p.data : new Uint8Array(p.data);
+            for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+            const ext = p.ext === 'jpeg' ? 'jpeg' : 'png';
+            const id = wb.addImage({ base64: `data:image/${ext};base64,` + btoa(bin), extension: ext });
+            ws.addImage(id, { tl: { col: 0, row: r - 1 }, ext: { width: wpx, height: hpx }, editAs: 'oneCell' });
+            r += Math.ceil(hpx / 20) + 1;
+          } else if (p.type === 'block') {
+            for (const q of p.paras) putPara(q);
+          } else {
+            if (sz(p.size).heading && r > 1) r++;
+            putPara(p);
+          }
+        }
+        if (k < g.pages.length - 1 && !(pages[g.pages[k + 1]] && mainTable(pages[g.pages[k + 1]]))) r++;
+      }
+      if (r === 1) ws.getCell(1, 1).value = '';
+    }
+    const buf = await wb.xlsx.writeBuffer();
+    return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
   // ---------------------------------------------------------------- run
   async function run(items, ui) {
     const mode = val('read');
@@ -1703,6 +1946,7 @@
     const breaks = $('pageBreaks').checked;
     const pictures = !$('pictures') || $('pictures').checked;
     const font = $('font').value;
+    const excel = val('out') === 'excel';
     const ctx = { dpi, lang, ui, stop: false };
     const S = mode === 'text' ? 0 : slots();
     // A long scanned file can take many minutes on a slow computer: the visitor can stop and keep what is read.
@@ -1785,7 +2029,7 @@
           if (!p.length) empty++;
         }
         const base = FMKit.baseOf(it.file.name);
-        const blob = await buildDocx(kept, { breaks, font, title: base, ...hf });
+        const blob = excel ? await buildXlsx(kept, { font, title: base, pictures, ...hf }) : await buildDocx(kept, { breaks, font, title: base, ...hf });
         const bits = [];
         if (typed) bits.push(`${typed} page(s) with text`);
         if (scanned) bits.push(`${scanned} scanned page(s) read`);
@@ -1794,7 +2038,7 @@
         if (fixed) bits.push(`${fixed} page(s) re-read for clean text`);
         if (empty) bits.push(`${empty} with nothing to read`);
         if (kept.length < list.length) bits.push(`stopped: ${list.length - kept.length} page(s) not read`);
-        out.push({ name: FMKit.safeName(base + '.docx'), blob, folder: it.folder, note: bits.join(', '), noteKind: words && kept.length === list.length ? 'good' : 'warn', words });
+        out.push({ name: FMKit.safeName(base + (excel ? '.xlsx' : '.docx')), blob, folder: it.folder, note: bits.join(', '), noteKind: words && kept.length === list.length ? 'good' : 'warn', words });
         if (ctx.stop) break;
       }
     } finally {
@@ -1804,6 +2048,7 @@
     // Counted in the usage sheet, so slow or wrong runs can be traced to scanned files, broken text or size.
     const bucket = (x) => (x <= 1 ? String(x) : x <= 5 ? '2-5' : x <= 20 ? '6-20' : x <= 50 ? '21-50' : '50plus');
     FM.log('pdf2word-pages-' + bucket(pagesTotal));
+    if (excel) FM.log('pdf2word-excel');
     if (scanTotal) {
       FM.log('pdf2word-scanned-' + bucket(scanTotal));
       const per = scanMs / scanTotal / 1000;
@@ -1820,10 +2065,10 @@
   FMKit.init({
     key: 'pdf2word', accept: 'pdf', runLabel: 'Convert to Word', makes: null, busyTitle: 'Reading the pages…',
     run,
-    zipName: () => 'word',
+    zipName: () => (val('out') === 'excel' ? 'excel' : 'word'),
     doneText: (outs) => {
       const words = outs.reduce((s, x) => s + (x.words || 0), 0);
-      return words ? `About ${words.toLocaleString('en')} words. Open the file in Word, Google Docs or LibreOffice and edit it.` : 'No text was found. Try "Read every page" with the right language ticked.';
+      return words ? `About ${words.toLocaleString('en')} words. ${val('out') === 'excel' ? 'Open the file in Excel, Google Sheets or LibreOffice: tables are in real cells.' : 'Open the file in Word, Google Docs or LibreOffice and edit it.'}` : 'No text was found. Try "Read every page" with the right language ticked.';
     },
     estimate: async (items) => {
       const pages = items.reduce((s, it) => s + (it.pages || 0), 0);
@@ -1835,9 +2080,20 @@
     onOptions: () => {
       const scan = val('read') !== 'text';
       for (const id of ['langOpt', 'dpiOpt']) { const el = $(id); if (el) el.hidden = !scan; }
+      outLabel();
     },
   });
 
+  // Word or Excel: the button says which, and the Word-only page-break choice hides for Excel.
+  function outLabel() {
+    const excel = val('out') === 'excel';
+    const run = $('kitRun'); if (run) run.textContent = excel ? 'Convert to Excel' : 'Convert to Word';
+    const pb = $('pageBreaks'); if (pb && pb.closest('label')) pb.closest('label').hidden = excel;
+  }
+  // A link from the PDF to Excel page opens with Excel chosen.
+  if (/[?&]to=excel\b/.test(location.search)) { const r = document.querySelector('input[name="out"][value="excel"]'); if (r) r.checked = true; }
+  outLabel();
+
   // Exposed for the browser tests.
-  window.__pdf2word = { readScan, wordEm, strokeOf, scanAligned, groupLines, getWorker, cleanScan, findGrid, skewAngle, pixGray, cleanGray, rotateGray, fixVisualArabic, isRtl, buildDocx, readTextLayer, looksBroken, textBroken, imageCover };
+  window.__pdf2word = { readScan, wordEm, strokeOf, scanAligned, groupLines, getWorker, cleanScan, findGrid, skewAngle, pixGray, cleanGray, rotateGray, fixVisualArabic, isRtl, buildDocx, buildXlsx, asNumber, readTextLayer, looksBroken, textBroken, imageCover };
 })();

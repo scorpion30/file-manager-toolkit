@@ -1550,3 +1550,10 @@
 1549|Taranmış sayfalarda sütunlara hizalanmayan metin paragraf olarak çıkar; kalem izi veya mühür yine de harf olarak okunabilir. Metin içeren PDF’lerdeki resimler ve çizimler resim olarak kopyalanır; yalnızca metin için “Resimleri ve çizimleri kopyala” işaretini kaldırın. OCR bir harfi yanlış okuyabilir, bu yüzden adları ve sayıları kontrol edin. Parola korumalı PDF’lerin önce kilidi açılmalıdır. Uzun taranmış dosyalar zaman alır, çünkü okuma bilgisayarınızda yapılır.
 1550|Sayfa düzeninde düzenlenebilir metin alırsınız: başlıklar boyutunu korur, kalın kalın, normal metin normal kalır, listeler madde işaretlerini korur, tablolar gerçek Word tablolarına dönüşür (taranmış sayfalarda da), gri satırlar gölgelerini korur, yan yana bloklar ve sağdaki metin yerinde kalır, resimler kopyalanır, sayfa numaraları ve tekrarlanan başlıklar Word üst ve alt bilgisine taşınır. Yazı tipleri ve tam aralıklar kopyalanmaz.
 1551|Evet. Metin içeren PDF’lerde çizgili tablolar hücre hücre, birleştirilmiş hücreler dahil yeniden oluşturulur; çizgisiz tablolar sütunlara hizalanmış metinden bulunur. Taranmış sayfalar ve fotoğraflar da aynı şekilde çalışır: çizgili tablolar ve yalnızca gri satırları olan ya da hiç çizgisi olmayan tablolar (çoğu fatura gibi), sayfa biraz eğri olsa bile. Arapça tablolar sağdan sola sıralarını korur.
+1552|Farklı kaydet
+1553|Excel’e dönüştür
+1554|Dosyayı Excel, Google E-Tablolar veya LibreOffice’te açın: tablolar gerçek hücrelerde.
+1555|Word yerine Excel dosyası alabilir miyim?
+1556|Evet. “Farklı kaydet” altında Excel’i seçin. Her tablo, toplanabilen sayılarla birlikte gerçek Excel hücrelerine dönüşür, kalın yazı ve gri satırlar korunur, her tablonun üstündeki ve altındaki metin yerinde kalır. Ekstre gibi birkaç sayfaya yayılan uzun bir tablo tek sayfada devam eder. Taranmış sayfalar ve fotoğraflar da çalışır.
+1557|Her kutudan bir değer okur, bu yüzden her PDF bir satır verir. Banka ekstresi gibi çok satırlı uzun bir tablo için PDF’den Word’e aracını kullanıp Excel’i seçin: sayfadaki her tablo gerçek hücrelerde çıkar.
+1558|Tablonun tamamı Excel’e →

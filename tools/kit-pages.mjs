@@ -285,6 +285,7 @@ const PAGES = [
     h1: 'PDF to Word', sub: 'Editable Word files from your PDFs, scanned ones too. Arabic stays right-to-left.',
     pick: 'Select PDF files', runLabel: 'Convert to Word', sort: true,
     options: [
+      opt('Save as', seg('out', [['word', 'Word', '.docx', true], ['excel', 'Excel', '.xlsx']])),
       opt('Read', seg('read', [['auto', 'Automatic', 'text or scan', true], ['ocr', 'Read every page', 'scanned'], ['text', 'Text only', 'fast']], { wrap: true })),
       opt('Languages in the document', `<div class="row2">
         <label class="check"><input type="checkbox" name="lang" value="ara" checked> Arabic</label>
@@ -313,6 +314,7 @@ const PAGES = [
       ['Can it convert scanned PDFs?', 'Yes. Pages without text are read with OCR. Clear scans at 300 DPI give the best result. Check names and numbers after converting, as OCR can misread a letter.'],
       ['Will it look exactly like the PDF?', 'You get editable text laid out like the page: headings keep their size, bold stays bold and normal text stays normal, lists keep their bullets, tables become real Word tables (in scanned pages too), grey rows keep their shading, blocks side by side and text on the right stay where they are, pictures are copied, and page numbers and repeated page titles move to the Word header and footer. Fonts and exact spacing are not copied.'],
       ['Can it turn a PDF table into a Word table?', 'Yes. In typed PDFs, tables with lines are rebuilt cell by cell, joined cells included, and tables without lines are found from text that sits in columns. Scanned pages and photos work the same way: tables with ruled lines, and tables with only grey rows or no lines at all (like most invoices), even when the page is a little crooked. Arabic tables keep their right-to-left order.'],
+      ['Can I get an Excel file instead of Word?', 'Yes. Choose Excel under “Save as”. Every table becomes real Excel cells, numbers you can add up included, bold and grey rows stay, and the text above and below each table keeps its place. A long table that runs over several pages, like a statement, carries on in one sheet. Scanned pages and photos work too.'],
       ['Are my files uploaded?', 'No. Everything runs on your own computer, so private documents stay with you. There is no page or file limit.'],
       ["Why does Arabic text come out reversed when I convert a PDF to Word?", "Many Arabic PDFs store the letters in drawing order, not reading order, so most converters give reversed words, \"لا\" turned into \"ال\" and numbers on the wrong side. This tool puts the text back in reading order, and re-reads the page with OCR when the text inside the PDF is damaged."],
       ["Is it really free? Is there a watermark or a limit?", "Yes, it is free with no sign-up, no watermark and no limit on pages or files."],
