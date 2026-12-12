@@ -69,6 +69,7 @@ How anyone can check that nothing is uploaded: open a tool, open the browser Dev
 
 - [Percentage Calculator](https://filemanagertoolkit.com/percentage-calculator.html): X% of Y, what percent, increase, decrease and discounts. Answers as you type.
 - [VAT Calculator](https://filemanagertoolkit.com/vat-calculator.html): Add VAT to a price or take it out. 5%, 14%, 15% or any rate.
+- [Money Planner](https://filemanagertoolkit.com/money-planner.html): Split your salary into spending, saving and investing. Click any part to break it down.
 - [Square Footage Calculator](https://filemanagertoolkit.com/square-footage-calculator.html): Rooms, L-shapes, triangles and circles in feet and inches. Waste, boxes and cost.
 - [Concrete Calculator](https://filemanagertoolkit.com/concrete-calculator.html): Slabs, footings, columns and stairs in one order. Yards, bags and waste.
 - [Roof Pitch Calculator](https://filemanagertoolkit.com/roof-pitch-calculator.html): Pitch, angle, rafter length with and without overhang, squares and bundles.

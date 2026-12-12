@@ -257,6 +257,14 @@ const PAGES = [
     },
   },
   {
+    file: 'money-planner.html', cat: 'qa',
+    en: { title: `Money Planner: Salary Budget, Savings and Investments | ${BRAND}`, name: 'Money Planner', pitch: 'Your salary split into spending, saving and investing' },
+    ar: {
+      title: `مخطط الفلوس: ميزانية المرتب والتوفير والاستثمار | ${BRAND}`, name: 'مخطط الفلوس', pitch: 'مرتبك متقسم على المصاريف والتوفير والاستثمار',
+      desc: 'قسّم مرتبك الشهري على المصاريف والتوفير والاستثمار، وادخل جوه كل بند: دهب، أسهم، كريبتو وغيرهم. دايرة ملونة وExcel وPDF. مجاني ومن غير تسجيل.',
+    },
+  },
+  {
     file: 'vat-calculator.html', cat: 'qa',
     en: { title: `VAT Calculator: Add or Remove VAT, 5%, 14%, 15% | ${BRAND}`, name: 'VAT Calculator', pitch: 'Add VAT or take it out, any rate' },
     ar: {

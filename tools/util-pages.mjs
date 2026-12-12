@@ -154,6 +154,36 @@ function percentBody() {
     <p class="hint pc-hint">Click a result to copy it.</p>`;
 }
 
+
+function plannerBody() {
+  const cur = [['AED', 'AED'], ['SAR', 'SAR'], ['EGP', 'EGP'], ['KWD', 'KWD'], ['QAR', 'QAR'], ['OMR', 'OMR'], ['BHD', 'BHD'], ['JOD', 'JOD'], ['USD', 'USD'], ['EUR', 'EUR'], ['GBP', 'GBP']];
+  return `${calcNav('money-planner.html')}
+    <section class="panel util-box mp" id="mp">
+      <div class="mp-top">
+        <label class="mp-inc"><span>Monthly income</span><input type="text" inputmode="decimal" id="mpIncome" dir="ltr" value="15000" aria-label="Monthly income"></label>
+        <label class="mp-cur"><span>Currency</span><select id="mpCur">${cur.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+        <div class="mp-tools">
+          <button type="button" class="btn" id="mpXlsx">Download Excel</button>
+          <button type="button" class="btn" id="mpPdf">Download PDF</button>
+          <button type="button" class="btn ghost" id="mpUndo">Undo</button>
+          <button type="button" class="btn ghost" id="mpReset">Start again</button>
+        </div>
+      </div>
+      <div class="mp-cards" id="mpCards"></div>
+      <nav class="mp-path" id="mpPath" aria-label="Where you are"></nav>
+      <div class="mp-main">
+        <div class="mp-chart"><svg id="mpDonut" viewBox="0 0 240 240" role="img" aria-label="Your money plan as a circle"></svg><p class="hint">Click a colour to open its breakdown.</p></div>
+        <div class="mp-list">
+          <div class="mp-head"><span></span><span>Name</span><span>Amount</span><span>Share</span><span></span></div>
+          <div id="mpRows"></div>
+          <button type="button" class="btn mp-add" id="mpAdd">+ Add item</button>
+          <p class="mp-check" id="mpCheck" role="status"></p>
+        </div>
+      </div>
+      <p class="mp-saved" id="mpSaved">Your plan is saved on this device only.</p>
+    </section>`;
+}
+
 function vatBody(rate = '5') {
   const rates = [['5', 'UAE, Oman'], ['10', 'Bahrain'], ['14', 'Egypt'], ['15', 'Saudi Arabia'], ['16', 'Jordan'], ['20', 'UK, Morocco']];
   const res = (id, l) => `<button type="button" class="vat-res" id="${id}" data-copy=""><span>${l}</span><b dir="ltr" translate="no">0.00</b></button>`;
@@ -810,6 +840,19 @@ const PAGES = [
       ['How do I add VAT to a price?', 'Multiply by 1 + rate ÷ 100. With 5% VAT, 1,000 becomes 1,000 × 1.05 = 1,050.'],
       ['How do I take VAT out of a price that includes it?', 'Divide by 1 + rate ÷ 100. A total of 1,050 with 5% VAT is 1,050 ÷ 1.05 = 1,000 before VAT, so the VAT is 50.'],
       ['What are the VAT rates in the Arab countries?', 'UAE and Oman 5%, Bahrain 10%, Egypt 14%, Saudi Arabia 15%, Jordan 16% (sales tax). Kuwait and Qatar have no VAT yet. Check with your tax office for special rates.'],
+    ],
+  },
+  {
+    file: 'money-planner.html', script: 'planner.js', cat: 'calc', icon: 'wallet',
+    title: 'Money Planner: Salary Budget, Savings and Investments | File Manager Toolkit',
+    desc: 'Split your monthly salary into spending, saving and investing, then break each part down: gold, stocks, crypto and more. Colourful chart, Excel and PDF. Free, no sign-up.',
+    h1: 'Money Planner', sub: 'Split your salary into spending, saving and investing. Click any part to break it down.',
+    body: plannerBody(),
+    howto: ['<b>Type your monthly income</b> and pick your currency.', '<b>Change the items and amounts</b>, add new ones or delete them. The circle and the shares update as you type.', '<b>Click a colour or a name</b> to open its own breakdown, for example Investments into gold, stocks and crypto. Go back with the path on top.', '<b>Download Excel or PDF</b> when you are done. Your plan stays on this device for next time.'],
+    faq: [
+      ['Is my money data uploaded?', 'No. Your plan is kept in your browser on this device. Nothing is sent to us.'],
+      ['Can I break an item into smaller parts?', 'Yes. Click any item and add parts inside it, as many levels as you like. The item then shows the total of its parts.'],
+      ['Does it tell me what to invest in?', 'No. It is a planner to write down and see your own plan. It does not give financial advice.'],
     ],
   },
   {

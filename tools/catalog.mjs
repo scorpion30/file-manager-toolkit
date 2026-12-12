@@ -58,6 +58,7 @@ const I = {
   volume: '<path d="M7 3h10M8 3v4l-3 5v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8l-3-5V3"/><path d="M5 14h14"/>',
   hijri: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M14.5 13.5a3 3 0 1 0 1 4.5 2.4 2.4 0 0 1-1-4.5Z"/>',
   calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h4"/>',
+  wallet: '<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1Z"/><path d="M4 7V6a2 2 0 0 1 2-2h9v3"/><path d="M15 13.5h2"/>',
   percent: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
   vat: '<path d="M4 4h16v16l-2.5-1.5L15 20l-3-1.5L9 20l-2.5-1.5L4 20Z"/><path d="M15 8.5 9 14.5"/><circle cx="9.5" cy="9" r="1"/><circle cx="14.5" cy="14" r="1"/>',
   password: '<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/><path d="M8 15.5h.01M12 15.5h.01M16 15.5h.01"/>',
@@ -120,6 +121,7 @@ export const TOOLS = [
   { href: 'hijri-converter.html', hidden: true, cat: 'units', icon: 'hijri', name: 'Hijri Date Converter', desc: 'Hijri to Gregorian and back, and today’s date in both calendars.' },
   { href: 'percentage-calculator.html', cat: 'calc', icon: 'percent', name: 'Percentage Calculator', desc: 'X% of Y, what percent, increase, decrease and discounts. Answers as you type.' },
   { href: 'vat-calculator.html', cat: 'calc', icon: 'vat', name: 'VAT Calculator', desc: 'Add VAT to a price or take it out. 5%, 14%, 15% or any rate.' },
+  { href: 'money-planner.html', cat: 'calc', icon: 'wallet', name: 'Money Planner', desc: 'Split your salary into spending, saving and investing. Click any part to break it down.' },
   { href: 'square-footage-calculator.html', cat: 'calc', icon: 'sqft', name: 'Square Footage Calculator', desc: 'Rooms, L-shapes, triangles and circles in feet and inches. Waste, boxes and cost.' },
   { href: 'concrete-calculator.html', cat: 'calc', icon: 'concrete', name: 'Concrete Calculator', desc: 'Slabs, footings, columns and stairs in one order. Yards, bags and waste.' },
   { href: 'roof-pitch-calculator.html', cat: 'calc', icon: 'roof', name: 'Roof Pitch Calculator', desc: 'Pitch, angle, rafter length with and without overhang, squares and bundles.' },
@@ -151,8 +153,8 @@ export const byHref = (href) => TOOLS.find((t) => t.href === href);
 // items: [page, short tab name]. also: other pages that show a tab as the current one (country VAT pages).
 export const CALC_GROUPS = [
   {
-    key: 'money', name: 'Business & Money', desc: 'Prices, VAT, discounts and percentages.',
-    items: [['vat-calculator.html', 'VAT'], ['percentage-calculator.html', 'Percentage']],
+    key: 'money', name: 'Business & Money', desc: 'Prices, VAT, percentages and your monthly money plan.',
+    items: [['vat-calculator.html', 'VAT'], ['percentage-calculator.html', 'Percentage'], ['money-planner.html', 'Money planner']],
     also: { 'vat-calculator-uae.html': 'vat-calculator.html', 'vat-calculator-saudi.html': 'vat-calculator.html', 'vat-calculator-egypt.html': 'vat-calculator.html' },
   },
   {
