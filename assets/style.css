@@ -2498,7 +2498,7 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .pp-bar.over { outline: 2px solid #e04848; outline-offset: 1px; }
 .pp-bar.late { background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(224,72,72,.25) 5px 9px); }
 .pp-today { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #e04848; z-index: 1; pointer-events: none; }
-.pp-row { --c: var(--accent); display: grid; grid-template-columns: 22px minmax(140px, 1.6fr) repeat(2, minmax(80px, 1fr)) 140px 64px 64px 48px 215px; gap: 8px; align-items: end; padding: 8px; border-radius: 10px; border-inline-start: 4px solid var(--c); background: color-mix(in srgb, var(--c) 5%, var(--surface)); margin-bottom: 6px; }
+.pp-row { --c: var(--accent); display: grid; grid-template-columns: 22px minmax(140px, 1.6fr) repeat(2, minmax(80px, 1fr)) 132px 58px 58px 76px 215px; gap: 8px; align-items: end; padding: 8px; border-radius: 10px; border-inline-start: 4px solid var(--c); background: color-mix(in srgb, var(--c) 5%, var(--surface)); margin-bottom: 6px; }
 .pp-row.hl { background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
 .pp-row.over { box-shadow: inset 0 0 0 1px #e04848; }
 .pp-row label { display: grid; gap: 2px; font-size: 11px; color: var(--muted); font-weight: 600; }
@@ -2514,7 +2514,7 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
   .pp-row { grid-template-columns: 22px repeat(2, minmax(0, 1fr)); }
   .pp-row .pp-name { grid-column: 2 / 4; }
   .pp-row label { grid-column: auto; }
-  .pp-share { text-align: start; }
+  .pp-sharebox { justify-content: flex-start; }
   .pp-row .mp-acts { grid-column: 2 / 4; justify-content: flex-end; }
   .pp-g-row { grid-template-columns: 96px minmax(0, 1fr); }
   .pp-pname input { width: 100%; }
@@ -2548,7 +2548,7 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
   .pp-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pp-row .mp-sw { display: none; }
   .pp-row .pp-name { grid-column: 1 / -1; }
-  .pp-row .pp-share { grid-column: 1; padding-bottom: 6px; }
+  .pp-row .pp-sharebox { grid-column: 1; padding-bottom: 6px; }
   .pp-row .mp-acts { grid-column: 2; }
 }
 @media (max-width: 560px) { .pp-months span:nth-child(even) { display: none; } }
@@ -2591,3 +2591,24 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .mp-head { font-size: 13px; }
 .mp-hb { font: 800 15px Manrope, sans-serif; fill: var(--text); }
 @media print { #mpPrint .mp-hb, #ppPrint .mp-hb { fill: #1f2937; } #mpPrint svg, #ppPrint svg { color: #1f2937; } }
+
+/* Project Planner: round arrow opens a row's parts under it; VE editable in the log */
+.pp-sharebox { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 4px; }
+.pp-sharebox .pp-share { padding-bottom: 0; }
+.pp-exp, .pp-exp-sp { flex: 0 0 26px; width: 26px; height: 26px; }
+.pp-exp { display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--c) 55%, var(--border)); background: var(--surface); color: var(--c); cursor: pointer; transition: transform .15s, background .15s; }
+.pp-exp svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.pp-exp:hover { background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
+.pp-exp.on { background: var(--c); color: #fff; border-color: var(--c); }
+.pp-exp.on svg { transform: rotate(180deg); }
+.pp-subs { display: grid; gap: 6px; margin: -2px 0 4px; padding-inline-start: 18px; border-inline-start: 2px dashed color-mix(in srgb, var(--c) 45%, transparent); margin-inline-start: 12px; }
+.pp-row.sub { background: color-mix(in srgb, var(--c) 6%, var(--surface)); }
+@media (min-width: 901px) { .pp-row.sub { grid-template-columns: 22px minmax(90px, 1.6fr) repeat(2, minmax(64px, 1fr)) 138px 50px 50px 76px max-content; gap: 6px; } .pp-row.sub .mp-acts { flex-wrap: nowrap; } }
+button.pp-ve-tag { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+button.pp-ve-tag:hover { box-shadow: inset 0 0 0 1px #3c9a3c; }
+.pp-velog td input, .pp-velog td select { width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.pp-velog td:nth-child(3) { width: 130px; } .pp-velog td:nth-child(4) { width: 130px; }
+.pp-velog tbody tr { cursor: default; }
+.pp-velog select.pp-st { font-weight: 700; }
+@media print { .pp-exp, .pp-exp-sp { display: none; } }
+@media (max-width: 760px) { .pp-subs { padding-inline-start: 8px; margin-inline-start: 4px; } }

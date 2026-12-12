@@ -79,6 +79,7 @@
   let path = [];
   const undo = [];
   const veOpen = new Set();
+  const expOpen = new Set(); // rows opened in place with the round arrow, to show their parts under them
 
   // ---------- numbers ----------
   const num = (v) => { const n = parseFloat(String(v).replace(/[,\s]/g, '')); return isFinite(n) && n > 0 ? n : 0; };
@@ -335,10 +336,19 @@
     $('ppDonut').innerHTML = donutSvg(h);
     $('ppGantt').innerHTML = ganttHtml(h);
     const B = sum(h.node || root(), 'budget');
-    if (!keepRows) $('ppRows').innerHTML = h.list.length ? h.list.map((n, i) => {
-      const c = colorOf(h.list, i, h.color), parts = n.kids.length, b = sum(n, 'budget'), sp = sum(n, 'spent');
+    if (!keepRows) $('ppRows').innerHTML = h.list.length ? rowsHtml(h.list, h.color, 0)
+      : `<p class="mp-empty">${esc(T(h.node ? 'Split this item into tasks, for example survey, excavation and backfill.' : 'Add your first trade.'))}</p>`;
+    $('ppAdd').textContent = h.node ? `+ ${T('Add item')}` : `+ ${T('Add section')}`;
+    veLog();
+  }
+  // one row, then (when opened with the round arrow) its parts under it, one level deeper
+  function rowsHtml(list, pc, depth) {
+    const B = list.reduce((s, x) => s + sum(x, 'budget'), 0);
+    return list.map((n, i) => {
+      const c = colorOf(list, i, pc), parts = n.kids.length, b = sum(n, 'budget'), sp = sum(n, 'spent'), ex = parts && expOpen.has(n.id);
       const ro = parts ? ` readonly title="${esc(T('Total of its parts'))}"` : '';
-      return `<div class="pp-row${sp > b && b > 0 ? ' over' : ''}" data-id="${n.id}" style="--c:${c}">
+      const arrow = parts ? `<button type="button" class="pp-exp${ex ? ' on' : ''}" data-exp="${n.id}" aria-expanded="${ex ? 'true' : 'false'}" title="${esc(T(ex ? 'Hide its parts' : 'Show its parts here'))}" aria-label="${esc(T(ex ? 'Hide its parts' : 'Show its parts here'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>` : '<span class="pp-exp-sp"></span>';
+      return `<div class="pp-row${sp > b && b > 0 ? ' over' : ''}${depth ? ' sub' : ''}" data-id="${n.id}" style="--c:${c};--d:${depth}">
         <label class="mp-sw" title="${esc(T('Change colour'))}"><input type="color" value="${/^#/.test(c) ? c : '#888888'}" data-k="color" aria-label="${esc(T('Change colour'))}"></label>
         <input type="text" class="pp-name" value="${esc(n.name)}" data-k="name" aria-label="${esc(T('Name'))}">
         <label><span>${esc(T('Budget'))}</span><input type="text" inputmode="decimal" dir="ltr" value="${parts ? money(b) : (n.budget ?? '')}" data-k="budget"${ro}></label>
@@ -346,18 +356,22 @@
         <label><span>${esc(T('Start'))}</span><input type="date" value="${startOf(n)}" data-k="start"${parts ? ' readonly' : ''}></label>
         <label><span>${esc(T('Days'))}</span><input type="number" min="1" dir="ltr" value="${parts ? diff(startOf(n), endOf(n)) || '' : (n.days ?? '')}" data-k="days"${ro}></label>
         <label><span>${esc(T('Done'))}</span><input type="number" min="0" max="100" dir="ltr" value="${Math.round(progOf(n))}" data-k="progress"${ro}></label>
-        <span class="pp-share" dir="ltr" title="${esc(T('Share of the budget'))}">${pctTxt(B ? b / B * 100 : 0)}</span>
+        <span class="pp-sharebox">${arrow}<span class="pp-share" dir="ltr" title="${esc(T(depth ? 'Share of the item above' : 'Share of the budget'))}">${pctTxt(B ? b / B * 100 : 0)}</span></span>
         <span class="mp-acts">${veBtn(n)}<button type="button" class="mp-open" data-open="${n.id}">${parts ? `${parts} ${esc(T(parts === 1 ? 'part' : 'parts'))}` : esc(T('Break down'))} ›</button><button type="button" class="mp-del" data-del="${n.id}" aria-label="${esc(T('Delete'))}" title="${esc(T('Delete'))}">×</button></span>
         ${!parts && veOpen.has(n.id) ? vePanel(n) : ''}
-      </div>`;
-    }).join('') : `<p class="mp-empty">${esc(T(h.node ? 'Split this item into tasks, for example survey, excavation and backfill.' : 'Add your first trade.'))}</p>`;
-    $('ppAdd').textContent = h.node ? `+ ${T('Add item')}` : `+ ${T('Add section')}`;
-    veLog();
+      </div>${ex ? `<div class="pp-subs" style="--c:${c}">${rowsHtml(n.kids, c, depth + 1)}</div>` : ''}`;
+    }).join('');
+  }
+  // open every row down to the items that carry VE, with their VE boxes, without leaving this page
+  function showVe(id) {
+    const f = find(id); if (!f) return;
+    for (const x of veList(f.n.kids, [f.n])) { x.t.slice(0, -1).forEach((y) => expOpen.add(y.id)); veOpen.add(x.n.id); }
+    render();
   }
   function veBtn(n) {
     if (n.kids.length) {
       const ap = veSum(n, 'approved'), pr = veSum(n, 'proposed');
-      return ap || pr ? `<span class="pp-ve-tag" title="${esc(T('Value engineering'))}">VE ${money(ap || pr)}</span>` : '';
+      return ap || pr ? `<button type="button" class="pp-ve-tag" data-vetag="${n.id}" title="${esc(T('Edit its value engineering here'))}">VE ${money(ap || pr)}</button>` : '';
     }
     const v = num(n.ve), st = n.veStatus || 'proposed';
     return `<button type="button" class="pp-ve-btn${v ? ' has ' + st : ''}${veOpen.has(n.id) ? ' on' : ''}" data-ve="${n.id}" title="${esc(T('Value engineering'))}">VE${v ? ' ' + money(v) : ''}</button>`;
@@ -372,14 +386,17 @@
     </div>`;
   }
   function veLog() {
-    const L = veList(), r = root(), o = origOf(r);
-    if (!L.length) { $('ppVeLog').innerHTML = ''; return; }
+    const L = veList(), r = root(), o = origOf(r), el = $('ppVeLog');
+    if (!L.length) { if (!el.contains(document.activeElement)) el.innerHTML = ''; return; }
     const tot = (st) => L.filter((x) => (x.n.veStatus || 'proposed') === st).reduce((a, x) => a + num(x.n.ve), 0);
-    $('ppVeLog').innerHTML = `<h3>${esc(T('Value engineering log'))}</h3>
-      <div class="pp-ve-sum">${VE_ST.map((st) => `<span class="${st}"><b dir="ltr">${money(tot(st))}</b> ${esc(T(st[0].toUpperCase() + st.slice(1)))}</span>`).join('')}<span><b dir="ltr">${pctTxt(o ? tot('approved') / o * 100 : 0)}</b> ${esc(T('of the original cost'))}</span></div>
+    const sums = `${VE_ST.map((st) => `<span class="${st}"><b dir="ltr">${money(tot(st))}</b> ${esc(T(st[0].toUpperCase() + st.slice(1)))}</span>`).join('')}<span><b dir="ltr">${pctTxt(o ? tot('approved') / o * 100 : 0)}</b> ${esc(T('of the original cost'))}</span>`;
+    // typing in the log: only the totals change, so the box being typed in is not rebuilt
+    if (el.contains(document.activeElement) && el.querySelector('.pp-ve-sum')) { el.querySelector('.pp-ve-sum').innerHTML = sums; return; }
+    el.innerHTML = `<h3>${esc(T('Value engineering log'))}</h3>
+      <div class="pp-ve-sum">${sums}</div>
       <table><thead><tr><th>${esc(T('Section › item'))}</th><th>${esc(T('What changed'))}</th><th>${esc(T('Saving'))}</th><th>${esc(T('Status'))}</th></tr></thead><tbody>${L.map((x) => {
         const st = x.n.veStatus || 'proposed';
-        return `<tr data-go="${x.n.id}"><td><button type="button" data-go="${x.n.id}">${x.t.map((y) => esc(y.name)).join(' › ')}</button></td><td>${esc(x.n.veNote || '')}</td><td dir="ltr">${money(num(x.n.ve))}</td><td><span class="pp-st ${st}">${esc(T(st[0].toUpperCase() + st.slice(1)))}</span></td></tr>`;
+        return `<tr data-vid="${x.n.id}"><td><button type="button" data-go="${x.n.id}">${x.t.map((y) => esc(y.name)).join(' › ')}</button></td><td><input type="text" value="${esc(x.n.veNote || '')}" data-k="veNote" aria-label="${esc(T('What changed'))}"></td><td><input type="text" inputmode="decimal" dir="ltr" value="${x.n.ve ?? ''}" data-k="ve" aria-label="${esc(T('Saving'))}"></td><td><select class="pp-st ${st}" data-k="veStatus" aria-label="${esc(T('Status'))}">${VE_ST.map((y) => `<option value="${y}"${y === st ? ' selected' : ''}>${esc(T(y[0].toUpperCase() + y.slice(1)))}</option>`).join('')}</select></td></tr>`;
       }).join('')}</tbody></table>`;
   }
   function goTo(id) {
@@ -396,8 +413,14 @@
     const B = sum(h.node || root(), 'budget');
     box.querySelectorAll('.pp-row').forEach((r) => {
       const f = find(r.dataset.id); if (!f) return;
-      const b = sum(f.n, 'budget'), sp = sum(f.n, 'spent');
-      r.querySelector('.pp-share').textContent = pctTxt(B ? b / B * 100 : 0);
+      const b = sum(f.n, 'budget'), sp = sum(f.n, 'spent'), PB = r.classList.contains('sub') ? f.list.reduce((s, x) => s + sum(x, 'budget'), 0) : B;
+      r.querySelector('.pp-share').textContent = pctTxt(PB ? b / PB * 100 : 0);
+      if (f.n.kids.length) { // totals of a row whose parts are being edited under it
+        const v = { budget: money(b), spent: money(sp), start: startOf(f.n), days: diff(startOf(f.n), endOf(f.n)) || '', progress: Math.round(progOf(f.n)) };
+        r.querySelectorAll('input[data-k]').forEach((i) => { if (i.dataset.k in v && i !== document.activeElement) i.value = v[i.dataset.k]; });
+        const tag = r.querySelector('.pp-ve-tag'), html = veBtn(f.n); // appears, changes or goes with the VE of its parts
+        if (tag) tag.outerHTML = html; else if (html) r.querySelector('.mp-acts').insertAdjacentHTML('afterbegin', html);
+      }
       r.classList.toggle('over', sp > b && b > 0);
       const vb = r.querySelector('.pp-ve-btn');
       if (vb) { const v = num(f.n.ve); vb.textContent = 'VE' + (v ? ' ' + money(v) : ''); vb.className = `pp-ve-btn${v ? ' has ' + (f.n.veStatus || 'proposed') : ''}${veOpen.has(f.n.id) ? ' on' : ''}`; }
@@ -413,10 +436,17 @@
   }
 
   // ---------- events ----------
-  box.addEventListener('focusin', (e) => { if (e.target.matches('.pp-row input, .pp-row select, #ppName')) snap(); });
+  box.addEventListener('focusin', (e) => { if (e.target.matches('.pp-row input, .pp-row select, #ppName, #ppVeLog input, #ppVeLog select')) snap(); });
   box.addEventListener('input', (e) => {
     const t = e.target;
     if (t.id === 'ppName') { S.name = t.value; save(); return; }
+    const lr = t.closest('tr[data-vid]');
+    if (lr) { // editing in the VE log
+      const g = find(lr.dataset.vid); if (!g) return;
+      g.n[t.dataset.k] = t.value; if (t.dataset.k === 'veStatus') t.className = 'pp-st ' + t.value;
+      const pi = box.querySelector(`.pp-row[data-id="${g.n.id}"] .pp-ve [data-k="${t.dataset.k}"]`); if (pi) pi.value = t.value;
+      save(); return update();
+    }
     const row = t.closest('.pp-row'); if (!row) return;
     const f = find(row.dataset.id); if (!f) return;
     const k = t.dataset.k;
@@ -430,12 +460,16 @@
   box.addEventListener('change', (e) => {
     if (e.target.id === 'ppCur') { snap(); S.cur = e.target.value; save(); render(); }
     else if (e.target.matches('.pp-name, #ppName')) render(true); // keep the rows so a click on the next box is not lost
+    else if (e.target.closest('#ppVeLog')) setTimeout(() => { if (!$('ppVeLog').contains(document.activeElement)) veLog(); });
   });
   box.addEventListener('click', (e) => {
-    const t = e.target.closest('button, .mp-sl, .pp-bar, tr[data-go]');
+    if (e.target.closest('#ppVeLog input, #ppVeLog select')) return;
+    const t = e.target.closest('button, .mp-sl, .pp-bar');
     if (!t) return;
     if (t.dataset.chart) { S.chart = t.dataset.chart; save(); box.querySelectorAll('[data-chart]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); $('ppDonut').innerHTML = donutSvg(here()); log('pp-chart-' + S.chart); return; }
     if (t.dataset.go) return goTo(t.dataset.go);
+    if (t.dataset.exp) { expOpen.has(t.dataset.exp) ? expOpen.delete(t.dataset.exp) : expOpen.add(t.dataset.exp); render(); log('pp-expand'); return; }
+    if (t.dataset.vetag) { showVe(t.dataset.vetag); log('pp-ve-here'); return; }
     if (t.dataset.ve) { veOpen.has(t.dataset.ve) ? veOpen.delete(t.dataset.ve) : veOpen.add(t.dataset.ve); render(); const i = box.querySelector(`.pp-row[data-id="${t.dataset.ve}"] [data-k=ve]`); if (i) i.focus(); log('pp-ve'); return; }
     if (t.dataset.open) return open(t.dataset.open);
     if (t.classList.contains('mp-sl')) return open(t.dataset.id);
