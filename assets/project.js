@@ -173,26 +173,107 @@
     return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
   }
   function donutSvg(h, hl) {
-    const sl = h.list.map((n, i) => ({ n, v: sum(n, 'budget'), c: colorOf(h.list, i, h.color) })).filter((x) => x.v > 0);
-    const whole = sl.reduce((s, x) => s + x.v, 0);
-    let a = 0, out = '';
-    if (!sl.length) out += '<circle cx="120" cy="120" r="86" fill="none" stroke="#c3c8d2" stroke-width="34" stroke-dasharray="4 6"/>';
-    for (const x of sl) {
-      const b = a + (2 * Math.PI * x.v) / whole, gap = sl.length > 1 ? 0.012 : 0;
-      const w = hl === x.n.id ? 42 : 34, over = sum(x.n, 'spent') > x.v;
-      const tip = `${esc(x.n.name)}: ${money(x.v)} (${pctTxt(x.v / whole * 100)})${over ? ' · ' + esc(T('Over budget')) : ''}`;
+    const items = h.list.map((n, i) => { const v = sum(n, 'budget'); return { id: n.id, name: n.name, v, c: colorOf(h.list, i, h.color), over: sum(n, 'spent') > v && v > 0 }; });
+    const node = h.node || root();
+    return chartSvg(S.chart || 'donut', items, 0, [money(sum(node, 'budget')), `${S.cur} · ${T('budget')}`, `${T('spent')} ${money(sum(node, 'spent'))}`], hl);
+  }
+  // ---------- charts: the user picks donut, pie, bars, columns or blocks; every shape opens its item ----------
+  const CHARTS = [['donut', 'Donut'], ['pie', 'Pie'], ['bars', 'Bars'], ['columns', 'Columns'], ['treemap', 'Blocks']];
+  const CH_ICON = {
+    donut: '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="4"/>',
+    pie: '<path d="M11 3.5a8.5 8.5 0 1 0 9.5 9.5H11z" fill="currentColor"/><path d="M13 1.5V11h9.5A9.5 9.5 0 0 0 13 1.5z" fill="currentColor" opacity=".55"/>',
+    bars: '<rect x="3" y="4" width="17" height="4" rx="1" fill="currentColor"/><rect x="3" y="10" width="12" height="4" rx="1" fill="currentColor" opacity=".75"/><rect x="3" y="16" width="7" height="4" rx="1" fill="currentColor" opacity=".55"/>',
+    columns: '<rect x="4" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="10" y="9" width="4" height="11" rx="1" fill="currentColor" opacity=".75"/><rect x="16" y="14" width="4" height="6" rx="1" fill="currentColor" opacity=".55"/>',
+    treemap: '<rect x="3" y="3" width="10" height="18" rx="1.5" fill="currentColor"/><rect x="15" y="3" width="6" height="10" rx="1.5" fill="currentColor" opacity=".7"/><rect x="15" y="15" width="6" height="6" rx="1.5" fill="currentColor" opacity=".45"/>',
+  };
+  const chartPicker = (cur) => `<div class="mp-charts" role="group" aria-label="${esc(T('Chart type'))}">${CHARTS.map(([k, l]) => `<button type="button" data-chart="${k}" class="${k === cur ? 'on' : ''}" title="${esc(T(l))}" aria-label="${esc(T(l))}" aria-pressed="${k === cur}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${CH_ICON[k]}</svg></button>`).join('')}</div>`;
+  // items: [{id, name, v, c, over}] · whole: what 100 % is · ctr: [big number, line, line] · hl: id to highlight
+  function chartSvg(type, items, whole, ctr, hl) {
+    const live = items.filter((x) => x.v > 0);
+    const W = whole || live.reduce((s, x) => s + x.v, 0) || 1;
+    const cls = (x, k = '') => (x.id ? ` data-id="${x.id}" class="mp-sl ${k}${hl === x.id ? ' on' : ''}"` : (k ? ` class="${k}"` : ''));
+    const tip = (x) => `<title>${esc(x.name)}: ${money(x.v)} (${pctTxt(x.v / W * 100)})${x.over ? ' · ' + esc(T('Over budget')) : ''}</title>`;
+    const cut = (s, n) => (n < 2 ? '' : s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s);
+    const txt = (x, y, s, sz, fill, anchor = 'middle', wt = 700) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" font-size="${sz}" font-weight="${wt}" fill="${fill}" class="mp-lbl">${esc(s)}</text>`;
+    const red = (x) => (x.over ? ' stroke="#e04848" stroke-width="3"' : '');
+    const ink = (c) => { if (c[0] === '#') { const r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16); return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? '#1f2937' : '#fff'; } const m = c.match(/[\d.]+/g); return m && +m[2] >= 60 ? '#1f2937' : '#fff'; };
+    const middle = () => `<text x="120" y="${ctr.length > 2 ? 112 : 114}" text-anchor="middle" class="mp-c1" dir="ltr">${esc(ctr[0])}</text>` + ctr.slice(1).map((t, i) => `<text x="120" y="${(ctr.length > 2 ? 132 : 136) + i * 18}" text-anchor="middle" class="mp-c2">${esc(t)}</text>`).join('');
+    const head = () => `<text x="120" y="17" text-anchor="middle" class="mp-c2 mp-head"><tspan class="mp-hb" dir="ltr">${esc(ctr[0])}</tspan> ${esc(ctr[1] || '')}</text>`;
+    if (!live.length) return '<circle cx="120" cy="120" r="86" fill="none" stroke="#c3c8d2" stroke-width="34" stroke-dasharray="4 6"/>' + middle();
+    let out = '';
+    if (type === 'pie') {
+      const cx = 120, cy = 132, r = 100;
+      let a = 0;
+      for (const x of live) {
+        const b = a + (2 * Math.PI * x.v) / W, P = (t, rr = r) => [cx + rr * Math.sin(t), cy - rr * Math.cos(t)];
+        const [x0, y0] = P(a), [x1, y1] = P(b);
+        out += b - a >= 2 * Math.PI - 0.001
+          ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${x.c}"${red(x)}${cls(x, 'mp-shape')}>${tip(x)}</circle>`
+          : `<path d="M${cx} ${cy}L${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${x.c}" stroke="#fff" stroke-width="1.5"${cls(x, 'mp-shape')}>${tip(x)}</path>`;
+        if (x.over && b - a < 2 * Math.PI - 0.001) out += `<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="#e04848" stroke-width="4" class="mp-lbl"/>`;
+        if (b - a > 0.38) { const [lx, ly] = P((a + b) / 2, r * 0.64); out += txt(lx, ly + 4, pctTxt(x.v / W * 100), 12, ink(x.c)); }
+        a = b;
+      }
+      return head() + out;
+    }
+    if (type === 'bars') {
+      const n = live.length, top = 30, row = 206 / n, fs = Math.max(8, Math.min(11, row * 0.34)), th = Math.max(4, Math.min(18, row - fs - 7));
+      const max = Math.max(...live.map((x) => x.v));
+      live.forEach((x, i) => {
+        const y0 = top + i * row, w = Math.max(2, (x.v / max) * 186);
+        out += txt(6, y0 + fs, cut(x.name, 34), fs, 'currentColor', 'start', 600);
+        out += `<rect x="6" y="${(y0 + fs + 3).toFixed(1)}" width="${w.toFixed(1)}" height="${th.toFixed(1)}" rx="3" fill="${x.c}"${red(x)}${cls(x, 'mp-shape')}>${tip(x)}</rect>`;
+        out += txt(6 + w + 4, y0 + fs + 3 + th / 2 + 3.5, pctTxt(x.v / W * 100), 10, 'currentColor', 'start');
+      });
+      return head() + out;
+    }
+    if (type === 'columns') {
+      const n = live.length, slot = 228 / n, cw = Math.min(38, slot * 0.72), base = 212, max = Math.max(...live.map((x) => x.v));
+      out += `<line x1="4" x2="236" y1="${base}" y2="${base}" stroke="currentColor" stroke-opacity=".25"/>`;
+      live.forEach((x, i) => {
+        const hh = Math.max(2, (x.v / max) * 160), xx = 6 + i * slot + (slot - cw) / 2;
+        out += `<rect x="${xx.toFixed(1)}" y="${(base - hh).toFixed(1)}" width="${cw.toFixed(1)}" height="${hh.toFixed(1)}" rx="3" fill="${x.c}"${red(x)}${cls(x, 'mp-shape')}>${tip(x)}</rect>`;
+        out += txt(xx + cw / 2, base - hh - 4, pctTxt(x.v / W * 100), slot < 30 ? 8 : 10, 'currentColor');
+        out += txt(xx + cw / 2, base + 13, cut(x.name, Math.floor(slot / 5.6)), 9, 'currentColor', 'middle', 600);
+      });
+      return head() + out;
+    }
+    if (type === 'treemap') {
+      const rects = [];
+      const split = (list, x, y, w, h) => {
+        if (!list.length) return;
+        if (list.length === 1) { rects.push([list[0], x, y, w, h]); return; }
+        const tot = list.reduce((s, z) => s + z.v, 0);
+        let s = 0, k = 0;
+        while (k < list.length - 1 && s + list[k].v / 2 < tot / 2) { s += list[k].v; k++; }
+        if (k === 0) { s = list[0].v; k = 1; }
+        const f = s / tot;
+        if (w >= h) { split(list.slice(0, k), x, y, w * f, h); split(list.slice(k), x + w * f, y, w * (1 - f), h); }
+        else { split(list.slice(0, k), x, y, w, h * f); split(list.slice(k), x, y + h * f, w, h * (1 - f)); }
+      };
+      split([...live].sort((p, q) => q.v - p.v), 4, 28, 232, 208);
+      for (const [x, rx, ry, rw, rh] of rects) {
+        out += `<rect x="${(rx + 1).toFixed(1)}" y="${(ry + 1).toFixed(1)}" width="${Math.max(1, rw - 2).toFixed(1)}" height="${Math.max(1, rh - 2).toFixed(1)}" rx="4" fill="${x.c}"${red(x)}${cls(x, 'mp-shape')}>${tip(x)}</rect>`;
+        if (rw > 34 && rh > 26) {
+          out += txt(rx + 7, ry + 16, cut(x.name, Math.floor((rw - 10) / 5.6)), 10, ink(x.c), 'start', 600);
+          out += txt(rx + 7, ry + 30, pctTxt(x.v / W * 100), 12, ink(x.c), 'start', 800);
+        }
+      }
+      return head() + out;
+    }
+    // donut
+    let a = 0;
+    for (const x of live) {
+      const b = a + (2 * Math.PI * x.v) / W, gap = live.length > 1 ? 0.012 : 0;
       out += b - a >= 2 * Math.PI - 0.001
-        ? `<circle cx="120" cy="120" r="86" stroke="${x.c}" stroke-width="${w}" fill="none" data-id="${x.n.id}" class="mp-sl"><title>${tip}</title></circle>`
-        : `<path d="${arc(86, a + gap, b - gap)}" stroke="${x.c}" stroke-width="${w}" fill="none" data-id="${x.n.id}" class="mp-sl"><title>${tip}</title></path>`;
-      if (over) out += `<path d="${arc(108, a + gap, b - gap)}" stroke="#e04848" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+        ? `<circle cx="120" cy="120" r="86" stroke="${x.c}" stroke-width="34" fill="none"${cls(x, 'mp-arc')}>${tip(x)}</circle>`
+        : `<path d="${arc(86, a + gap, b - gap)}" stroke="${x.c}" stroke-width="34" fill="none"${cls(x, 'mp-arc')}>${tip(x)}</path>`;
+      if (x.over) out += `<path d="${arc(108, a + gap, b - gap)}" stroke="#e04848" stroke-width="4" fill="none" stroke-linecap="round" class="mp-lbl"/>`;
       a = b;
     }
-    const node = h.node || root();
-    out += `<text x="120" y="112" text-anchor="middle" class="mp-c1" dir="ltr">${money(sum(node, 'budget'))}</text>`;
-    out += `<text x="120" y="132" text-anchor="middle" class="mp-c2">${esc(S.cur)} · ${esc(T('budget'))}</text>`;
-    out += `<text x="120" y="150" text-anchor="middle" class="mp-c2">${esc(T('spent'))} ${money(sum(node, 'spent'))}</text>`;
-    return out;
+    return out + middle();
   }
+  const hlChart = (svg, id) => svg.querySelectorAll('.mp-sl').forEach((s) => s.classList.toggle('on', !!id && s.dataset.id === id));
 
   // ---------- Gantt ----------
   function ganttHtml(h, hl, print) {
@@ -250,6 +331,7 @@
     $('ppPath').innerHTML = [`<button type="button" data-path="0">${esc(S.name || T('Project'))}</button>`]
       .concat(h.t.map((x, i) => `<span aria-hidden="true">›</span><button type="button" data-path="${i + 1}" style="--c:${x.color}">${esc(x.node.name)}</button>`)).join('');
     $('ppPath').lastElementChild.classList.add('on');
+    box.querySelectorAll('[data-chart]').forEach((x) => { const on = x.dataset.chart === (S.chart || 'donut'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
     $('ppDonut').innerHTML = donutSvg(h);
     $('ppGantt').innerHTML = ganttHtml(h);
     const B = sum(h.node || root(), 'budget');
@@ -352,6 +434,7 @@
   box.addEventListener('click', (e) => {
     const t = e.target.closest('button, .mp-sl, .pp-bar, tr[data-go]');
     if (!t) return;
+    if (t.dataset.chart) { S.chart = t.dataset.chart; save(); box.querySelectorAll('[data-chart]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); $('ppDonut').innerHTML = donutSvg(here()); log('pp-chart-' + S.chart); return; }
     if (t.dataset.go) return goTo(t.dataset.go);
     if (t.dataset.ve) { veOpen.has(t.dataset.ve) ? veOpen.delete(t.dataset.ve) : veOpen.add(t.dataset.ve); render(); const i = box.querySelector(`.pp-row[data-id="${t.dataset.ve}"] [data-k=ve]`); if (i) i.focus(); log('pp-ve'); return; }
     if (t.dataset.open) return open(t.dataset.open);
@@ -368,10 +451,11 @@
     const id = (r && r.dataset.id) || '';
     if (id === box.dataset.hl) return;
     box.dataset.hl = id;
-    // thicken the slice in place: redrawing the circle here swallowed the first click on a slice
-    $('ppDonut').querySelectorAll('.mp-sl').forEach((s) => s.setAttribute('stroke-width', s.dataset.id === id ? 42 : 34));
+    // highlight in place: redrawing the chart here swallowed the first click on a shape
+    hlChart($('ppDonut'), id);
     box.querySelectorAll('.pp-row, .pp-g-row').forEach((x) => x.classList.toggle('hl', x.dataset.id === id));
   });
+  $('ppDonut').insertAdjacentHTML('beforebegin', chartPicker(S.chart || 'donut'));
   $('ppAdd').onclick = () => {
     snap();
     const h = here();
@@ -390,7 +474,7 @@
     const k = e.target.value; e.target.value = '';
     if (!k) return;
     if (!confirm(T('Start a new project from this template? Your current project will be replaced.'))) return;
-    snap(); S = fromTpl(k); path = []; save(); render(); log('pp-tpl-' + k);
+    snap(); const ch = S.chart; S = fromTpl(k); if (ch) S.chart = ch; path = []; save(); render(); log('pp-tpl-' + k);
   };
 
   // ---------- Excel: table + week-by-week Gantt ----------

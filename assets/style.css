@@ -2578,3 +2578,16 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 @media (max-width: 760px) { .pp-ve { grid-template-columns: 1fr 1fr; } .pp-ve-note { grid-column: 1 / -1; } .pp-velog td:nth-child(2) { display: none; } .pp-velog th:nth-child(2) { display: none; } }
 @media print { #ppPrint .pp-ve-print h3 { font-size: 12pt; margin: 14px 0 6px; } #ppPrint .pp-ve-sum span { background: #f0f3f9; } #ppPrint .pp-velog, #ppPrint .pp-ve-print td button { color: #1f2937; } }
 @media (max-width: 900px) { .pp-row .mp-acts { flex-wrap: nowrap; } }
+/* Planners: chart type picker + the other chart types */
+.mp-charts { display: flex; justify-content: center; gap: 4px; margin: 0 auto 10px; padding: 3px; width: max-content; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.mp-charts button { display: grid; place-items: center; width: 34px; height: 30px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
+.mp-charts button:hover { color: var(--text); background: var(--surface); }
+.mp-charts button.on { color: var(--accent); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.mp-chart svg { color: var(--text); overflow: visible; }
+.mp-sl { cursor: pointer; transition: stroke-width .15s, opacity .15s; }
+.mp-arc.on { stroke-width: 42; }
+.mp-chart svg:has(.mp-shape.on) .mp-shape:not(.on) { opacity: .5; }
+.mp-lbl { pointer-events: none; font-family: 'DM Sans', sans-serif; }
+.mp-head { font-size: 13px; }
+.mp-hb { font: 800 15px Manrope, sans-serif; fill: var(--text); }
+@media print { #mpPrint .mp-hb, #ppPrint .mp-hb { fill: #1f2937; } #mpPrint svg, #ppPrint svg { color: #1f2937; } }
