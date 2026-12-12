@@ -498,15 +498,152 @@
     return free.filter((s) => !used.has(s));
   }
 
+  /** Scanned pages: pieces of text that line up in columns (an invoice table without column lines, labels
+   *  and their values, a logo block beside an address block) become a Word table, so everything stays where
+   *  it is on the page. The table gets lines only where the page has them, and grey rows where it has them. */
+  function scanAligned(free, items, { rules = [], shade, pageL, pageR }) {
+    if (free.length < 4) return free;
+    const hs = free.map((l) => l.y1 - l.y0).sort((a, b) => a - b);
+    const lh = hs[Math.floor(hs.length / 2)] || 10;
+    const width = pageR - pageL || 1;
+    const sorted = free.slice().sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1));
+    const rows = [];
+    for (const s of sorted) {
+      const yc = (s.y0 + s.y1) / 2;
+      const row = rows[rows.length - 1];
+      if (row && Math.abs(yc - row.yc) < lh * 0.5) { row.segs.push(s); row.y1 = Math.max(row.y1, s.y1); row.y0 = Math.min(row.y0, s.y0); } else rows.push({ yc, y0: s.y0, y1: s.y1, segs: [s] });
+    }
+    const near = (a, b, k = 1.6) => b.y0 - a.y1 < lh * k;
+    const used = new Set();
+    let r = 0;
+    while (r < rows.length) {
+      if (rows[r].segs.length < 2) { r++; continue; }
+      let e = r;
+      for (;;) {
+        // Table rows are often further apart than lines of text.
+        if (e + 1 < rows.length && rows[e + 1].segs.length >= 2 && near(rows[e], rows[e + 1], 2.6)) { e++; continue; }
+        // One cell across the whole table ("no items found") can sit between two rows.
+        if (e + 2 < rows.length && rows[e + 1].segs.length === 1 && rows[e + 2].segs.length >= 2 && near(rows[e], rows[e + 1]) && near(rows[e + 1], rows[e + 2])) { e += 2; continue; }
+        break;
+      }
+      const run = rows.slice(r, e + 1);
+      r = e + 1;
+      const multi = run.filter((row) => row.segs.length >= 2);
+      if (run.length < 3 || multi.length < 2) continue;
+      // Columns: x ranges that no two pieces of the same column overlap, from the rows with two or more pieces.
+      const iv = multi.flatMap((row) => row.segs.map((s) => [s.x0, s.x1])).sort((a, b) => a[0] - b[0]);
+      const bands = [];
+      for (const [a, b] of iv) { const last = bands[bands.length - 1]; if (last && a <= last[1] + 3) last[1] = Math.max(last[1], b); else bands.push([a, b]); }
+      if (bands.length < 2) continue;
+      const segs = run.flatMap((row) => row.segs);
+      const rtl = isRtl(segs.map((s) => s.text).join(' '));
+      // Every column needs words or numbers in it, not only dots and marks.
+      if (bands.some(([a, b]) => !segs.some((sg) => sg.x0 >= a - 1 && sg.x1 <= b + 1 && nLetters(sg.text) >= 2))) continue;
+      const one = (s) => bands.findIndex(([a, b]) => s.x0 >= a - 1 && s.x1 <= b + 1);
+      // Running text in columns (a newsletter) is read column after column, not as a table.
+      const msegs = multi.flatMap((row) => row.segs);
+      const full = msegs.filter((sg) => { const k = one(sg); return k >= 0 && sg.x1 - sg.x0 >= (bands[k][1] - bands[k][0]) * 0.7; }).length / msegs.length;
+      const textCols = bands.length <= 4 && bands.every(([a, b]) => b - a > width * 0.2) && full >= 0.6 && run.length >= 8
+        && msegs.reduce((t, sg) => t + sg.text.length, 0) / msegs.length > 25;
+      if (textCols || (run.length > 6 && bands.length === 2 && bands.every(([a, b]) => b - a > width * 0.33))) {
+        const order = rtl ? bands.map((_, k) => bands.length - 1 - k) : bands.map((_, k) => k);
+        const paras = order.flatMap((k) => groupLines(segs.filter((s) => one(s) === k || (one(s) < 0 && k === 0))));
+        segs.forEach((s) => used.add(s));
+        items.push({ type: 'block', paras, y: run[0].y0, text: paras.map((p) => p.text).join(' '), size: paras[0] ? paras[0].size : 10 });
+        continue;
+      }
+      // Two columns of long pieces are lines of running text that happen to have a wide gap, not a table.
+      if (bands.length === 2 && msegs.reduce((t, sg) => t + sg.text.length, 0) / msegs.length > 28) continue;
+      // Lines above and below the text: a boxed table. Its box gives the real table edges.
+      const T0 = bands[0][0]; const T1 = bands[bands.length - 1][1];
+      const covers = (q) => Math.min(q.x1, T1) - Math.max(q.x0, T0) > (T1 - T0) * 0.6;
+      const top = rules.filter((q) => covers(q) && q.y > run[0].y0 - lh * 2.5 && q.y < run[0].y0 + lh * 0.3).pop();
+      const bottom = rules.find((q) => covers(q) && q.y > run[run.length - 1].y1 - lh * 0.3 && q.y < run[run.length - 1].y1 + lh * 2.5);
+      const boxed = !!(top || bottom);
+      const edge = [top, bottom].filter(Boolean);
+      const X0 = Math.min(T0 - 4, ...edge.map((q) => q.x0)); const X1 = Math.max(T1 + 4, ...edge.map((q) => q.x1));
+      const xs = [X0, ...bands.slice(1).map(([a], k) => (bands[k][1] + a) / 2), X1];
+      // Each piece goes in the column(s) it covers: a piece across several columns becomes a merged cell.
+      const span = (s) => {
+        const ks = bands.map(([a, b], k) => (Math.min(b, s.x1) - Math.max(a, s.x0) > 0 ? k : -1)).filter((k) => k >= 0);
+        if (ks.length) return [ks[0], ks[ks.length - 1]];
+        const c = (s.x0 + s.x1) / 2; const k = xs.findIndex((x, i) => i < xs.length - 1 && c < xs[i + 1]);
+        const kk = k < 0 ? bands.length - 1 : k;
+        return [kk, kk];
+      };
+      // How each column is aligned: the edge (or the middle) that stays in place from row to row.
+      const align = bands.map((_, k) => {
+        const own = segs.filter((s) => { const [a, b] = span(s); return a === k && b === k; });
+        if (own.length < 2) return null;
+        const spread = (f) => { const v = own.map(f); return Math.max(...v) - Math.min(...v); };
+        const l = spread((s) => s.x0); const rr = spread((s) => s.x1); const c = spread((s) => (s.x0 + s.x1) / 2);
+        if (rr + 2 < l && rr < lh * 0.6) return 'right';
+        if (c + 2 < Math.min(l, rr) && c < lh * 0.6) return 'center';
+        return 'left';
+      });
+      const alignOne = (s, a, b) => {
+        if (a === b && align[a]) return align[a];
+        const L = xs[a]; const R = xs[b + 1]; const w = R - L; const gl = s.x0 - L; const gr = R - s.x1;
+        if (gl > w * 0.12 && gr > w * 0.12 && Math.abs(gl - gr) < w * 0.2) return 'center';
+        if (gr < w * 0.08 && gl > w * 0.25) return 'right';
+        return 'left';
+      };
+      const trows = run.map((row) => {
+        const slots = row.segs.map((s) => { const [a, b] = span(s); return { a, b, segs: [s] }; }).sort((p, q) => p.a - q.a);
+        for (let k = 1; k < slots.length; k++) {
+          if (slots[k].a > slots[k - 1].b) continue;
+          slots[k - 1].b = Math.max(slots[k - 1].b, slots[k].b); slots[k - 1].segs.push(...slots[k].segs); slots.splice(k, 1); k--;
+        }
+        const cells = [];
+        let c = 0;
+        for (const sl of slots) {
+          while (c < sl.a) { cells.push({ text: '', span: 1 }); c++; }
+          const ss = sl.segs.sort((p, q) => (rtl ? q.x0 - p.x0 : p.x0 - q.x0));
+          const runs = [];
+          for (const s of ss) for (const rn of s.runs || [{ text: s.text, bold: !!s.bold }]) {
+            const last = runs[runs.length - 1]; const t = (last ? ' ' : '') + rn.text;
+            if (last && last.bold === rn.bold) last.text += t; else runs.push({ text: last ? t : rn.text, bold: rn.bold });
+          }
+          const box = { x0: Math.min(...ss.map((s) => s.x0)), x1: Math.max(...ss.map((s) => s.x1)) };
+          cells.push({ text: ss.map((s) => s.text).join(' '), runs: runs.length > 1 ? runs : null, bold: runs.every((x) => x.bold),
+            span: sl.b - sl.a + 1, size: Math.max(...ss.map((s) => s.size)), align: alignOne(box, sl.a, sl.b) });
+          c = sl.b + 1;
+        }
+        while (c < bands.length) { cells.push({ text: '', span: 1 }); c++; }
+        return cells;
+      });
+      const fills = shade ? run.map((row) => shade(X0 + 2, row.y0 - lh * 0.2, X1 - 2, row.y1 + lh * 0.2)) : null;
+      // Arabic books often have wide gaps inside lines; two such columns are only a table when lined or shaded.
+      if (rtl && bands.length === 2 && !boxed && !(fills && fills.some(Boolean))) continue;
+      segs.forEach((s) => used.add(s));
+      const text = trows.flat().map((c) => c.text).filter(Boolean).join(' ');
+      items.push({ type: 'table', rows: trows, widths: xs.slice(1).map((x, k) => x - xs[k]), rtl, y: run[0].y0, text, size: 10,
+        borders: boxed ? 'box' : 'none', fills: fills && fills.some(Boolean) ? fills : null, frac: Math.min(1, (X1 - X0) / width + 0.02) });
+    }
+    return free.filter((s) => !used.has(s));
+  }
+
   /** Lines (top to bottom, with boxes in points) → paragraphs. A new paragraph starts after a bigger
    *  gap, a change of text size, or a line that stops well short of the margin. */
-  function groupLines(lines, sizeJump = 0.18) {
+  function groupLines(lines, sizeJump = 0.18, bounds = null) {
     if (!lines.length) return [];
     lines.sort((a, b) => a.y0 - b.y0 || b.x1 - a.x1);
+    if (bounds) {
+      // Scans: pieces on the same row are read in the line's direction (a number before its text).
+      const h = lines.map((l) => l.y1 - l.y0).sort((a, b) => a - b)[Math.floor(lines.length / 2)] || 10;
+      const rows = [];
+      for (const l of lines.slice().sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1))) {
+        const r = rows[rows.length - 1];
+        if (r && Math.abs((l.y0 + l.y1) / 2 - r.yc) < h * 0.5) r.ls.push(l); else rows.push({ yc: (l.y0 + l.y1) / 2, ls: [l] });
+      }
+      lines.length = 0;
+      for (const r of rows) lines.push(...r.ls.sort((a, b) => (isRtl(a.text) ? b.x1 - a.x1 : a.x0 - b.x0)));
+    }
     const hs = lines.map((l) => l.y1 - l.y0).sort((a, b) => a - b);
     const lh = hs[Math.floor(hs.length / 2)] || 10;
-    const left = Math.min(...lines.map((l) => l.x0));
-    const right = Math.max(...lines.map((l) => l.x1));
+    // Scans pass the edges of the text on the whole page (tables and side blocks are taken out first).
+    const left = bounds ? Math.min(bounds.left, ...lines.map((l) => l.x0)) : Math.min(...lines.map((l) => l.x0));
+    const right = bounds ? Math.max(bounds.right, ...lines.map((l) => l.x1)) : Math.max(...lines.map((l) => l.x1));
     const width = right - left || 1;
     // Line steps (centre to centre). Double-spaced pages (typewriter letters) have a big step on every line,
     // and hidden OCR text often has tall boxes that overlap, so a new paragraph needs a step clearly bigger
@@ -527,21 +664,73 @@
         const step = yc(l) - yc(prev);
         const prevShort = isRtl(prev.text) ? prev.x0 - left > width * 0.18 : right - prev.x1 > width * 0.18;
         split = step > paraStep || step < lhEff * 0.4 || prevShort || l.para !== prev.para
-          || Math.abs(l.size - cur.size) > Math.max(1.2, cur.size * sizeJump) || rtl !== cur.rtl || LIST.test(l.text);
+          || Math.abs(l.size - cur.size) > Math.max(1.2, cur.size * sizeJump) || rtl !== cur.rtl || LIST.test(l.text) || (l.fill || '') !== (prev.fill || '');
       }
       if (split) {
         // A short line in the middle of the text area, like a title, stays centred.
-        const center = lines.length > 2 && (l.x1 - l.x0) < width * 0.7 && Math.abs((l.x0 + l.x1) / 2 - (left + right) / 2) < width * 0.05;
-        cur = { lines: [], sizes: [], size: l.size, bold: l.bold, y: l.y0, rtl, center };
+        const center = lines.length > 2 && (l.x1 - l.x0) < width * 0.7 && Math.abs((l.x0 + l.x1) / 2 - (left + right) / 2) < width * 0.05
+          // On scans, a numbered or lettered item indented the same on both sides is not a title.
+          && !(bounds && (LIST.test(l.text) || l.x0 - left < width * 0.1));
+        cur = { lines: [], items: [], sizes: [], size: l.size, bold: l.bold, y: l.y0, rtl, center };
         paras.push(cur);
       }
       cur.lines.push(l.text);
+      cur.items.push(l);
       cur.sizes.push(l.size);
       cur.bold = cur.bold && l.bold;
       prev = l;
     }
     const mid = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    return paras.map((p) => ({ text: joinLines(p.lines), size: mid(p.sizes), bold: p.bold, y: p.y, center: p.center }));
+    // Where the text sits: a block pushed to the right (an address, a date) stays on the right, and a block
+    // that starts well in from the margin keeps its indent. Stray marks at the page edge do not count.
+    const xs0 = lines.map((l) => l.x0).sort((a, b) => a - b); const xs1 = lines.map((l) => l.x1).sort((a, b) => a - b);
+    const L = bounds ? bounds.left : xs0[Math.floor((xs0.length - 1) * 0.05)]; const R = bounds ? bounds.right : xs1[Math.ceil((xs1.length - 1) * 0.95)];
+    const W = R - L || 1;
+    const at = new Map();
+    // Word's text width (A4 with its margins) against the width of the text on this page.
+    const k = Math.max(0.5, Math.min(1.5, 481.9 / W));
+    const res = paras.map((p) => {
+      const out = { text: joinLines(p.lines), size: mid(p.sizes), bold: p.bold, y: p.y, center: p.center };
+      const x0 = Math.min(...p.items.map((l) => l.x0)); const x1 = Math.max(...p.items.map((l) => l.x1));
+      at.set(out, { x0, x1, rtl: p.rtl });
+      // Scanned pages only: typed PDFs already keep their columns and tables, and justified text there would
+      // look pushed to the side.
+      if (bounds && !p.rtl && !p.center) {
+        if (x0 - L > W * 0.3 && R - x1 < W * 0.05) out.right = true;
+        else if (x0 - L > Math.max(18, W * 0.06)) out.indent = Math.min(x0 - L, W * 0.6) * k;
+      }
+      // Bold words inside a paragraph (a label, a name) keep their own bold.
+      const runs = [];
+      for (const l of p.items) {
+        for (const [k, r] of (l.runs || [{ text: l.text, bold: !!l.bold }]).entries()) {
+          const last = runs[runs.length - 1];
+          let t = r.text;
+          // Same joining as joinLines: a word broken with a hyphen at the line end is put back together.
+          if (last && k === 0 && /[A-Za-z]-$/.test(last.text)) last.text = last.text.slice(0, -1); else if (last) t = ' ' + t;
+          if (last && last.bold === r.bold) last.text += t; else runs.push({ text: last ? t : r.text, bold: r.bold });
+        }
+      }
+      if (runs.length > 1 && runs.some((r) => r.bold)) out.runs = runs;
+      const fills = new Set(p.items.map((l) => l.fill || ''));
+      if (fills.size === 1 && p.items[0].fill) out.fill = p.items[0].fill;
+      return out;
+    });
+    // Lines in the right half that end at the same point but start at different points (an address block
+    // beside a logo) were right-aligned on the page.
+    const tol = W * 0.015;
+    const side = !bounds ? [] : res.filter((p) => { const a = at.get(p); return !a.rtl && !p.center && a.x0 - L > W * 0.3; });
+    for (let i = 0; i < side.length;) {
+      let j = i;
+      while (j + 1 < side.length && Math.abs(at.get(side[j + 1]).x1 - at.get(side[i]).x1) < tol && side[j + 1].y - side[j].y < side[j].size * 3.5) j++;
+      const grp = side.slice(i, j + 1);
+      const x0s = grp.map((p) => at.get(p).x0);
+      if (grp.length >= 2 && Math.max(...x0s) - Math.min(...x0s) > tol) {
+        const gap = R - Math.max(...grp.map((p) => at.get(p).x1));
+        for (const p of grp) { p.right = true; delete p.indent; if (gap > W * 0.02) p.rightIndent = gap * k; }
+      }
+      i = j + 1;
+    }
+    return res;
   }
 
   /** Lines repeated at the top or bottom of most pages (running titles, page numbers) are taken out of
@@ -866,6 +1055,8 @@
       }
       tables.push({ x0: X0, x1: X1, y0: ch[0].y0, y1: ch[ch.length - 1].y1, xs, bands, rules: ch });
     }
+    // Every long rule, also outside ruled tables: a box around a table without column lines.
+    tables.hrules = hl;
     return tables;
   }
 
@@ -989,16 +1180,152 @@
   }
 
 
+  // The lower middle value: of two word sizes, the smaller (a word box swollen by a pen mark is the bigger one).
+  const median = (a) => { const s = a.slice().sort((p, q) => p - q); return s.length ? s[Math.floor((s.length - 1) / 2)] : 0; };
+  const nLetters = (t) => (t.match(/[\p{L}\p{N}]/gu) || []).length;
+
+  /** Font size of a scanned word in pixels, from the height of its letters and which letters it has: tall
+   *  letters and capitals reach about 0.72 of the font size, small letters 0.52, a tail below the line adds
+   *  about 0.21. Line boxes take in pen marks, stamps and bits of the next line, which turned whole lines
+   *  into huge headings; one odd word does not change the median of a line. */
+  function wordEm(g, W, x) {
+    const t = x.text.normalize('NFD');
+    if (!/[A-Za-z0-9]/.test(t) || isRtl(t)) return 0;
+    const h = x.bbox.y1 - x.bbox.y0 + 1;
+    if (h < 4) return 0;
+    // White letters on a dark box: the box is in the word's frame.
+    let ink = 0; let n = 0;
+    for (let y = x.bbox.y0; y <= x.bbox.y1; y += 2) for (let xx = x.bbox.x0; xx <= x.bbox.x1; xx += 2) { n++; if (g[y * W + xx] < 128) ink++; }
+    if (ink > n * 0.6) return 0;
+    const up = /[A-Z0-9bdfhkltij!?%&#/\\'"$()[\]{}|̀-ͯ]/.test(t);
+    const down = /[gjpqy@$()[\]{}|]/.test(t);
+    const k = up && down ? 0.93 : up ? 0.72 : down ? 0.73 : 0.52;
+    return h / k;
+  }
+  // Arabic and other scripts: most words are about as tall as the font size.
+  const OTHER_EM = 1;
+
+  /** How thick the strokes of a word are (mean length of the ink runs across it) and how much of its box is ink. */
+  function strokeOf(g, W, bb) {
+    let ink = 0; let runs = 0;
+    for (let y = bb.y0; y <= bb.y1; y++) {
+      let on = false; const r = y * W;
+      for (let x = bb.x0; x <= bb.x1; x++) { const d = g[r + x] < 128; if (d) { ink++; if (!on) runs++; } on = d; }
+    }
+    return { run: runs ? ink / runs : 0, fill: ink / Math.max(1, (bb.x1 - bb.x0 + 1) * (bb.y1 - bb.y0 + 1)) };
+  }
+
+  /** Paper brightness around each spot of the page as scanned, from wide blocks: a grey band or box behind
+   *  some text is shading, not paper. */
+  function paperOf(raw, W, H) {
+    const B = 64; const bw = Math.ceil(W / B); const bh = Math.ceil(H / B);
+    const mean = new Float32Array(bw * bh);
+    for (let by = 0; by < bh; by++) {
+      for (let bx = 0; bx < bw; bx++) {
+        let s = 0; let c = 0;
+        for (let y = by * B; y < Math.min(H, by * B + B); y += 4) for (let x = bx * B; x < Math.min(W, bx * B + B); x += 4) { s += raw[y * W + x]; c++; }
+        mean[by * bw + bx] = s / c;
+      }
+    }
+    const p = new Float32Array(bw * bh);
+    for (let by = 0; by < bh; by++) {
+      for (let bx = 0; bx < bw; bx++) {
+        let mx = 0;
+        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+          const yy = by + dy; const xx = bx + dx;
+          if (yy >= 0 && yy < bh && xx >= 0 && xx < bw) mx = Math.max(mx, mean[yy * bw + xx]);
+        }
+        p[by * bw + bx] = mx;
+      }
+    }
+    // How much the paper itself changes across the page: a lot in a phone photo (light falls unevenly).
+    let lo = 255; let hi = 0;
+    for (let by = 1; by < bh - 1; by++) for (let bx = 1; bx < bw - 1; bx++) { lo = Math.min(lo, p[by * bw + bx]); hi = Math.max(hi, p[by * bw + bx]); }
+    const at = (x, y) => p[Math.min(bh - 1, Math.max(0, Math.floor(y / B))) * bw + Math.min(bw - 1, Math.max(0, Math.floor(x / B)))];
+    at.range = hi - lo;
+    return at;
+  }
+
+  /** The background of a box when it is shaded evenly (a grey band behind a heading or a table row): the
+   *  Word colour for it, or '' for plain paper. */
+  function shadeOf(raw, W, H, paper, x0, y0, x1, y1) {
+    x0 = Math.max(0, Math.round(x0)); x1 = Math.min(W - 1, Math.round(x1)); y0 = Math.max(0, Math.round(y0)); y1 = Math.min(H - 1, Math.round(y1));
+    const vals = [];
+    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 3) vals.push(raw[y * W + x]);
+    if (vals.length < 40) return '';
+    vals.sort((a, b) => a - b);
+    // Letters cover part of the box; the paper behind them is the brighter half.
+    const bg = vals[Math.floor(vals.length * 0.7)]; const hi = vals[Math.floor(vals.length * 0.92)];
+    const pp = paper((x0 + x1) / 2, (y0 + y1) / 2);
+    const d = pp - bg;
+    // Even the brightest spots are darker than the paper around: the whole box is shaded.
+    if (d < 10 || bg < 150 || pp - hi < 7) return '';
+    const hx = Math.round(Math.max(200, 255 - d)).toString(16).padStart(2, '0').toUpperCase();
+    return hx + hx + hx;
+  }
+
+  /** Words of one OCR line, cleaned of specks → pieces of text (split at wide gaps) with their size.
+   *  Pieces Tesseract was unsure of are marked weak: their spot is read again on its own. */
+  let lineSeq = 0;
+  function linePieces(words, g, W, pi, minConf = 0) {
+    // Specks and smudges come out as junk "words" (~~, ©, |, 0, he) that Tesseract itself is unsure of.
+    words = words.filter((x) => {
+      const letters = nLetters(x.text);
+      if (!letters) return x.conf != null && x.conf >= 88;
+      if (letters <= 2 && x.conf != null && x.conf < 30) return false;
+      // A lone Arabic letter (other than و) that Tesseract is not sure of is a smudge.
+      if (letters === 1 && isRtl(x.text) && x.text !== 'و' && x.conf != null && x.conf < 75) return false;
+      return true;
+    });
+    if (!words.length) return [];
+    const ems = words.map((x) => wordEm(g, W, x)).filter((v) => v > 0);
+    const hs = words.map((x) => x.bbox.y1 - x.bbox.y0);
+    const other = (ws) => median(ws.map((x) => x.bbox.y1 - x.bbox.y0)) * (isRtl(ws.map((x) => x.text).join(" ")) ? OTHER_EM : 0.8);
+    let em = ems.length ? median(ems) : other(words);
+    // A pen stroke or a stamp read as a letter is far taller than the words around it.
+    if (words.length >= 2) {
+      const ref = median(hs);
+      words = words.filter((x) => x.bbox.y1 - x.bbox.y0 <= Math.max(ref, em) * 1.8);
+      if (!ems.length && words.length) em = other(words);
+    }
+    const rtl = isRtl(words.map((x) => x.text).join(' '));
+    const src = ++lineSeq;
+    for (const x of words) { const s = strokeOf(g, W, x.bbox); x.run = s.run / (em || 1); x.fill = s.fill; }
+    // A wide gap splits a line into pieces: a label and its value, two blocks side by side, table cells.
+    const parts = [[]];
+    for (const [k, x] of words.entries()) {
+      if (k) {
+        const q = words[k - 1];
+        const gap = rtl ? q.bbox.x0 - x.bbox.x1 : x.bbox.x0 - q.bbox.x1;
+        // Justified Arabic lines stretch the spaces, so they need a wider gap.
+        if (gap > em * (rtl ? 2.5 : 1.5)) parts.push([]);
+      }
+      parts[parts.length - 1].push(x);
+    }
+    return parts.map((ws) => {
+      const conf = ws.reduce((t, x) => t + (x.conf || 0), 0) / ws.length;
+      // Noise in an empty area reads as a run of 1-2 letter fragments; real lines have real words.
+      const frag = ws.length >= 4 && ws.filter((x) => nLetters(x.text) <= 2 && (x.conf == null || x.conf < 85)).length / ws.length >= 0.6;
+      const weak = frag || conf < minConf || (ws.length >= 2 ? conf < 45 : conf < 40);
+      const bb = { x0: Math.min(...ws.map((x) => x.bbox.x0)), x1: Math.max(...ws.map((x) => x.bbox.x1)),
+        y0: Math.min(...ws.map((x) => x.bbox.y0)), y1: Math.max(...ws.map((x) => x.bbox.y1)) };
+      return { words: ws, em, pi, rtl: isRtl(ws.map((x) => x.text).join(' ')), weak, conf, bb, src };
+    });
+  }
+
   async function readScan(m, page, ctx, w) {
     const { dpi, lang } = ctx;
     const pix = P.render(m, page, dpi, 'gray');
     const { w: W, h: H } = pixGray(pix);
     let { g } = pixGray(pix);
+    // The page as scanned is kept for its shading (cleaning turns grey bands white).
+    let raw = ctx.layout === false ? null : g.slice();
     if (ctx.clean !== false) cleanGray(g, W, H, dpi);
     // A page scanned or photographed a little crooked is turned straight, so table rules run level.
     const deg = skewAngle(g, W, H);
-    if (deg) g = rotateGray(g, W, H, deg);
+    if (deg) { g = rotateGray(g, W, H, deg); if (raw) raw = rotateGray(raw, W, H, deg); }
     let grids = ctx.tables === false ? [] : findGrid(g, W, H, dpi);
+    const hrules = grids.hrules || [];
     for (const t of grids) eraseGrid(g, W, t);
     const png = await grayPNG(g, W, H);
     // rotateAuto straightens what is still crooked (not when tables were found: their cells need these exact positions).
@@ -1011,7 +1338,7 @@
     const px2pt = 72 / dpi;
     const recheck = lang.includes('ara') && lang !== 'ara';
     let bmp = null;
-    const lines = [];
+    let recs = [];
     let pi = 0;
     for (const b of data.blocks || []) {
       for (const p of b.paragraphs || []) {
@@ -1021,20 +1348,6 @@
           // Words inside a table go to their cell as they are; weak cells are read again below.
           if (grids.length) words = words.filter((x) => !wordToCell(grids, x));
           if (!words.length) continue;
-          if (l.confidence != null && l.confidence < 30) continue;
-          // Specks and smudges come out as junk "words" (~~, ©, |, 0, he) that Tesseract itself is unsure of.
-          words = words.filter((x) => {
-            const letters = (x.text.match(/[\p{L}\p{N}]/gu) || []).length;
-            if (!letters) return x.conf != null && x.conf >= 88;
-            if (letters <= 2 && x.conf != null && x.conf < 30) return false;
-            // A lone Arabic letter (other than و) that Tesseract is not sure of is a smudge.
-            if (letters === 1 && isRtl(x.text) && x.text !== 'و' && x.conf != null && x.conf < 75) return false;
-            return true;
-          });
-          if (!words.length) continue;
-          if (words.length >= 2 && words.reduce((t, x) => t + (x.conf || 0), 0) / words.length < 45) continue;
-          // Noise in an empty area reads as a run of 1-2 letter fragments; real lines have real words.
-          if (words.length >= 4 && words.filter((x) => (x.text.match(/[\p{L}\p{N}]/gu) || []).length <= 2).length / words.length >= 0.6) continue;
           // With Arabic and English both ticked, specks on an English page are read as single Arabic letters.
           if (lang.includes('ara') && !isRtl(words.map((x) => x.text).join(' '))) {
             const latin = words.filter((x) => /[A-Za-z]{2}/.test(x.text)).length;
@@ -1049,8 +1362,8 @@
               const x = Math.max(0, wd.bbox.x0 - pad); const y = Math.max(0, l.bbox.y0 - pad);
               const cw = Math.min(bmp.width - x, wd.bbox.x1 - wd.bbox.x0 + 2 * pad); const ch = Math.min(bmp.height - y, l.bbox.y1 - l.bbox.y0 + 2 * pad);
               const c = new OffscreenCanvas(cw, ch);
-              const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);
-              g.drawImage(bmp, x, y, cw, ch, 0, 0, cw, ch);
+              const g2 = c.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, cw, ch);
+              g2.drawImage(bmp, x, y, cw, ch, 0, 0, cw, ch);
               const aw = await getWorker('ara', ctx.ui, '7');
               const r = await aw.recognize(await c.convertToBlob({ type: 'image/png' }));
               const t = clean(r.data.text || '');
@@ -1061,26 +1374,183 @@
             for (let a = 0; a < words.length; a++) {
               if (!words[a].reread) continue;
               let z = a; while (z + 1 < words.length && words[z + 1].reread) z++;
-              const run = words.slice(a, z + 1).sort((p, q) => q.bbox.x1 - p.bbox.x1);
+              const run = words.slice(a, z + 1).sort((p2, q) => q.bbox.x1 - p2.bbox.x1);
               words.splice(a, run.length, ...run);
               a = z;
             }
             words = words.filter((x) => x.text);
           }
-          const text = words.map((x) => x.text).join(' ');
-          if (!text) continue;
-          const bb = { x0: Math.min(...words.map((x) => x.bbox.x0)), x1: Math.max(...words.map((x) => x.bbox.x1)), y0: l.bbox.y0, y1: l.bbox.y1 };
-          lines.push({ text, x0: bb.x0 * px2pt, x1: bb.x1 * px2pt, y0: bb.y0 * px2pt, y1: bb.y1 * px2pt,
-            // A line box is a bit taller than the letters; ~0.75 of it is close to the font size.
-            size: (bb.y1 - bb.y0) * px2pt * 0.75, bold: false, para: pi });
+          if (words.length) recs.push(...linePieces(words, g, W, pi));
         }
       }
     }
     if (bmp) bmp.close();
+    // Spots Tesseract could not make out (text beside a logo, under a stamp, white on a dark box) are read
+    // again on their own, as one block. What is still unclear after that is left out.
+    if (ctx.layout !== false) recs = await rereadWeak(recs, g, W, H, lang, ctx, () => ++pi);
+    recs = recs.filter((r) => !r.weak);
+    // Big letters that Tesseract is unsure of are pen marks or stamps, not headings.
+    const bodyEm = median(recs.map((r) => r.em));
+    recs = recs.filter((r) => !(r.em > bodyEm * 2.2 && r.conf < 60) && !(r.em < bodyEm * 0.45 && r.conf < 80));
     if (grids.length) await rereadCells(grids, g, W, H, lang, ctx);
+    // Bold: strokes clearly thicker than the usual text of this page, for the size of the letters.
+    const sample = recs.flatMap((r) => r.words.filter((x) => x.fill < 0.45 && (x.conf || 0) >= 60 && nLetters(x.text) >= 3).map((x) => x.run));
+    // The usual stroke is taken from the lighter part of the page, so a page with many bold words still has a fair measure.
+    const usual = sample.length >= 5 ? sample.sort((a, b) => a - b)[Math.floor(sample.length * 0.3)] : 0;
+    let paper = raw ? paperOf(raw, W, H) : null;
+    // On unevenly lit photos, darker spots are shadows, not grey shading.
+    if (paper && paper.range > 30) paper = null;
+    const shadePx = (x0, y0, x1, y1) => (paper ? shadeOf(raw, W, H, paper, x0, y0, x1, y1) : '');
+    const lines = [];
+    for (const r of recs) {
+      // A piece is bold when its letters on the whole are thick; single words differ from it only when clearly so.
+      const lw = r.words.filter((x) => nLetters(x.text) >= 2 && x.fill < 0.6);
+      const n = lw.reduce((t, x) => t + nLetters(x.text), 0);
+      const mean = n ? lw.reduce((t, x) => t + x.run * nLetters(x.text), 0) / n : 0;
+      const pieceBold = !!usual && mean > usual * 1.2;
+      let prevBold = pieceBold;
+      for (const x of r.words) {
+        // Marks and short words take the boldness of the word before them.
+        if (r.rtl) x.bold = pieceBold;
+        else if (nLetters(x.text) < 3 || x.fill >= 0.6 || !usual) x.bold = prevBold;
+        else x.bold = pieceBold ? x.run > usual * 1.12 : x.run > usual * 1.6;
+        prevBold = x.bold;
+      }
+      const ws = r.words;
+      // Height from the words of normal height.
+      const tall = ws.filter((x) => x.bbox.y1 - x.bbox.y0 <= r.em * 1.4);
+      const yb = tall.length ? tall : ws;
+      const bb = { x0: r.bb.x0, x1: r.bb.x1, y0: Math.min(...yb.map((x) => x.bbox.y0)), y1: Math.max(...yb.map((x) => x.bbox.y1)) };
+      const runs = [];
+      for (const x of ws) { const last = runs[runs.length - 1]; if (last && last.bold === x.bold) last.text += ' ' + x.text; else runs.push({ text: x.text, bold: x.bold }); }
+      const pad = r.em * 0.3;
+      lines.push({ text: ws.map((x) => x.text).join(' '), x0: bb.x0 * px2pt, x1: bb.x1 * px2pt, y0: bb.y0 * px2pt, y1: bb.y1 * px2pt,
+        size: r.em * px2pt, bold: runs.every((x) => x.bold), runs: runs.length > 1 ? runs : null, para: r.pi, src: r.src, rtl: r.rtl,
+        fill: shadePx(bb.x0 - pad, bb.y0 - pad, bb.x1 + pad, bb.y1 + pad) });
+    }
+    if (ctx.debug) Object.assign(ctx.debug, { recs, hrules, usual, lines, blocks: data.blocks });
+    const items = grids.map((t) => scanTable(t, px2pt));
+    let rest = lines;
+    let bounds = null;
+    if (lines.length) {
+      const xs0 = lines.map((l) => l.x0).sort((a, b) => a - b); const xs1 = lines.map((l) => l.x1).sort((a, b) => a - b);
+      bounds = { left: xs0[Math.floor((xs0.length - 1) * 0.05)], right: xs1[Math.ceil((xs1.length - 1) * 0.95)] };
+    }
+    if (ctx.layout !== false && lines.length) {
+      rest = scanAligned(lines, items, {
+        rules: hrules.map((q) => ({ x0: q.x0 * px2pt, x1: q.x1 * px2pt, y: ((q.y0 + q.y1) / 2) * px2pt })).sort((a, b) => a.y - b.y),
+        shade: paper ? (x0, y0, x1, y1) => shadePx(x0 / px2pt, y0 / px2pt, x1 / px2pt, y1 / px2pt) : null,
+        pageL: bounds.left, pageR: bounds.right,
+      });
+    }
+    if (ctx.layout !== false && rest.length) rest = joinPieces(sideBySide(rest, items, bounds));
     // OCR line boxes change height with tall letters and marks, so only a big jump means a new size.
-    const paras = groupLines(lines, 0.35).concat(grids.map((t) => scanTable(t, px2pt)));
+    const paras = groupLines(rest, 0.35, bounds).concat(items);
     return { paras, words: paras.reduce((s, p) => s + (p.text ? p.text.split(/\s+/).length : 0), 0) };
+  }
+
+  /** Pieces of one line that ended up in no table go back together as the line they came from
+   *  (a paragraph number and its text, a label and its value). */
+  function joinPieces(lines) {
+    const out = []; const seen = new Map();
+    for (const l of lines) {
+      const prev = seen.get(l.src);
+      // Far apart on the line (a date on the right, a footer code), the pieces stay apart.
+      const far = prev && Math.max(l.x0 - prev.x1, prev.x0 - l.x1) > Math.max(l.size, prev.size) * 4;
+      if (!prev || far) { const c = { ...l }; seen.set(l.src, c); out.push(c); continue; }
+      const a = (l.rtl ? l.x0 > prev.x0 : l.x0 < prev.x0) ? [l, prev] : [prev, l];
+      const runs = [...(a[0].runs || [{ text: a[0].text, bold: !!a[0].bold }]), ...(a[1].runs || [{ text: a[1].text, bold: !!a[1].bold }]).map((r, k) => (k ? r : { ...r, text: ' ' + r.text }))];
+      const merged = [];
+      for (const r of runs) { const last = merged[merged.length - 1]; if (last && last.bold === r.bold) last.text += r.text; else merged.push({ ...r }); }
+      Object.assign(prev, { text: a[0].text + ' ' + a[1].text, x0: Math.min(prev.x0, l.x0), x1: Math.max(prev.x1, l.x1), y0: Math.min(prev.y0, l.y0), y1: Math.max(prev.y1, l.y1),
+        bold: merged.every((r) => r.bold), runs: merged.length > 1 ? merged : null, fill: prev.fill === l.fill ? prev.fill : '' });
+    }
+    return out;
+  }
+
+  /** Two blocks side by side (a logo or a sender on the left, an address on the right): a table without
+   *  lines, one cell for each block, so both stay where they are on the page. */
+  function sideBySide(lines, items, bounds) {
+    const L = bounds.left; const R = bounds.right; const W = R - L || 1;
+    const sorted = lines.slice().sort((a, b) => a.y0 - b.y0);
+    const used = new Set();
+    for (let i = 0; i < sorted.length; i++) {
+      const a = sorted[i];
+      if (used.has(a) || a.x0 - L < W * 0.4 || isRtl(a.text)) continue;
+      const right = [a]; let y1 = a.y1;
+      for (let j = i + 1; j < sorted.length; j++) {
+        const b = sorted[j];
+        if (b.y0 - y1 > (b.y1 - b.y0) * 2.5) break;
+        if (!used.has(b) && b.x0 - L >= W * 0.4) { right.push(b); y1 = Math.max(y1, b.y1); }
+      }
+      const gx = Math.min(...right.map((l) => l.x0));
+      const left = sorted.filter((l) => !right.includes(l) && !used.has(l) && l.y1 > a.y0 - 2 && l.y0 < y1 + 2);
+      // Only when nothing on the left runs into the right block (body text across the page does).
+      if (right.length < 2 || !left.length || left.some((l) => l.x1 > gx - 6 || isRtl(l.text))) continue;
+      // Both blocks need real words (specks and marks are not a block).
+      if (nLetters(left.map((l) => l.text).join('')) < 6 || nLetters(right.map((l) => l.text).join('')) < 6) continue;
+      const lx = Math.max(...left.map((l) => l.x1)); const split = (lx + gx) / 2;
+      const cell = (ls, x0, x1) => {
+        const paras = groupLines(ls, 0.35, { left: x0, right: x1 });
+        // Lines that end at the same point but start at different points were right-aligned.
+        const e1 = ls.map((l) => l.x1); const e0 = ls.map((l) => l.x0); const tol = (x1 - x0) * 0.03;
+        if (ls.length >= 2 && Math.max(...e1) - Math.min(...e1) < tol && Math.max(...e0) - Math.min(...e0) > tol) for (const p of paras) { p.right = true; delete p.indent; delete p.rightIndent; p.center = false; }
+        return { paras, text: paras.map((p) => p.text).join(' '), span: 1 };
+      };
+      const cl = cell(left, L, split); const cr = cell(right, split, R);
+      [...left, ...right].forEach((l) => used.add(l));
+      items.push({ type: 'table', rows: [[cl, cr]], widths: [split - L, R - split], rtl: false, y: Math.min(a.y0, ...left.map((l) => l.y0)),
+        text: cl.text + ' ' + cr.text, size: 10, borders: 'none', frac: 1 });
+    }
+    return lines.filter((l) => !used.has(l));
+  }
+
+  /** Weak pieces close together form a spot that is cut out and read again as one block of text. */
+  async function rereadWeak(recs, g, W, H, lang, ctx, nextPi) {
+    const weak = recs.filter((r) => r.weak);
+    if (!weak.length) return recs;
+    const spots = [];
+    for (const r of weak.sort((a, b) => a.bb.y0 - b.bb.y0)) {
+      const d = r.em;
+      const s = spots.find((q) => r.bb.x0 < q.x1 + d && r.bb.x1 > q.x0 - d && r.bb.y0 < q.y1 + d * 1.5 && r.bb.y1 > q.y0 - d * 1.5);
+      if (s) { s.x0 = Math.min(s.x0, r.bb.x0); s.x1 = Math.max(s.x1, r.bb.x1); s.y0 = Math.min(s.y0, r.bb.y0); s.y1 = Math.max(s.y1, r.bb.y1); s.em = Math.max(s.em, d); s.recs.push(r); } else spots.push({ ...r.bb, em: d, recs: [r] });
+    }
+    const strong = recs.filter((r) => !r.weak);
+    const out = strong.slice();
+    let budget = 8;
+    for (const s of spots) {
+      if (budget-- <= 0 || (s.x1 - s.x0) * (s.y1 - s.y0) > W * H * 0.25) continue;
+      s.got = 0;
+      const P = Math.round(s.em * 0.5);
+      const x0 = Math.max(0, s.x0 - P); const y0 = Math.max(0, s.y0 - P); const x1 = Math.min(W - 1, s.x1 + P); const y1 = Math.min(H - 1, s.y1 + P);
+      const cw = x1 - x0 + 1; const ch = y1 - y0 + 1;
+      if (cw < 8 || ch < 8) continue;
+      const cg = new Uint8ClampedArray(cw * ch);
+      let sum = 0;
+      for (let y = 0; y < ch; y++) { cg.set(g.subarray((y0 + y) * W + x0, (y0 + y) * W + x1 + 1), y * cw); }
+      for (const v of cg) sum += v;
+      // White letters on a dark box: turned round to dark on white.
+      if (sum / cg.length < 120) for (let i = 0; i < cg.length; i++) cg[i] = 255 - cg[i];
+      const img = await grayPNG(cg, cw, ch);
+      const res = await (await getWorker(lang, ctx.ui, '6')).recognize(img, {}, { text: true, blocks: true });
+      const inStrong = (x) => { const cx = (x.bbox.x0 + x.bbox.x1) / 2; const cy = (x.bbox.y0 + x.bbox.y1) / 2; return strong.some((r) => cx > r.bb.x0 && cx < r.bb.x1 && cy > r.bb.y0 && cy < r.bb.y1); };
+      for (const b of res.data.blocks || []) {
+        for (const p of b.paragraphs || []) {
+          const pi = nextPi();
+          for (const l of p.lines || []) {
+            const words = (l.words || []).map((x) => ({ text: clean(x.text), conf: x.confidence,
+              bbox: { x0: x.bbox.x0 + x0, x1: x.bbox.x1 + x0, y0: x.bbox.y0 + y0, y1: x.bbox.y1 + y0 } })).filter((x) => x.text && !inStrong(x));
+            if (words.length) { const got = linePieces(words, g, W, pi, 50).filter((x) => !x.weak); s.got += got.length; out.push(...got); }
+          }
+        }
+      }
+    }
+    // A spot that gave nothing better keeps the words of it that Tesseract was fairly sure of.
+    for (const s of spots) {
+      if (s.got) continue;
+      for (const r of s.recs) if (r.words.every((x) => (x.conf || 0) >= 20 && nLetters(x.text) >= 3)) { r.weak = false; out.push(r); }
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- writing the .docx
@@ -1101,46 +1571,67 @@
     };
   }
 
+  /** Text runs of one paragraph or cell: bold where the page has bold (a bold heading stays bold). */
+  function runsXml(p, rtl, half, font, allBold) {
+    const runs = p.runs && !allBold ? p.runs : [{ text: p.text, bold: allBold || p.bold }];
+    // Arabic letters look smaller than Latin ones at the same size, so Arabic gets 2 pt more.
+    return runs.filter((r) => r.text).map((r) => `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${r.bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="${half}"/><w:szCs w:val="${half + 4}"/>${rtl ? '<w:rtl/>' : ''}</w:rPr><w:t xml:space="preserve">${esc(r.text)}</w:t></w:r>`).join('');
+  }
+  const shdXml = (fill) => (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : '');
+
   function paraXml(p, size, font) {
     const rtl = isRtl(p.text);
     const half = Math.round(size.pt * 2);
-    // Arabic letters look smaller than Latin ones at the same size, so Arabic gets 2 pt more.
-    const halfCs = half + 4;
-    const bold = p.bold || size.heading;
-    const rPr = `<w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="${half}"/><w:szCs w:val="${halfCs}"/>${rtl ? '<w:rtl/>' : ''}</w:rPr>`;
     const bullet = !size.heading && BULLET.test(p.text);
     const item = !bullet && !size.heading && LIST.test(p.text);
-    if (bullet) p = { ...p, text: p.text.replace(BULLET, '') };
-    // Word wants these in schema order: keepNext, numPr, bidi, spacing, ind, jc.
+    if (bullet) {
+      p = { ...p, text: p.text.replace(BULLET, '') };
+      if (p.runs) p.runs = p.runs.map((r, k) => (k ? r : { ...r, text: r.text.replace(BULLET, '') }));
+    }
+    const ind = item ? '<w:ind w:left="360" w:hanging="360"/>' : p.indent && !bullet ? `<w:ind w:left="${Math.round(p.indent * 20)}"/>` : p.rightIndent ? `<w:ind w:right="${Math.round(p.rightIndent * 20)}"/>` : '';
+    const jc = p.center ? 'center' : p.right ? 'right' : '';
+    // Word wants these in schema order: keepNext, numPr, shd, bidi, spacing, ind, jc.
     const pPr = '<w:pPr>' + (size.heading ? '<w:keepNext/>' : '')
       + (bullet ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : '')
+      + shdXml(p.fill)
       + (rtl ? '<w:bidi/>' : '')
       + `<w:spacing w:after="${size.heading ? 160 : bullet || item ? 60 : 120}" w:line="276" w:lineRule="auto"/>`
-      + (item ? '<w:ind w:left="360" w:hanging="360"/>' : '')
-      + (p.center ? '<w:jc w:val="center"/>' : '') + '</w:pPr>';
-    return `<w:p>${pPr}<w:r>${rPr}<w:t xml:space="preserve">${esc(p.text)}</w:t></w:r></w:p>`;
+      + ind + (jc ? `<w:jc w:val="${jc}"/>` : '') + '</w:pPr>';
+    return `<w:p>${pPr}${runsXml(p, rtl, half, font, !!p.bold)}</w:p>`;
   }
 
   /** A table: borders like a normal Word table; right-to-left tables are laid out from the right. */
-  function tableXml(t, font) {
-    const TOTAL = 9638; // A4 width minus the margins, in twentieths of a point
+  /** A table: borders like a normal Word table; right-to-left tables are laid out from the right.
+   *  Tables read from a scan keep their look: no lines when the page has none (two blocks side by side),
+   *  only the outer box when that is all the page shows, grey rows where the page has them. */
+  function tableXml(t, font, sz) {
+    const TOTAL = Math.round(9638 * Math.min(1, t.frac || 1)); // A4 width minus the margins, in twentieths of a point
     const sum = t.widths.reduce((a, b) => a + b, 0) || 1;
     let grid = t.widths.map((w) => Math.max(300, Math.round((w / sum) * TOTAL)));
     let rows = t.rows;
     if (t.rtl) { grid = grid.slice().reverse(); rows = rows.map((r) => r.slice().reverse()); }
-    const b = (n) => `<w:${n} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`;
-    const cellXml = (cell, c0) => {
+    const line = (n, c) => `<w:${n} w:val="single" w:sz="4" w:space="0" w:color="${c}"/>`;
+    const nil = (n) => `<w:${n} w:val="nil"/>`;
+    const sides = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'];
+    const borders = t.borders === 'none' ? sides.map(nil).join('')
+      : t.borders === 'box' ? sides.map((n, k) => (k < 4 ? line(n, 'BFBFBF') : nil(n))).join('')
+        : sides.map((n) => line(n, '808080')).join('');
+    const cellXml = (cell, c0, fill) => {
       const w = grid.slice(c0, c0 + cell.span).reduce((a, x) => a + x, 0);
       const rtl = isRtl(cell.text);
-      const rPr = `<w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${cell.bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="20"/><w:szCs w:val="24"/>${rtl ? '<w:rtl/>' : ''}</w:rPr>`;
-      const run = cell.text ? `<w:r>${rPr}<w:t xml:space="preserve">${esc(cell.text)}</w:t></w:r>` : '';
-      return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${cell.span > 1 ? `<w:gridSpan w:val="${cell.span}"/>` : ''}</w:tcPr><w:p><w:pPr>${rtl ? '<w:bidi/>' : ''}<w:spacing w:before="20" w:after="20"/></w:pPr>${run}</w:p></w:tc>`;
+      const half = cell.size && sz ? Math.round(sz(cell.size).pt * 2) : 20;
+      const jc = !rtl && cell.align && cell.align !== 'left' ? `<w:jc w:val="${cell.align}"/>` : '';
+      const tcPr = `<w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${cell.span > 1 ? `<w:gridSpan w:val="${cell.span}"/>` : ''}${shdXml(cell.fill || fill)}</w:tcPr>`;
+      // A block of several paragraphs (side-by-side blocks) keeps its own paragraphs, sizes and alignment.
+      if (cell.paras) return `<w:tc>${tcPr}${cell.paras.map((q) => paraXml(q, sz ? sz(q.size) : { pt: 12, heading: false }, font)).join('') || '<w:p/>'}</w:tc>`;
+      return `<w:tc>${tcPr}<w:p><w:pPr>${rtl ? '<w:bidi/>' : ''}<w:spacing w:before="20" w:after="20"/>${jc}</w:pPr>${cell.text ? runsXml(cell, rtl, half, font, !!cell.bold) : ''}</w:p></w:tc>`;
     };
-    const trs = rows.map((row) => {
+    const trs = rows.map((row, r) => {
       let c0 = 0;
-      return `<w:tr>${row.map((cell) => { const x = cellXml(cell, c0); c0 += cell.span; return x; }).join('')}</w:tr>`;
+      const fill = t.fills && t.fills[r];
+      return `<w:tr>${row.map((cell) => { const x = cellXml(cell, c0, fill); c0 += cell.span; return x; }).join('')}</w:tr>`;
     }).join('');
-    return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>${t.rtl ? '<w:bidiVisual/>' : ''}<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${trs}</w:tbl><w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>`;
+    return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>${t.rtl ? '<w:bidiVisual/>' : ''}<w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${trs}</w:tbl><w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>`;
   }
 
   async function buildDocx(pages, { breaks, font, title, header, footer, pageNum }) {
@@ -1161,7 +1652,7 @@
     pages.forEach((paras, i) => {
       if (i && breaks) body += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
       for (const p of paras) {
-        if (p.type === 'table') body += tableXml(p, font);
+        if (p.type === 'table') body += tableXml(p, font, sz);
         else if (p.type === 'image') body += imageXml(p);
         else if (p.type === 'block') for (const q of p.paras) body += paraXml(q, sz(q.size), font);
         else body += paraXml(p, sz(p.size), font);
@@ -1348,5 +1839,5 @@
   });
 
   // Exposed for the browser tests.
-  window.__pdf2word = { readScan, getWorker, cleanScan, findGrid, skewAngle, pixGray, cleanGray, rotateGray, fixVisualArabic, isRtl, buildDocx, readTextLayer, looksBroken, textBroken, imageCover };
+  window.__pdf2word = { readScan, wordEm, strokeOf, scanAligned, groupLines, getWorker, cleanScan, findGrid, skewAngle, pixGray, cleanGray, rotateGray, fixVisualArabic, isRtl, buildDocx, readTextLayer, looksBroken, textBroken, imageCover };
 })();
