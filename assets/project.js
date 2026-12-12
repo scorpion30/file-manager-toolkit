@@ -242,7 +242,7 @@
     if (!ap && !pr) return card('#3c9a3c', 'Value engineering', '0', esc(T('Mark a saving on any item')));
     return card('#3c9a3c', 'VE saved', money(ap), `${pctTxt(o ? ap / o * 100 : 0)} ${esc(T('of the original cost'))}${pr ? ` · ${esc(T('proposed'))} ${money(pr)}` : ''}`);
   }
-  function render() {
+  function render(keepRows) {
     const h = here();
     $('ppName').value = S.name;
     $('ppCur').value = S.cur;
@@ -253,7 +253,7 @@
     $('ppDonut').innerHTML = donutSvg(h);
     $('ppGantt').innerHTML = ganttHtml(h);
     const B = sum(h.node || root(), 'budget');
-    $('ppRows').innerHTML = h.list.length ? h.list.map((n, i) => {
+    if (!keepRows) $('ppRows').innerHTML = h.list.length ? h.list.map((n, i) => {
       const c = colorOf(h.list, i, h.color), parts = n.kids.length, b = sum(n, 'budget'), sp = sum(n, 'spent');
       const ro = parts ? ` readonly title="${esc(T('Total of its parts'))}"` : '';
       return `<div class="pp-row${sp > b && b > 0 ? ' over' : ''}" data-id="${n.id}" style="--c:${c}">
@@ -347,7 +347,7 @@
   });
   box.addEventListener('change', (e) => {
     if (e.target.id === 'ppCur') { snap(); S.cur = e.target.value; save(); render(); }
-    else if (e.target.matches('.pp-name, #ppName')) render();
+    else if (e.target.matches('.pp-name, #ppName')) render(true); // keep the rows so a click on the next box is not lost
   });
   box.addEventListener('click', (e) => {
     const t = e.target.closest('button, .mp-sl, .pp-bar, tr[data-go]');

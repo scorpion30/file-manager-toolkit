@@ -138,7 +138,7 @@
     return out;
   }
 
-  function render() {
+  function render(keepRows) {
     const h = here();
     $('mpIncome').value = S.income;
     $('mpCur').value = S.cur;
@@ -152,9 +152,9 @@
       .concat(h.t.map((x, i) => `<span aria-hidden="true">›</span><button type="button" data-path="${i + 1}" style="--c:${x.color}">${esc(x.node.name)}</button>`));
     $('mpPath').innerHTML = crumbs.join('');
     $('mpPath').lastElementChild.classList.add('on');
-    // rows
+    // rows (kept as they are after a rename, so a click on the next box is not lost)
     const { whole } = slicesOf(h);
-    $('mpRows').innerHTML = h.list.length ? h.list.map((n, i) => {
+    if (!keepRows) $('mpRows').innerHTML = h.list.length ? h.list.map((n, i) => {
       const v = val(n), c = colorOf(h.list, i, h.color), parts = n.kids.length;
       return `<div class="mp-row" data-id="${n.id}" style="--c:${c}">
         <label class="mp-sw" title="${esc(T('Change colour'))}"><input type="color" value="${/^#/.test(c) ? c : '#888888'}" data-k="color" aria-label="${esc(T('Change colour'))}"></label>
@@ -232,7 +232,7 @@
   });
   box.addEventListener('change', (e) => {
     if (e.target.id === 'mpCur') { snap(); S.cur = e.target.value; changed(); }
-    else if (e.target.matches('.mp-name')) render(); // refresh path and cards with the new name
+    else if (e.target.matches('.mp-name')) render(true); // refresh path and cards with the new name, keep the rows
   });
   box.addEventListener('click', (e) => {
     const t = e.target.closest('button, .mp-sl');
