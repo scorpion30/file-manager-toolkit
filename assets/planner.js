@@ -404,7 +404,7 @@
   const KW = [
     ['home', /western union|moneygram|al ?ansari|lulu exchange|uae exchange|al fardan|\bwise\b|remit|instapay|تحويل|صراف/i],
     ['rent', /\brent\b|ejari|landlord|mortgage|service charge|إيجار|ايجار/i],
-    ['eat', /talabat|deliveroo|careem food|noon food|zomato|uber ?eats|doordash|just ?eat|mcdonald|kfc|starbucks|costa|tim hortons|restaurant|cafe|coffee|pizza|burger|shawarma|مطعم|كافيه|قهوة/i],
+    ['eat', /talabat|deliveroo|careem food|noon food|zomato|uber ?eats|doordash|just ?eat|mcdonald|kfc|starbucks|costa|tim hortons|restaurant|cafe|coffee|pizza|burger|shawarma|cinema|\bvox\b|reel|movie|cineplex|bowling|سينما|مطعم|كافيه|قهوة/i],
     ['food', /carrefour|lulu|spinneys|waitrose|choithram|panda|danube|othaim|tamimi|hyper|supermarket|grocer|kazyon|kheir zaman|seoudi|gourmet|aldi|lidl|tesco|sainsbury|asda|morrisons|walmart|costco|kroger|rewe|edeka|bakery|butcher|ماركت|بقالة|كارفور|سوبر|خضار|فاكهة/i],
     ['transport', /uber|careem|lyft|bolt|taxi|metro|\brta\b|salik|\bnol\b|enoc|adnoc|eppco|emarat|petrol|fuel|parking|swvl|indrive|train|rail|bahn|\btfl\b|sncf|renfe|\bbus\b|بنزين|وقود|مواصلات|مترو|تاكسي|موقف/i],
     ['subs', /netflix|spotify|shahid|\bosn\b|disney|youtube|apple\.com|icloud|google (one|storage|play)|prime video|anghami|chatgpt|openai|adobe|microsoft 365|اشتراك/i],
@@ -417,18 +417,23 @@
     ['shop', /amazon|\bnoon\b|namshi|ikea|h&m|zara|shein|centrepoint|max fashion|\bmall\b|temu|aliexpress|ebay|ملابس|مول/i],
   ];
   const KIND = {
-    home: /home|family|parents|send|أهل|عيلة|الأهل|والد|تحويل|البلد/i, rent: /rent|housing|إيجار|ايجار|سكن/i, eat: /eat|restaurant|going out|fun|takeaway|wants|خروج|ترفيه|مطاعم|رغبات/i,
-    food: /food|grocer|supermarket|أكل|بقال|طعام/i, transport: /transport|car\b|fuel|taxi|مواصلات|عربية|بنزين/i, subs: /subscri|streaming|اشتراك/i,
-    bills: /bill|utilit|فواتير|فاتورة/i, power: /electric|water|utilit|كهرباء|مياه/i, phone: /phone|mobile|internet|موبايل|إنترنت|انترنت/i, health: /health|medic|doctor|insur|صحة|علاج|دكتور|تأمين/i,
+    home: /home|family|parents|send|أهل|عيلة|الأهل|والد|تحويل|البلد/i, rent: /rent|housing|إيجار|ايجار|سكن/i, eat: /\beat|restaurant|going out|\bfun\b|takeaway|wants|خروج|ترفيه|مطاعم|رغبات/i,
+    food: /food|grocer|supermarket|أكل|بقال|طعام/i, transport: /transport|fuel|taxi|مواصلات|عربية|بنزين/i, subs: /subscri|streaming|اشتراك/i,
+    bills: /bill|utilit|فواتير|فاتورة/i, power: /electric|water|utilit|كهرباء|مياه/i, phone: /phone|mobile|internet|موبايل|إنترنت|انترنت/i, health: /health|medic|doctor|health insur|صحة|علاج|دكتور|تأمين/i,
     school: /school|educat|tuition|study|مدرس|تعليم|دراس/i, gold: /gold|دهب|ذهب/i, shop: /shop|clothes|تسوق|ملابس|مشتريات/i,
   };
-  const FALL = { power: 'bills', phone: 'bills', eat: 'food', subs: 'eat', shop: 'eat', food: 'eat', gold: 'shop' };
+  const CHAIN = { power: ['bills'], phone: ['bills'], eat: ['food'], subs: ['eat', 'bills'], shop: ['eat'], food: ['eat'], gold: ['shop'] };
   function matchKind(k) {
     const L = leafList();
-    if (k === 'home') { const h = L.find((l) => l.n.home); if (h) return h.id; }
+    if (k === 'home') {
+      const h = L.find((l) => l.n.home && /family|parents|send|أهل|والد|عيلة/i.test(l.name)) || L.find((l) => /family|parents|أهل|والد|عيلة/i.test(l.name)) || L.find((l) => l.n.home);
+      if (h) return h.id;
+    }
     const re = KIND[k]; if (!re) return '';
-    const leaf = L.find((l) => re.test(l.name)); if (leaf) return leaf.id;
-    const top = L.find((l) => re.test(l.top.name)); return top ? top.id : '';
+    const SAVE = /sav|invest|goal|emergenc|توفير|ادخار|استثمار|هدف|طوارئ/i;
+    const ok = (l) => k === 'gold' || !SAVE.test(l.top.name + ' ' + l.name);
+    const leaf = L.find((l) => ok(l) && re.test(l.name)); if (leaf) return leaf.id;
+    const top = L.find((l) => ok(l) && re.test(l.top.name)); return top ? top.id : '';
   }
   function guessCat(desc) {
     const key = merchantKey(desc);
@@ -436,8 +441,7 @@
     if (r && (r[0] === '_' || find(r))) return r;
     for (const [kind, re] of KW) {
       if (!re.test(desc)) continue;
-      let k = kind;
-      for (let i = 0; i < 3 && k; i++) { const hit = matchKind(k); if (hit) return hit; k = FALL[k]; }
+      for (const k of [kind, ...(CHAIN[kind] || [])]) { const hit = matchKind(k); if (hit) return hit; }
       return '';
     }
     return '';
