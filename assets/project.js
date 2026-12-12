@@ -160,7 +160,7 @@
       try {
         localStorage.setItem(KEY, JSON.stringify(S));
         const d = new Date();
-        $('ppSaved').textContent = `${T('Your project is saved on this device only.')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        $('ppSaved').textContent = `${T('Your project is saved on this device only.')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} · ${T('Use Save file to open it on another device.')}`;
       } catch { /* ignore */ }
     }, 250);
   }
@@ -477,6 +477,16 @@
     snap(); const ch = S.chart; S = fromTpl(k); if (ch) S.chart = ch; path = []; save(); render(); log('pp-tpl-' + k);
   };
 
+  // ---------- plan file: take the work to another device ----------
+  $('ppSaveFile').onclick = () => { FM.savePlanFile('fmt-project-planner', S, S.name || T('Project plan')); log('pp-savefile'); };
+  $('ppOpenFile').onclick = async () => {
+    let d;
+    try { d = await FM.openPlanFile('fmt-project-planner'); } catch { alert(T('This file is not a Project Planner file from this page.')); return; }
+    if (!d) return;
+    if (!(d && Array.isArray(d.items))) { alert(T('This file is not a Project Planner file from this page.')); return; }
+    snap(); S = d; path = []; save(); render(); log('pp-openfile');
+  };
+
   // ---------- Excel: table + week-by-week Gantt ----------
   function flat() {
     const out = [];
@@ -554,5 +564,7 @@
     log('pp-pdf');
   };
 
+  FM.fillCurrencies($('ppCur'), T);
+  $('ppSaved').textContent = `${T('Your project is saved on this device only.')} ${T('Use Save file to open it on another device.')}`;
   render();
 })();

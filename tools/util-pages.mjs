@@ -165,6 +165,8 @@ function plannerBody() {
         <div class="mp-tools">
           <button type="button" class="btn" id="mpXlsx">Download Excel</button>
           <button type="button" class="btn" id="mpPdf">Download PDF</button>
+          <button type="button" class="btn ghost" id="mpSaveFile">Save file</button>
+          <button type="button" class="btn ghost" id="mpOpenFile">Open file</button>
           <button type="button" class="btn ghost" id="mpUndo">Undo</button>
           <button type="button" class="btn ghost" id="mpReset">Start again</button>
         </div>
@@ -180,7 +182,7 @@ function plannerBody() {
           <p class="mp-check" id="mpCheck" role="status"></p>
         </div>
       </div>
-      <p class="mp-saved" id="mpSaved">Your plan is saved on this device only.</p>
+      <p class="mp-saved" id="mpSaved">Your plan is saved on this device only. Use Save file to open it on another device.</p>
     </section>`;
 }
 
@@ -196,6 +198,8 @@ function projectBody() {
         <div class="mp-tools">
           <button type="button" class="btn" id="ppXlsx">Download Excel</button>
           <button type="button" class="btn" id="ppPdf">Download PDF</button>
+          <button type="button" class="btn ghost" id="ppSaveFile">Save file</button>
+          <button type="button" class="btn ghost" id="ppOpenFile">Open file</button>
           <button type="button" class="btn ghost" id="ppUndo">Undo</button>
         </div>
       </div>
@@ -208,7 +212,7 @@ function projectBody() {
       <div id="ppRows"></div>
       <button type="button" class="btn mp-add" id="ppAdd">+ Add section</button>
       <div class="pp-velog" id="ppVeLog"></div>
-      <p class="mp-saved" id="ppSaved">Your project is saved on this device only.</p>
+      <p class="mp-saved" id="ppSaved">Your project is saved on this device only. Use Save file to open it on another device.</p>
     </section>`;
 }
 

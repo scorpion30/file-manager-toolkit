@@ -94,7 +94,7 @@
       try {
         localStorage.setItem(KEY, JSON.stringify(S));
         const d = new Date();
-        $('mpSaved').textContent = `${T('Your plan is saved on this device only.')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        $('mpSaved').textContent = `${T('Your plan is saved on this device only.')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} · ${T('Use Save file to open it on another device.')}`;
       } catch { /* storage full or blocked */ }
     }, 250);
   }
@@ -352,6 +352,16 @@
     snap(); const ch = S.chart; S = sample(); if (ch) S.chart = ch; path = []; changed();
   };
 
+  // ---------- plan file: take the work to another device ----------
+  $('mpSaveFile').onclick = () => { FM.savePlanFile('fmt-money-planner', S, T('Money plan')); log('mp-savefile'); };
+  $('mpOpenFile').onclick = async () => {
+    let d;
+    try { d = await FM.openPlanFile('fmt-money-planner'); } catch { alert(T('This file is not a Money Planner file from this page.')); return; }
+    if (!d) return;
+    if (!(d && Array.isArray(d.items))) { alert(T('This file is not a Money Planner file from this page.')); return; }
+    snap(); S = d; path = []; save(); render(); log('mp-openfile');
+  };
+
   // ---------- Excel ----------
   function flat() {
     const out = [], inc = num(S.income);
@@ -420,5 +430,7 @@
     log('mp-pdf');
   };
 
+  FM.fillCurrencies($('mpCur'), T);
+  $('mpSaved').textContent = `${T('Your plan is saved on this device only.')} ${T('Use Save file to open it on another device.')}`;
   render();
 })();

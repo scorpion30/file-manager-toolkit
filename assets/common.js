@@ -604,6 +604,54 @@
     };
   }
 
+  // Plan files: the planners keep work in this browser; a plan file carries it to another device.
+  // The file is plain JSON on the user's own device. Nothing is sent anywhere.
+  function savePlanFile(app, data, name) {
+    const body = JSON.stringify({ app, v: 1, saved: new Date().toISOString(), data }, null, 1);
+    const safe = String(name || app).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || app;
+    downloadBlob(new Blob([body], { type: 'application/json' }), `${safe}.json`);
+  }
+  function openPlanFile(app) {
+    return new Promise((resolve, reject) => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return resolve(null);
+        try {
+          const j = JSON.parse(await f.text());
+          if (!j || j.app !== app || !j.data) throw new Error('wrong file');
+          resolve(j.data);
+        } catch (e) { reject(e); }
+      };
+      inp.click();
+    });
+  }
+
+  // Every currency in use today (ISO 4217), for the currency boxes. The options already in the
+  // <select> stay on top as the common ones; the rest follow, each with its name in the page language.
+  const CURRENCIES = ('AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD '
+    + 'CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD '
+    + 'HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD '
+    + 'MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG '
+    + 'QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS '
+    + 'UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG').split(' ');
+  function fillCurrencies(sel, T = (s) => s) {
+    if (!sel || sel.dataset.all) return;
+    const lang = document.documentElement.lang || 'en';
+    let dn = null;
+    try { dn = new Intl.DisplayNames([lang, 'en'], { type: 'currency' }); } catch { /* old browser: codes only */ }
+    const label = (c) => { let n = ''; try { n = dn ? dn.of(c) : ''; } catch { /* ignore */ } return n && n !== c ? `${c} · ${n}` : c; };
+    const common = [...sel.options].map((o) => o.value);
+    const rest = CURRENCIES.filter((c) => !common.includes(c));
+    const opt = (c) => `<option value="${c}">${esc(label(c))}</option>`;
+    const keep = sel.value;
+    sel.innerHTML = `<optgroup label="${esc(T('Common currencies'))}">${common.map(opt).join('')}</optgroup>`
+      + `<optgroup label="${esc(T('All currencies'))}">${rest.map(opt).join('')}</optgroup>`;
+    sel.value = keep;
+    sel.dataset.all = '1';
+  }
+
   window.FM = {
     useDropped, saveHandoff, suggestNext,
     wizard,
@@ -614,6 +662,6 @@
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,
     cleanText, removeDuplicateWords,
-    log, isPhone, phoneFolderNotice, sampleDone, samplePdfs, SAMPLE_BOXES,
+    log, isPhone, phoneFolderNotice, sampleDone, samplePdfs, SAMPLE_BOXES, fillCurrencies, savePlanFile, openPlanFile,
   };
 })();

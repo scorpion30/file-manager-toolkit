@@ -99,7 +99,7 @@ const HOME_GROUPS = [
   { key: 'convert', name: 'Convert', cats: ['convert'] },
   { key: 'files', name: 'Files & folders', cats: ['files'] },
   { key: 'eng', name: 'For engineers', cats: ['eng'] },
-  { key: 'calc', name: 'Calculators', cats: ['calc'] },
+  { key: 'calc', name: 'Calculators & planners', cats: ['calc'] },
   { key: 'everyday', name: 'Everyday tools', cats: ['text', 'units', 'generate'] },
 ];
 const groupOf = (cat) => (HOME_GROUPS.find((g) => g.cats.includes(cat)) || {}).key;
@@ -136,7 +136,9 @@ function grid() {
           <span class="cg-list">${CALC_GROUPS.map((g) => `<span>${esc(g.name)}</span>`).join('')}</span>
         </a>`;
   const sections = HOME_GROUPS.map((g) => {
-    const cards = g.key === 'calc' ? calcCards() : TOOLS.filter((t) => g.cats.includes(t.cat)).map(card).join('\n        ');
+    // The calculators share one card; the planners are tools of their own, so they get their own cards next to it.
+    const planners = () => ['money-planner.html', 'project-planner.html'].map(byHref).filter(Boolean).map(card).join('\n        ');
+    const cards = g.key === 'calc' ? [calcCards(), planners()].join('\n        ') : TOOLS.filter((t) => g.cats.includes(t.cat)).map(card).join('\n        ');
     const more = '';
     return `<section class="home-sec" id="sec-${g.key}" data-group="${g.key}" aria-labelledby="h-${g.key}">
         <div class="sec-head"><h2 id="h-${g.key}">${esc(g.name)}</h2>${more}</div>
