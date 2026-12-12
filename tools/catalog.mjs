@@ -59,6 +59,7 @@ const I = {
   hijri: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M14.5 13.5a3 3 0 1 0 1 4.5 2.4 2.4 0 0 1-1-4.5Z"/>',
   calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h4"/>',
   wallet: '<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1Z"/><path d="M4 7V6a2 2 0 0 1 2-2h9v3"/><path d="M15 13.5h2"/>',
+  gantt: '<path d="M4 4v16h16"/><path d="M8 7h6M10 11h7M8 15h5"/>',
   percent: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
   vat: '<path d="M4 4h16v16l-2.5-1.5L15 20l-3-1.5L9 20l-2.5-1.5L4 20Z"/><path d="M15 8.5 9 14.5"/><circle cx="9.5" cy="9" r="1"/><circle cx="14.5" cy="14" r="1"/>',
   password: '<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/><path d="M8 15.5h.01M12 15.5h.01M16 15.5h.01"/>',
@@ -126,6 +127,7 @@ export const TOOLS = [
   { href: 'concrete-calculator.html', cat: 'calc', icon: 'concrete', name: 'Concrete Calculator', desc: 'Slabs, footings, columns and stairs in one order. Yards, bags and waste.' },
   { href: 'roof-pitch-calculator.html', cat: 'calc', icon: 'roof', name: 'Roof Pitch Calculator', desc: 'Pitch, angle, rafter length with and without overhang, squares and bundles.' },
   { href: 'linear-feet-calculator.html', cat: 'calc', icon: 'ruler', name: 'Linear Feet Calculator', desc: 'Total length, boards to buy with a cut list, and board feet.' },
+  { href: 'project-planner.html', cat: 'calc', icon: 'gantt', name: 'Project Planner', desc: 'Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.' },
   { href: 'invoice-generator.html', cat: 'generate', icon: 'invoice', name: 'Invoice Generator', desc: 'A clean invoice with VAT and the total in words, in Arabic or English. Save it as PDF.' },
   { href: 'password-generator.html', cat: 'generate', icon: 'password', name: 'Password Generator', desc: 'Strong random passwords, made in your browser. Nothing is sent or saved.' },
   { href: 'qr-code.html', cat: 'generate', icon: 'qr', name: 'QR Code Generator', desc: 'QR codes for links, Wi-Fi, WhatsApp and contacts. Free forever, they never expire.' },
@@ -158,8 +160,8 @@ export const CALC_GROUPS = [
     also: { 'vat-calculator-uae.html': 'vat-calculator.html', 'vat-calculator-saudi.html': 'vat-calculator.html', 'vat-calculator-egypt.html': 'vat-calculator.html' },
   },
   {
-    key: 'build', name: 'Construction', desc: 'Site quantities in feet and inches or meters.',
-    items: [['square-footage-calculator.html', 'Square footage'], ['concrete-calculator.html', 'Concrete'], ['roof-pitch-calculator.html', 'Roof pitch'], ['linear-feet-calculator.html', 'Linear feet']],
+    key: 'build', name: 'Construction', desc: 'Site quantities, and your project budget and timeline.',
+    items: [['square-footage-calculator.html', 'Square footage'], ['concrete-calculator.html', 'Concrete'], ['roof-pitch-calculator.html', 'Roof pitch'], ['linear-feet-calculator.html', 'Linear feet'], ['project-planner.html', 'Project planner']],
   },
 ];
 // The Calculators button (header, menu, home card) opens this page. calculators.html only forwards here (build.mjs).

@@ -74,6 +74,7 @@ How anyone can check that nothing is uploaded: open a tool, open the browser Dev
 - [Concrete Calculator](https://filemanagertoolkit.com/concrete-calculator.html): Slabs, footings, columns and stairs in one order. Yards, bags and waste.
 - [Roof Pitch Calculator](https://filemanagertoolkit.com/roof-pitch-calculator.html): Pitch, angle, rafter length with and without overhang, squares and bundles.
 - [Linear Feet Calculator](https://filemanagertoolkit.com/linear-feet-calculator.html): Total length, boards to buy with a cut list, and board feet.
+- [Project Planner](https://filemanagertoolkit.com/project-planner.html): Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.
 
 ## Generators
 

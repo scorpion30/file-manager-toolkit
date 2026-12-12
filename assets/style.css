@@ -2476,3 +2476,79 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
   #mpPrint td i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
   #mpPrint .mpp-foot { color: #888; font-size: 9pt; margin-top: 12px; }
 }
+
+/* Project Planner (project-planner.html, assets/project.js) — shares .mp-* pieces with the Money Planner */
+.pp-pname input { width: 220px; font-size: 18px; font-weight: 700; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); }
+.pp-cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.pp-cards .mp-card { cursor: default; }
+.pp-mini { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, #7b5cf0 18%, var(--surface)); overflow: hidden; margin-top: 4px; }
+.pp-mini b { display: block; height: 100%; background: #7b5cf0; }
+.pp-main { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.pp-gantt { display: grid; gap: 6px; }
+.pp-g-row { --c: var(--accent); display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; border-radius: 8px; }
+.pp-g-row.hl { background: color-mix(in srgb, var(--c) 10%, transparent); }
+.pp-g-name { border: 0; background: none; text-align: start; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; padding: 4px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-inline-start: 4px solid var(--c); }
+.pp-g-name:hover { background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
+.pp-g-track { position: relative; height: 26px; background: var(--surface-2, #f0f3f9); border-radius: 6px; }
+.pp-months { height: 20px; background: none; font-size: 11px; color: var(--muted); }
+.pp-months span { position: absolute; top: 2px; padding-inline-start: 4px; border-inline-start: 1px solid var(--border); white-space: nowrap; }
+.pp-bar { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; background: color-mix(in srgb, var(--c) 35%, var(--surface)); border: 1px solid var(--c); overflow: hidden; cursor: pointer; display: flex; align-items: center; }
+.pp-bar b { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--c); }
+.pp-bar span { position: relative; font-size: 11px; font-weight: 700; color: #fff; padding: 0 5px; text-shadow: 0 0 3px rgba(0,0,0,.45); }
+.pp-bar.over { outline: 2px solid #e04848; outline-offset: 1px; }
+.pp-bar.late { background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(224,72,72,.25) 5px 9px); }
+.pp-today { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #e04848; z-index: 1; pointer-events: none; }
+.pp-row { --c: var(--accent); display: grid; grid-template-columns: 22px minmax(140px, 1.6fr) repeat(2, minmax(80px, 1fr)) 140px 64px 64px 48px auto; gap: 8px; align-items: end; padding: 8px; border-radius: 10px; border-inline-start: 4px solid var(--c); background: color-mix(in srgb, var(--c) 5%, var(--surface)); margin-bottom: 6px; }
+.pp-row.hl { background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
+.pp-row.over { box-shadow: inset 0 0 0 1px #e04848; }
+.pp-row label { display: grid; gap: 2px; font-size: 11px; color: var(--muted); font-weight: 600; }
+.pp-row input { width: 100%; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.pp-row input[readonly] { background: transparent; border-style: dashed; color: var(--muted); }
+.pp-row .pp-name { font-weight: 600; }
+.pp-row .mp-sw { margin-bottom: 8px; }
+.pp-share { font-weight: 700; font-size: 13px; padding-bottom: 9px; text-align: end; }
+.pp-row .mp-acts { padding-bottom: 2px; }
+.pp .mp-add { justify-self: start; }
+@media (max-width: 900px) {
+  .pp-main { grid-template-columns: 1fr; }
+  .pp-row { grid-template-columns: 22px repeat(2, minmax(0, 1fr)); }
+  .pp-row .pp-name { grid-column: 2 / 4; }
+  .pp-row label { grid-column: auto; }
+  .pp-share { text-align: start; }
+  .pp-row .mp-acts { grid-column: 2 / 4; justify-content: flex-end; }
+  .pp-g-row { grid-template-columns: 96px minmax(0, 1fr); }
+  .pp-pname input { width: 100%; }
+}
+#ppPrint { display: none; }
+@media print {
+  html.pp-printing body > *:not(#ppPrint) { display: none !important; }
+  html.pp-printing body { background: #fff !important; }
+  html.pp-printing * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.pp-printing #ppPrint { display: block; color: #1f2937; font-size: 10pt; }
+  #ppPrint h1 { font: 800 20pt Manrope, sans-serif; margin: 0 0 4px; }
+  #ppPrint .mpp-sub { color: #555; margin: 0 0 12px; }
+  #ppPrint .mpp-top { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+  #ppPrint .mpp-top svg { width: 50mm; flex: none; }
+  #ppPrint .mp-c1 { fill: #1f2937; } #ppPrint .mp-c2 { fill: #666; }
+  #ppPrint .pp-gantt { flex: 1; }
+  #ppPrint .pp-g-track { background: #f0f3f9; }
+  #ppPrint table { width: 100%; border-collapse: collapse; }
+  #ppPrint th, #ppPrint td { padding: 4px 6px; border-bottom: 1px solid #e3e6eb; text-align: start; }
+  #ppPrint tr.d0 td { font-weight: 700; background: #f6f7f9; }
+  #ppPrint tr.over td:nth-child(3) { color: #d23c3c; font-weight: 700; }
+  #ppPrint td i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-inline-end: 6px; }
+  #ppPrint .mpp-foot { color: #888; font-size: 8pt; margin-top: 10px; }
+}
+.pp-bar span.lo { color: var(--text); text-shadow: none; }
+@media (max-width: 760px) {
+  .pp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pp-main .mp-chart svg, .mp-main .mp-chart svg { max-width: 230px; }
+}
+@media (max-width: 900px) {
+  .pp-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pp-row .mp-sw { display: none; }
+  .pp-row .pp-name { grid-column: 1 / -1; }
+  .pp-row .pp-share { grid-column: 1; padding-bottom: 6px; }
+  .pp-row .mp-acts { grid-column: 2; }
+}
+@media (max-width: 560px) { .pp-months span:nth-child(even) { display: none; } }

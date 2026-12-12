@@ -2269,6 +2269,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://filemanagertoolkit.com/money-planner.html"/>
   </url>
   <url>
+    <loc>https://filemanagertoolkit.com/project-planner.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://filemanagertoolkit.com/project-planner.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://filemanagertoolkit.com/ar/project-planner.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://filemanagertoolkit.com/project-planner.html"/>
+  </url>
+  <url>
+    <loc>https://filemanagertoolkit.com/ar/project-planner.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://filemanagertoolkit.com/project-planner.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://filemanagertoolkit.com/ar/project-planner.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://filemanagertoolkit.com/project-planner.html"/>
+  </url>
+  <url>
     <loc>https://filemanagertoolkit.com/vat-calculator.html</loc>
     <lastmod>2026-12-12</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://filemanagertoolkit.com/vat-calculator.html"/>

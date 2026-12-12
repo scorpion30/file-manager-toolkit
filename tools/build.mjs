@@ -265,6 +265,14 @@ const PAGES = [
     },
   },
   {
+    file: 'project-planner.html', cat: 'qa',
+    en: { title: `Construction Project Planner: Budget and Gantt Chart, Free | ${BRAND}`, name: 'Project Planner', pitch: 'Budget by trade with a Gantt timeline' },
+    ar: {
+      title: `مخطط المشروع: ميزانية المقاولات وجدول زمني Gantt مجاني | ${BRAND}`, name: 'مخطط المشروع', pitch: 'ميزانية كل بند وجدوله الزمني في مكان واحد',
+      desc: 'خطّط مشروع البناء: ميزانية كل بند، المصروف مقابل الميزانية، نسبة الإنجاز وجدول Gantt. دوس على أي بند تخطّط أعماله. قوالب فيلا وتشطيب شقة، Excel وPDF. مجاني ومن غير تسجيل.',
+    },
+  },
+  {
     file: 'vat-calculator.html', cat: 'qa',
     en: { title: `VAT Calculator: Add or Remove VAT, 5%, 14%, 15% | ${BRAND}`, name: 'VAT Calculator', pitch: 'Add VAT or take it out, any rate' },
     ar: {
