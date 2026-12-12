@@ -162,13 +162,14 @@ function plannerBody() {
       <div class="mp-top">
         <label class="mp-inc"><span>Monthly income</span><input type="text" inputmode="decimal" id="mpIncome" dir="ltr" value="15000" aria-label="Monthly income"></label>
         <label class="mp-cur"><span>Currency</span><select id="mpCur">${cur.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+        <label class="mp-cur"><span>Template</span><select id="mpTpl"><option value="">Start from a template…</option><option value="sample">Example plan</option><option value="503020">50/30/20 rule</option><option value="expat">Working abroad, sending money home</option><option value="home">Family budget at home</option><option value="abroad">Living in Europe or the US</option></select></label>
         <div class="mp-tools">
           <button type="button" class="btn" id="mpXlsx">Download Excel</button>
           <button type="button" class="btn" id="mpPdf">Download PDF</button>
           <button type="button" class="btn ghost" id="mpSaveFile">Save file</button>
           <button type="button" class="btn ghost" id="mpOpenFile">Open file</button>
           <button type="button" class="btn ghost" id="mpUndo">Undo</button>
-          <button type="button" class="btn ghost" id="mpReset">Start again</button>
+
         </div>
       </div>
       <div class="mp-cards" id="mpCards"></div>
@@ -877,15 +878,18 @@ const PAGES = [
   },
   {
     file: 'money-planner.html', script: 'planner.js', cat: 'calc', icon: 'wallet',
-    title: 'Money Planner: Salary Budget, Savings and Investments | File Manager Toolkit',
-    desc: 'Split your monthly salary into spending, saving and investing, then break each part down: gold, stocks, crypto and more. Colourful chart, Excel and PDF. Free, no sign-up.',
-    h1: 'Money Planner', sub: 'Split your salary into spending, saving and investing. Click any part to break it down.',
+    title: 'Money Planner: Budget, Spending Tracker, Goals, Debts and Zakat, Free | File Manager Toolkit',
+    desc: 'Plan your salary, then track what you really spend: import your bank statement (PDF, Excel or CSV) and it is sorted for you, on your device. Goals, debt payoff, emergency fund, yearly costs, jamiya, two currencies for money sent home, net worth and zakat. Free, no sign-up.',
+    h1: 'Money Planner', sub: 'Plan your salary, track what you spend, and see when you reach your goals. Nothing leaves your device.',
     body: plannerBody(),
-    howto: ['<b>Type your monthly income</b> and pick your currency.', '<b>Change the items and amounts</b>, add new ones or delete them. The circle and the shares update as you type.', '<b>Click a colour or a name</b> to open its own breakdown, for example Investments into gold, stocks and crypto. Go back with the path on top.', '<b>Download Excel or PDF</b> when you are done. Your plan stays on this device for next time.'],
+    howto: ['<b>Type your monthly income</b> and pick your currency, or start from a template: 50/30/20, working abroad and sending money home, a family budget, or living in Europe or the US.', '<b>Change the items and amounts</b>. Click a colour or a name to break it down, for example Investments into gold, stocks and crypto.', '<b>This month</b>: write what you spent, or import your bank statement as PDF, Excel or CSV. The file is read on this device. Payments are put in your plan\'s items, and once you pick an item for a shop, its next payments follow. You see the plan against what you spent, the last 6 months, and the payments that repeat every month.', '<b>Two currencies</b>: paid in one currency, spending part of it at home? Mark those items with the home currency, type the rate, and see what you send home and what happens if the rate moves.', '<b>Goals and debts</b>: see the month you reach a goal, or what to save to make your date. For debts, see when you are free of them and how much interest the Avalanche or Snowball order saves.', '<b>Safety net, jamiya, wealth and zakat</b>: how many months your savings last, yearly costs split by month, your turn in a jamiya, your net worth with gold in grams, and the zakat on your money.', '<b>Download Excel or PDF</b>. The Excel has a sheet for each part. Use Save file to take everything to another device.'],
     faq: [
-      ['Is my money data uploaded?', 'No. Your plan is kept in your browser on this device. Nothing is sent to us.'],
-      ['Can I break an item into smaller parts?', 'Yes. Click any item and add parts inside it, as many levels as you like. The item then shows the total of its parts.'],
-      ['Does it tell me what to invest in?', 'No. It is a planner to write down and see your own plan. It does not give financial advice.'],
+      ['Is my money data or my bank statement uploaded?', 'No. The plan, your payments and the statement you import are read and kept in your browser on this device. Nothing is sent to us or to anyone. There is no sign-up and no bank login.'],
+      ['Which bank statements can it read?', 'Most banks give a statement as PDF, Excel (.xlsx) or CSV. It finds the date, the description and the amount in any of them, in English or Arabic. A scanned PDF has no text: download the Excel or CSV version from your bank instead. You check every line before it is added.'],
+      ['How does it know where a payment goes?', 'It looks at the shop name: supermarkets go to food, Uber or fuel to transport, Netflix to subscriptions, and so on, into your own items. When you change one, it remembers that shop for next time.'],
+      ['Can I plan in two currencies?', 'Yes. Turn on Two currencies, pick your home currency and type the rate, or get today\'s rate. Each item can be in either currency, and the plan adds them up at your rate.'],
+      ['How is zakat worked out?', 'Cash, gold, silver, investments and money owed to you count; your home and the things you use do not. Debts due now are taken off. If the rest is above the nisab (85 grams of gold or 595 grams of silver at the price you type) the zakat is 2.5%. It is due on wealth held for a full Hijri year. Ask a scholar you trust about your own case.'],
+      ['Does it tell me what to invest in?', 'No. It is a planner to write down and follow your own plan. It does not give financial advice.'],
     ],
   },
   {

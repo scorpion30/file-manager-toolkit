@@ -258,10 +258,10 @@ const PAGES = [
   },
   {
     file: 'money-planner.html', cat: 'qa',
-    en: { title: `Money Planner: Salary Budget, Savings and Investments | ${BRAND}`, name: 'Money Planner', pitch: 'Your salary split into spending, saving and investing' },
+    en: { title: `Money Planner: Budget, Spending Tracker, Goals, Debts and Zakat | ${BRAND}`, name: 'Money Planner', pitch: 'Plan your salary, track what you spend, reach your goals' },
     ar: {
-      title: `مخطط الفلوس: ميزانية المرتب والتوفير والاستثمار | ${BRAND}`, name: 'مخطط الفلوس', pitch: 'مرتبك متقسم على المصاريف والتوفير والاستثمار',
-      desc: 'قسّم مرتبك الشهري على المصاريف والتوفير والاستثمار، وادخل جوه كل بند: دهب، أسهم، كريبتو وغيرهم. دايرة ملونة وExcel وPDF. مجاني ومن غير تسجيل.',
+      title: `مخطط الفلوس: ميزانية المرتب ومتابعة المصاريف والأهداف والديون والزكاة | ${BRAND}`, name: 'مخطط الفلوس', pitch: 'خطط لمرتبك، وتابع اللي بتصرفه، واوصل لأهدافك',
+      desc: 'خطط لمرتبك وتابع اللي بتصرفه فعلاً: ارفع كشف حساب البنك (PDF أو Excel أو CSV) ويتقسم لوحده على جهازك. أهداف، سداد ديون، صندوق طوارئ، مصاريف سنوية، جمعية، عملتين للي بيبعت لأهله، صافي الثروة والزكاة. مجاني ومن غير تسجيل.',
     },
   },
   {

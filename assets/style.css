@@ -2782,3 +2782,81 @@ button.pp-ve-tag:hover { box-shadow: inset 0 0 0 1px #3c9a3c; }
 .pp-gantt:not(.fixed) .pp-g-row:not(.pp-g-head) .pp-g-track, .pp-gantt:not(.fixed) .pp-g-head .pp-g-track { margin-inline-end: 20px; }
 .pp-more, #ppTab { min-width: 0; max-width: 100%; }
 @media (max-width: 600px) { .pp-pay-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pp-var-top .btn { width: 100%; } }
+
+/* ---------- Money Planner: months, two currencies, goals, debts, safety net, jamiya, wealth ---------- */
+.mp.two .mp-head, .mp.two .mp-row { grid-template-columns: 26px minmax(0, 1fr) 160px 58px 150px; }
+.mp-amtw { display: flex; gap: 4px; min-width: 0; }
+.mp-amtw .mp-amt { flex: 1 1 auto; min-width: 0; }
+.mp-hc { flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); border-radius: 7px; font: inherit; font-size: 11px; font-weight: 800; padding: 0 6px; cursor: pointer; }
+.mp-hc.on { background: #1597c9; border-color: #1597c9; color: #fff; }
+.mp-more .pp-tabs button { height: 34px; }
+.mp-more td.bad, .mp-more .bad, .pp-cf-kpi span.bad b { color: #d23c3c; }
+.mp-more td.ok, .mp-more .ok { color: #2e8b3c; }
+.pp-cf-kpi span.bad { border-color: #e04848; }
+.pp-cf-kpi span i { display: block; font-style: normal; font-size: 11.5px; margin-top: 2px; }
+.mp-mhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.mp-mnav { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.mp-mnav .btn { width: 36px; padding: 0; font-size: 18px; }
+[dir="rtl"] .mp-mnav .btn { transform: scaleX(-1); }
+.mp-mbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.mp-h4 { margin: 18px 0 6px; font-size: 14.5px; display: flex; align-items: center; gap: 10px; }
+.mp-h4 small { color: var(--muted); font-weight: 600; }
+.mp-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 7px; vertical-align: -1px; }
+.mp-pva tr.d0 td:first-child { font-weight: 700; }
+.mp-pva tr.d1 td { font-size: 12.5px; color: var(--muted); }
+.mp-pva tr.d1 td:first-child { padding-inline-start: 26px; }
+.mp-pva td:nth-child(n+2):nth-child(-n+4) { text-align: end; white-space: nowrap; }
+.mp-pva td:last-child { width: 28%; min-width: 90px; }
+.mp-bar { display: block; height: 8px; border-radius: 5px; background: var(--surface-2); overflow: hidden; min-width: 60px; }
+.mp-bar b { display: block; height: 100%; border-radius: 5px; }
+.mp-tx select.unsorted { border-color: #f59624; background: color-mix(in srgb, #f59624 10%, var(--surface)); }
+.mp-tx tr.in td { color: #2e8b3c; }
+.mp-tx tr.dup td { opacity: .55; }
+.mp-tx td:nth-child(2) { min-width: 180px; } .mp-tx td:nth-child(3) input { width: 110px; } .mp-tx td:nth-child(4) select { min-width: 150px; }
+.mp-x { border: 0; background: none; color: var(--muted); font-size: 19px; line-height: 1; padding: 4px 8px; border-radius: 8px; cursor: pointer; }
+.mp-x:hover { background: #fde8e8; color: #d23c3c; }
+.mp-imp { border: 1px solid #f59624; background: color-mix(in srgb, #f59624 6%, var(--surface)); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.mp-imp p { margin: 0 0 8px; font-size: 13.5px; }
+.mp-imp .pp-tbl { max-height: 420px; overflow: auto; }
+.mp-imp .mp-mbtns { margin-top: 10px; }
+.mp-inl { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 8px; }
+.mp-ctl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 8px 0; }
+.mp-ctl label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.mp-ctl label.mp-ck { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 13.5px; }
+.mp-ctl input[type=text], .mp-ctl select, .mp-inl select { min-width: 0; width: 160px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+.mp-ctl input.sm { width: 90px; }
+.mp-ctl .btn { width: auto; }
+.mp-cur-tag { align-self: center; color: var(--muted); font-weight: 700; }
+.mp-note { font-size: 13px; color: var(--muted); margin: 6px 0; }
+.mp-note b { color: var(--text); }
+.mp-empty { color: var(--muted); font-size: 13.5px; }
+.mp-ro { display: block; padding: 6px 7px; font-weight: 700; }
+.pp-var select.mp-from { margin-top: 4px; font-size: 12px; color: var(--muted); }
+.mp-goals td.mp-res { min-width: 190px; font-size: 12.5px; }
+.mp-goals td.mp-res small { float: inline-end; color: var(--muted); }
+.mp-goals td.mp-res div { margin-top: 4px; }
+.mp-goals input[type=month], .mp-jam input[type=month] { width: 150px; }
+.mp-ess { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.mp-ess label { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; cursor: pointer; }
+.mp-ess small { color: var(--muted); }
+.mp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.mp-chip { border: 1px dashed var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.mp-chip:hover { border-color: var(--accent); color: var(--accent); }
+.mp-jam tr.mp-jres td { font-size: 12.5px; padding-top: 0; padding-bottom: 10px; }
+.mp-jam tr.mp-jres small { color: var(--muted); }
+.mp-gr { display: flex; gap: 4px; } .mp-gr input { width: 90px; } .mp-gr select { width: 70px; }
+.mp-w td:nth-child(4) { white-space: nowrap; font-weight: 700; }
+label.mp-ck { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; white-space: nowrap; }
+.mp-sm { height: 28px; padding: 0 10px; font-size: 12.5px; width: auto; }
+.mp-more tr.now td { font-weight: 800; }
+.mp-card.home { cursor: pointer; }
+@media (max-width: 600px) {
+  .mp-ctl input.sm { width: 100%; }
+  .mp-ctl label, .mp-ctl input[type=text], .mp-ctl select { width: 100%; }
+  .mp-ctl label { flex: 1 1 140px; }
+  .mp-mbtns .btn, .mp-mhead .mp-mbtns { width: 100%; }
+}
+@media (max-width: 760px) { .mp.two .mp-row { grid-template-columns: 22px minmax(0, 1fr) 132px; } .mp.two .mp-head { display: none; } }
+.mp-more .pp-var input:not([type=checkbox]), .mp-more .pp-var select { height: 32px; }
+.mp-ctl label.mp-rate { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 14px; }
+.mp-ctl .btn.ghost { border: 1px solid var(--border); }
