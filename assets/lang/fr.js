@@ -1559,7 +1559,12 @@
    "Can I get an Excel file instead of Word?": "Puis-je obtenir un fichier Excel au lieu de Word ?",
    "Yes. Choose Excel under “Save as”. Every table becomes real Excel cells, numbers you can add up included, bold and grey rows stay, and the text above and below each table keeps its place. A long table that runs over several pages, like a statement, carries on in one sheet. Scanned pages and photos work too.": "Oui. Choisissez Excel sous « Enregistrer en ». Chaque tableau devient de vraies cellules Excel, avec des nombres que l’on peut additionner, le gras et les lignes grises restent, et le texte au-dessus et en dessous de chaque tableau garde sa place. Un long tableau sur plusieurs pages, comme un relevé, continue sur une seule feuille. Les pages numérisées et les photos fonctionnent aussi.",
    "It reads one value per box, so each PDF gives one row. For a long table with many rows, like a bank statement, use PDF to Word and choose Excel: every table on the page comes out in real cells.": "Il lit une valeur par cadre, donc chaque PDF donne une ligne. Pour un long tableau à plusieurs lignes, comme un relevé bancaire, utilisez PDF en Word et choisissez Excel : chaque tableau de la page sort dans de vraies cellules.",
-   "Whole tables to Excel →": "Des tableaux entiers vers Excel →"
+   "Whole tables to Excel →": "Des tableaux entiers vers Excel →",
+   "Calculators & planners": "Calculatrices et planificateurs",
+   "Money Planner": "Planificateur de budget",
+   "Project Planner": "Planificateur de projet",
+   "Split your salary into spending, saving and investing. Click any part to break it down.": "Répartissez votre salaire entre dépenses, épargne et investissement. Cliquez sur une partie pour la détailler.",
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Budget de chantier par corps d'état avec un planning Gantt. Cliquez sur un lot pour planifier ses tâches."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],

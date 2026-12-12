@@ -2018,6 +2018,7 @@
     'Can it convert Hijri dates?': 'ينفع يحوّل التاريخ الهجري؟',
     'Yes. Open the Hijri date tab to change a Gregorian date to Hijri or back, with today’s date in both calendars.': 'أيوه. افتح تاب التاريخ الهجري وحوّل من ميلادي لهجري أو العكس، وهتلاقي تاريخ النهارده بالتقويمين.',
     'Calculators': 'حاسبات',
+    'Calculators & planners': 'حاسبات ومخططات',
     'Percentage Calculator': 'حاسبة النسبة المئوية',
     'VAT Calculator': 'حاسبة ضريبة القيمة المضافة',
     'Invoice Generator': 'إنشاء فاتورة',

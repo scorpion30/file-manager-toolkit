@@ -1559,7 +1559,12 @@
    "Can I get an Excel file instead of Word?": "Word yerine Excel dosyası alabilir miyim?",
    "Yes. Choose Excel under “Save as”. Every table becomes real Excel cells, numbers you can add up included, bold and grey rows stay, and the text above and below each table keeps its place. A long table that runs over several pages, like a statement, carries on in one sheet. Scanned pages and photos work too.": "Evet. “Farklı kaydet” altında Excel’i seçin. Her tablo, toplanabilen sayılarla birlikte gerçek Excel hücrelerine dönüşür, kalın yazı ve gri satırlar korunur, her tablonun üstündeki ve altındaki metin yerinde kalır. Ekstre gibi birkaç sayfaya yayılan uzun bir tablo tek sayfada devam eder. Taranmış sayfalar ve fotoğraflar da çalışır.",
    "It reads one value per box, so each PDF gives one row. For a long table with many rows, like a bank statement, use PDF to Word and choose Excel: every table on the page comes out in real cells.": "Her kutudan bir değer okur, bu yüzden her PDF bir satır verir. Banka ekstresi gibi çok satırlı uzun bir tablo için PDF’den Word’e aracını kullanıp Excel’i seçin: sayfadaki her tablo gerçek hücrelerde çıkar.",
-   "Whole tables to Excel →": "Tablonun tamamı Excel’e →"
+   "Whole tables to Excel →": "Tablonun tamamı Excel’e →",
+   "Calculators & planners": "Hesaplayıcılar ve planlayıcılar",
+   "Money Planner": "Para Planlayıcı",
+   "Project Planner": "Proje Planlayıcı",
+   "Split your salary into spending, saving and investing. Click any part to break it down.": "Maaşınızı harcama, birikim ve yatırım olarak bölün. Ayrıntılandırmak için herhangi bir parçaya tıklayın.",
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "İş kalemine göre inşaat bütçesi ve Gantt zaman çizelgesi. Görevlerini planlamak için bir kaleme tıklayın."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

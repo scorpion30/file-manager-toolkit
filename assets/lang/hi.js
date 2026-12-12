@@ -1559,7 +1559,12 @@
    "Can I get an Excel file instead of Word?": "क्या Word की जगह Excel फ़ाइल मिल सकती है?",
    "Yes. Choose Excel under “Save as”. Every table becomes real Excel cells, numbers you can add up included, bold and grey rows stay, and the text above and below each table keeps its place. A long table that runs over several pages, like a statement, carries on in one sheet. Scanned pages and photos work too.": "हाँ। “इस रूप में सहेजें” में Excel चुनें। हर टेबल असली Excel सेल बनती है, जिनके नंबर जोड़े जा सकते हैं, बोल्ड और ग्रे पंक्तियाँ बनी रहती हैं, और हर टेबल के ऊपर-नीचे का टेक्स्ट अपनी जगह रहता है। कई पेजों तक चलने वाली लंबी टेबल, जैसे स्टेटमेंट, एक ही शीट में आगे चलती है। स्कैन पेज और फ़ोटो भी काम करते हैं।",
    "It reads one value per box, so each PDF gives one row. For a long table with many rows, like a bank statement, use PDF to Word and choose Excel: every table on the page comes out in real cells.": "यह हर बॉक्स से एक मान पढ़ता है, इसलिए हर PDF से एक पंक्ति बनती है। बैंक स्टेटमेंट जैसी कई पंक्तियों वाली लंबी टेबल के लिए PDF से Word इस्तेमाल करें और Excel चुनें: पेज की हर टेबल असली सेल में आती है।",
-   "Whole tables to Excel →": "पूरी टेबल Excel में →"
+   "Whole tables to Excel →": "पूरी टेबल Excel में →",
+   "Calculators & planners": "कैलकुलेटर और प्लानर",
+   "Money Planner": "मनी प्लानर",
+   "Project Planner": "प्रोजेक्ट प्लानर",
+   "Split your salary into spending, saving and investing. Click any part to break it down.": "अपनी सैलरी को खर्च, बचत और निवेश में बाँटें। किसी भी हिस्से पर क्लिक करके उसे और बाँटें।",
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "हर ट्रेड का कंस्ट्रक्शन बजट, गैंट टाइमलाइन के साथ। किसी ट्रेड पर क्लिक करके उसके काम प्लान करें।"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

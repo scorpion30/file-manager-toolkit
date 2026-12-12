@@ -1557,3 +1557,8 @@
 1556|Sí. Elige Excel en «Guardar como». Cada tabla se convierte en celdas reales de Excel, con números que puedes sumar, la negrita y las filas grises se mantienen, y el texto encima y debajo de cada tabla conserva su lugar. Una tabla larga que ocupa varias páginas, como un extracto, sigue en una sola hoja. También funciona con páginas escaneadas y fotos.
 1557|Lee un valor por recuadro, así que cada PDF da una fila. Para una tabla larga con muchas filas, como un extracto bancario, usa PDF a Word y elige Excel: cada tabla de la página sale en celdas reales.
 1558|Tablas completas a Excel →
+1559|Calculadoras y planificadores
+1560|Planificador de dinero
+1561|Planificador de proyectos
+1562|Divide tu sueldo en gastos, ahorro e inversión. Haz clic en cualquier parte para desglosarla.
+1563|Presupuesto de obra por partida con un diagrama de Gantt. Haz clic en una partida para planificar sus tareas.

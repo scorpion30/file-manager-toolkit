@@ -1557,5 +1557,10 @@
  "Can I get an Excel file instead of Word?",
  "Yes. Choose Excel under “Save as”. Every table becomes real Excel cells, numbers you can add up included, bold and grey rows stay, and the text above and below each table keeps its place. A long table that runs over several pages, like a statement, carries on in one sheet. Scanned pages and photos work too.",
  "It reads one value per box, so each PDF gives one row. For a long table with many rows, like a bank statement, use PDF to Word and choose Excel: every table on the page comes out in real cells.",
- "Whole tables to Excel →"
+ "Whole tables to Excel →",
+ "Calculators & planners",
+ "Money Planner",
+ "Project Planner",
+ "Split your salary into spending, saving and investing. Click any part to break it down.",
+ "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks."
 ]

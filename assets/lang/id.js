@@ -1559,7 +1559,12 @@
    "Can I get an Excel file instead of Word?": "Bisakah saya mendapat file Excel, bukan Word?",
    "Yes. Choose Excel under “Save as”. Every table becomes real Excel cells, numbers you can add up included, bold and grey rows stay, and the text above and below each table keeps its place. A long table that runs over several pages, like a statement, carries on in one sheet. Scanned pages and photos work too.": "Ya. Pilih Excel di “Simpan sebagai”. Setiap tabel menjadi sel Excel sungguhan, angkanya bisa dijumlahkan, teks tebal dan baris abu-abu tetap ada, dan teks di atas dan di bawah tiap tabel tetap di tempatnya. Tabel panjang yang berlanjut ke beberapa halaman, seperti rekening koran, berlanjut dalam satu sheet. Halaman pindaian dan foto juga bisa.",
    "It reads one value per box, so each PDF gives one row. For a long table with many rows, like a bank statement, use PDF to Word and choose Excel: every table on the page comes out in real cells.": "Alat ini membaca satu nilai per kotak, jadi setiap PDF menghasilkan satu baris. Untuk tabel panjang dengan banyak baris, seperti rekening koran, gunakan PDF ke Word dan pilih Excel: setiap tabel di halaman keluar dalam sel sungguhan.",
-   "Whole tables to Excel →": "Tabel utuh ke Excel →"
+   "Whole tables to Excel →": "Tabel utuh ke Excel →",
+   "Calculators & planners": "Kalkulator & perencana",
+   "Money Planner": "Perencana Keuangan",
+   "Project Planner": "Perencana Proyek",
+   "Split your salary into spending, saving and investing. Click any part to break it down.": "Bagi gaji Anda untuk belanja, tabungan, dan investasi. Klik bagian mana pun untuk merincinya.",
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Anggaran konstruksi per pekerjaan dengan jadwal Gantt. Klik pekerjaan mana pun untuk merencanakan tugasnya."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

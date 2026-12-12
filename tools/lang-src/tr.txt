@@ -1557,3 +1557,8 @@
 1556|Evet. “Farklı kaydet” altında Excel’i seçin. Her tablo, toplanabilen sayılarla birlikte gerçek Excel hücrelerine dönüşür, kalın yazı ve gri satırlar korunur, her tablonun üstündeki ve altındaki metin yerinde kalır. Ekstre gibi birkaç sayfaya yayılan uzun bir tablo tek sayfada devam eder. Taranmış sayfalar ve fotoğraflar da çalışır.
 1557|Her kutudan bir değer okur, bu yüzden her PDF bir satır verir. Banka ekstresi gibi çok satırlı uzun bir tablo için PDF’den Word’e aracını kullanıp Excel’i seçin: sayfadaki her tablo gerçek hücrelerde çıkar.
 1558|Tablonun tamamı Excel’e →
+1559|Hesaplayıcılar ve planlayıcılar
+1560|Para Planlayıcı
+1561|Proje Planlayıcı
+1562|Maaşınızı harcama, birikim ve yatırım olarak bölün. Ayrıntılandırmak için herhangi bir parçaya tıklayın.
+1563|İş kalemine göre inşaat bütçesi ve Gantt zaman çizelgesi. Görevlerini planlamak için bir kaleme tıklayın.

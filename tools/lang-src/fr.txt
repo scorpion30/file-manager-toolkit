@@ -1557,3 +1557,8 @@
 1556|Oui. Choisissez Excel sous « Enregistrer en ». Chaque tableau devient de vraies cellules Excel, avec des nombres que l’on peut additionner, le gras et les lignes grises restent, et le texte au-dessus et en dessous de chaque tableau garde sa place. Un long tableau sur plusieurs pages, comme un relevé, continue sur une seule feuille. Les pages numérisées et les photos fonctionnent aussi.
 1557|Il lit une valeur par cadre, donc chaque PDF donne une ligne. Pour un long tableau à plusieurs lignes, comme un relevé bancaire, utilisez PDF en Word et choisissez Excel : chaque tableau de la page sort dans de vraies cellules.
 1558|Des tableaux entiers vers Excel →
+1559|Calculatrices et planificateurs
+1560|Planificateur de budget
+1561|Planificateur de projet
+1562|Répartissez votre salaire entre dépenses, épargne et investissement. Cliquez sur une partie pour la détailler.
+1563|Budget de chantier par corps d'état avec un planning Gantt. Cliquez sur un lot pour planifier ses tâches.

@@ -1557,3 +1557,8 @@
 1556|Ya. Pilih Excel di “Simpan sebagai”. Setiap tabel menjadi sel Excel sungguhan, angkanya bisa dijumlahkan, teks tebal dan baris abu-abu tetap ada, dan teks di atas dan di bawah tiap tabel tetap di tempatnya. Tabel panjang yang berlanjut ke beberapa halaman, seperti rekening koran, berlanjut dalam satu sheet. Halaman pindaian dan foto juga bisa.
 1557|Alat ini membaca satu nilai per kotak, jadi setiap PDF menghasilkan satu baris. Untuk tabel panjang dengan banyak baris, seperti rekening koran, gunakan PDF ke Word dan pilih Excel: setiap tabel di halaman keluar dalam sel sungguhan.
 1558|Tabel utuh ke Excel →
+1559|Kalkulator & perencana
+1560|Perencana Keuangan
+1561|Perencana Proyek
+1562|Bagi gaji Anda untuk belanja, tabungan, dan investasi. Klik bagian mana pun untuk merincinya.
+1563|Anggaran konstruksi per pekerjaan dengan jadwal Gantt. Klik pekerjaan mana pun untuk merencanakan tugasnya.

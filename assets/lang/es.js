@@ -1559,7 +1559,12 @@
    "Can I get an Excel file instead of Word?": "¿Puedo obtener un archivo de Excel en lugar de Word?",
    "Yes. Choose Excel under “Save as”. Every table becomes real Excel cells, numbers you can add up included, bold and grey rows stay, and the text above and below each table keeps its place. A long table that runs over several pages, like a statement, carries on in one sheet. Scanned pages and photos work too.": "Sí. Elige Excel en «Guardar como». Cada tabla se convierte en celdas reales de Excel, con números que puedes sumar, la negrita y las filas grises se mantienen, y el texto encima y debajo de cada tabla conserva su lugar. Una tabla larga que ocupa varias páginas, como un extracto, sigue en una sola hoja. También funciona con páginas escaneadas y fotos.",
    "It reads one value per box, so each PDF gives one row. For a long table with many rows, like a bank statement, use PDF to Word and choose Excel: every table on the page comes out in real cells.": "Lee un valor por recuadro, así que cada PDF da una fila. Para una tabla larga con muchas filas, como un extracto bancario, usa PDF a Word y elige Excel: cada tabla de la página sale en celdas reales.",
-   "Whole tables to Excel →": "Tablas completas a Excel →"
+   "Whole tables to Excel →": "Tablas completas a Excel →",
+   "Calculators & planners": "Calculadoras y planificadores",
+   "Money Planner": "Planificador de dinero",
+   "Project Planner": "Planificador de proyectos",
+   "Split your salary into spending, saving and investing. Click any part to break it down.": "Divide tu sueldo en gastos, ahorro e inversión. Haz clic en cualquier parte para desglosarla.",
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Presupuesto de obra por partida con un diagrama de Gantt. Haz clic en una partida para planificar sus tareas."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],
