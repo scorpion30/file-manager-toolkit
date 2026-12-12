@@ -1087,6 +1087,7 @@
   $('mpDonut').insertAdjacentHTML('beforebegin', chartPicker(S.chart || 'donut'));
   $('mpSaved').insertAdjacentHTML('beforebegin', `<section class="pp-more mp-more" id="mpMore"><div class="mp-charts pp-tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}">${esc(T(l))}</button>`).join('')}</div><div id="mpTab" role="tabpanel"></div></section><input type="file" id="mpStmt" accept=".csv,.txt,.xlsx,.xls,.pdf" hidden>`);
   $('mpMore').addEventListener('click', moreClick);
+  box.addEventListener('click', (e) => { const hc = e.target.closest('.mp-card[data-tab]'); if (!hc) return; S.tab = hc.dataset.tab; save(); renderMore(); $('mpMore').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('mpMore').addEventListener('input', moreInput);
   $('mpMore').addEventListener('change', moreInput);
   $('mpStmt').onchange = () => { const f = $('mpStmt').files[0]; $('mpStmt').value = ''; if (f) importFile(f); };
