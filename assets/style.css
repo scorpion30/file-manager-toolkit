@@ -2498,7 +2498,7 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .pp-bar.over { outline: 2px solid #e04848; outline-offset: 1px; }
 .pp-bar.late { background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(224,72,72,.25) 5px 9px); }
 .pp-today { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #e04848; z-index: 1; pointer-events: none; }
-.pp-row { --c: var(--accent); display: grid; grid-template-columns: 22px minmax(140px, 1.6fr) repeat(2, minmax(80px, 1fr)) 140px 64px 64px 48px auto; gap: 8px; align-items: end; padding: 8px; border-radius: 10px; border-inline-start: 4px solid var(--c); background: color-mix(in srgb, var(--c) 5%, var(--surface)); margin-bottom: 6px; }
+.pp-row { --c: var(--accent); display: grid; grid-template-columns: 22px minmax(140px, 1.6fr) repeat(2, minmax(80px, 1fr)) 140px 64px 64px 48px 215px; gap: 8px; align-items: end; padding: 8px; border-radius: 10px; border-inline-start: 4px solid var(--c); background: color-mix(in srgb, var(--c) 5%, var(--surface)); margin-bottom: 6px; }
 .pp-row.hl { background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
 .pp-row.over { box-shadow: inset 0 0 0 1px #e04848; }
 .pp-row label { display: grid; gap: 2px; font-size: 11px; color: var(--muted); font-weight: 600; }
@@ -2552,3 +2552,29 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
   .pp-row .mp-acts { grid-column: 2; }
 }
 @media (max-width: 560px) { .pp-months span:nth-child(even) { display: none; } }
+/* Project Planner: value engineering */
+.pp-ve-btn { border: 1px dashed var(--border); background: var(--surface); color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; padding: 5px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.pp-ve-btn:hover, .pp-ve-btn.on { border-color: #3c9a3c; color: #2e7d32; }
+.pp-ve-btn.has { border-style: solid; color: #fff; background: #c98a00; border-color: #c98a00; }
+.pp-ve-btn.has.approved { background: #2e8b3c; border-color: #2e8b3c; }
+.pp-ve-btn.has.rejected { background: #9aa1ad; border-color: #9aa1ad; text-decoration: line-through; }
+.pp-ve-tag { font-size: 12px; font-weight: 700; color: #2e7d32; background: color-mix(in srgb, #3c9a3c 12%, var(--surface)); padding: 5px 8px; border-radius: 8px; white-space: nowrap; }
+.pp-row .mp-acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.pp-ve { grid-column: 1 / -1; display: grid; grid-template-columns: 130px 140px minmax(0, 1fr); gap: 8px; align-items: end; padding: 10px; margin-top: 4px; border-radius: 8px; background: color-mix(in srgb, #3c9a3c 7%, var(--surface)); border: 1px solid color-mix(in srgb, #3c9a3c 30%, var(--border)); }
+.pp-ve select { width: 100%; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.pp-ve-help { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--muted); }
+.pp-velog h3 { margin: 22px 0 8px; font-size: 17px; }
+.pp-ve-sum { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.pp-ve-sum span { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: 13px; color: var(--muted); }
+.pp-ve-sum span b { color: var(--text); }
+.pp-ve-sum .approved b { color: #2e8b3c; } .pp-ve-sum .proposed b { color: #c98a00; }
+.pp-velog table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pp-velog th, .pp-velog td { padding: 8px; border-bottom: 1px solid var(--border); text-align: start; }
+.pp-velog th { font-size: 12px; color: var(--muted); }
+.pp-velog tbody tr { cursor: pointer; } .pp-velog tbody tr:hover { background: var(--surface-2); }
+.pp-velog td button { border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; padding: 0; text-align: start; }
+.pp-st { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #fff; background: #c98a00; }
+.pp-st.approved { background: #2e8b3c; } .pp-st.rejected { background: #9aa1ad; }
+@media (max-width: 760px) { .pp-ve { grid-template-columns: 1fr 1fr; } .pp-ve-note { grid-column: 1 / -1; } .pp-velog td:nth-child(2) { display: none; } .pp-velog th:nth-child(2) { display: none; } }
+@media print { #ppPrint .pp-ve-print h3 { font-size: 12pt; margin: 14px 0 6px; } #ppPrint .pp-ve-sum span { background: #f0f3f9; } #ppPrint .pp-velog, #ppPrint .pp-ve-print td button { color: #1f2937; } }
+@media (max-width: 900px) { .pp-row .mp-acts { flex-wrap: nowrap; } }

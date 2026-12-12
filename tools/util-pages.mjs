@@ -192,7 +192,7 @@ function projectBody() {
       <div class="mp-top">
         <label class="pp-pname"><span>Project name</span><input type="text" id="ppName" value="Villa" aria-label="Project name"></label>
         <label class="mp-cur"><span>Currency</span><select id="ppCur">${cur.map((v) => `<option value="${v}">${v}</option>`).join('')}</select></label>
-        <label class="mp-cur"><span>Template</span><select id="ppTpl"><option value="">Start from a template…</option><option value="villa">Villa</option><option value="fitout">Apartment fit-out</option><option value="empty">Empty project</option></select></label>
+        <label class="mp-cur"><span>Template</span><select id="ppTpl"><option value="">Start from a template…</option><option value="villa">Villa</option><option value="fitout">Apartment fit-out</option><option value="discipline">Building by discipline</option><option value="empty">Empty project</option></select></label>
         <div class="mp-tools">
           <button type="button" class="btn" id="ppXlsx">Download Excel</button>
           <button type="button" class="btn" id="ppPdf">Download PDF</button>
@@ -206,7 +206,8 @@ function projectBody() {
         <div id="ppGantt"></div>
       </div>
       <div id="ppRows"></div>
-      <button type="button" class="btn mp-add" id="ppAdd">+ Add trade</button>
+      <button type="button" class="btn mp-add" id="ppAdd">+ Add section</button>
+      <div class="pp-velog" id="ppVeLog"></div>
       <p class="mp-saved" id="ppSaved">Your project is saved on this device only.</p>
     </section>`;
 }
@@ -885,13 +886,14 @@ const PAGES = [
   {
     file: 'project-planner.html', script: 'project.js', cat: 'calc', icon: 'gantt',
     title: 'Construction Project Planner: Budget and Gantt Chart, Free | File Manager Toolkit',
-    desc: 'Plan a construction project: budget by trade, spent vs budget, progress and a Gantt timeline. Click any trade to plan its tasks. Villa and fit-out templates, Excel and PDF. Free, no sign-up.',
+    desc: 'Plan a construction project: budget by section and trade, spent vs budget, value engineering savings, progress and a Gantt timeline. Click any trade to plan its tasks. Villa and fit-out templates, Excel and PDF. Free, no sign-up.',
     h1: 'Project Planner', sub: 'Budget by trade with a Gantt timeline. Click any trade to plan its tasks.',
     body: projectBody(),
-    howto: ['<b>Start from a template</b> (villa or apartment fit-out) or an empty project, and name it.', '<b>Click a trade</b>, its colour or its bar, to open its tasks. Set the budget, what you spent, the start date, the days and how much is done.', '<b>Watch the colours</b>: a red line means over budget, a striped bar means late. The totals add up on every level.', '<b>Download Excel or PDF</b>. The Excel has a week-by-week Gantt in coloured cells.'],
+    howto: ['<b>Start from a template</b> (villa or apartment fit-out) or an empty project, and name it.', '<b>Click a trade</b>, its colour or its bar, to open its tasks. Set the budget, what you spent, the start date, the days and how much is done.', '<b>Value engineering</b>: press VE on any item to log a saving, what changed and whether it is proposed, approved or rejected. The VE log adds them up as a share of the original cost.', '<b>Watch the colours</b>: a red line means over budget, a striped bar means late. The totals add up on every level.', '<b>Download Excel or PDF</b>. The Excel has a week-by-week Gantt in coloured cells.'],
     faq: [
       ['Is my project uploaded?', 'No. The project is kept in your browser on this device. Nothing is sent to us.'],
       ['Can I split a task into smaller tasks?', 'Yes. Open any item and add parts inside it, as many levels as you like. The item then shows the total budget, the dates and the progress of its parts.'],
+      ['How is value engineering counted?', 'Keep each item\'s budget at the new cost and enter the saving under VE. Approved savings are added up, and the original cost is the budget plus the approved savings. Proposed and rejected ideas are listed but not counted.'],
       ['How is the progress worked out?', 'Each task has its own percent done. A trade or the project is the average of its tasks, weighted by their budget.'],
     ],
   },
