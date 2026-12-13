@@ -82,6 +82,30 @@
     if (qs.has('example')) actions.push(page + ':example');
   } catch { /* ignore */ }
 
+  // Country and city of the visitor, so the owner can see which countries the posts reach. The browser asks a
+  // free IP-location service (no key, no cookie); only the country and city names are kept - in this browser
+  // for a day, and in the sheet - never the IP address. If it is blocked, the time zone still hints the region.
+  let geo = { country: '', city: '' };
+  let tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* ignore */ }
+  const regionName = (code) => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; } catch { return code; } };
+  if (!local && !noLog) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('fm-geo') || 'null');
+      if (saved && saved.t > Date.now() - 86400000) geo = saved;
+    } catch { /* ignore */ }
+    if (!geo.t) {
+      const keep = (g) => { geo = g; try { localStorage.setItem('fm-geo', JSON.stringify(g)); } catch { /* ignore */ } };
+      fetch('https://get.geojs.io/v1/ip/geo.json', { credentials: 'omit' })
+        .then((r) => r.json())
+        .then((j) => keep({ country: String(j.country || '').slice(0, 60), city: String(j.city || '').slice(0, 60), t: Date.now() }))
+        .catch(() => fetch('https://www.cloudflare.com/cdn-cgi/trace', { credentials: 'omit' })
+          .then((r) => r.text())
+          .then((s) => { const m = /\bloc=([A-Z]{2})/.exec(s); if (m) keep({ country: regionName(m[1]), city: '', t: Date.now() }); })
+          .catch(() => { /* blocked: time zone only */ }));
+    }
+  }
+
   // One row per page visit. It is sent each time the page is hidden, with the same visit id, so the
   // backend updates the row: a tool that finishes after the visitor switched tabs still shows "done".
   const visit = Math.random().toString(36).slice(2, 12);
@@ -89,8 +113,10 @@
   function logVisit() {
     if (local || noLog) return;
     const acts = actions.join(' ');
-    if (lastSent && acts === lastSent) return;
-    lastSent = acts || ' ';
+    // Sent again when the buttons changed, or when the country arrived after the first send.
+    const key = acts + '|' + geo.country;
+    if (lastSent && key === lastSent) return;
+    lastSent = key;
     let ref = '';
     try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch { /* ignore */ }
     if (ref === location.hostname) ref = '(site)';
@@ -101,6 +127,7 @@
       kind: 'usage', visitor, isNew, page, lang, visit,
       seconds: Math.round((Date.now() - started) / 1000), actions: acts,
       referrer: ref, mobile: matchMedia('(max-width: 700px)').matches,
+      country: geo.country, city: geo.city, tz,
     }, true);
   }
   addEventListener('pagehide', logVisit);

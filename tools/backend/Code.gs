@@ -15,12 +15,21 @@ const FEEDBACK = 'Feedback';
 const USAGE = 'Usage';
 const DASHBOARD = 'Dashboard';
 const FEEDBACK_HEADERS = ['Date', 'Type', 'Message', 'Name', 'Email', 'Page', 'Lang', 'Visitor', 'Your reply', 'Replied at', 'Notes'];
-const USAGE_HEADERS = ['Date', 'Visitor', 'New visitor', 'Page', 'Lang', 'Seconds', 'Buttons pressed', 'Came from', 'Mobile', 'Visit'];
+const USAGE_HEADERS = ['Date', 'Visitor', 'New visitor', 'Page', 'Lang', 'Seconds', 'Buttons pressed', 'Came from', 'Mobile', 'Visit', 'Country', 'City', 'Time zone'];
+const TOOLS = 'Tools';
+const COUNTRIES = 'Countries';
+const REPEAT = 'Repeat visitors';
+// Countries worth reaching (big English and Arabic audiences): the Countries tab lists those with no visitors yet.
+const KEY_COUNTRIES = ['United States', 'United Kingdom', 'Canada', 'Australia', 'India', 'Pakistan', 'Philippines', 'Nigeria',
+  'South Africa', 'Kenya', 'Malaysia', 'Singapore', 'Ireland', 'New Zealand', 'Germany', 'France', 'Brazil', 'Indonesia',
+  'United Arab Emirates', 'Saudi Arabia', 'Egypt', 'Qatar', 'Kuwait', 'Oman', 'Bahrain', 'Jordan', 'Lebanon', 'Iraq',
+  'Morocco', 'Algeria', 'Tunisia', 'Libya', 'Sudan', 'Palestine', 'Syria', 'Yemen'];
 const COL = { email: 5, name: 4, message: 3, lang: 7, reply: 9, repliedAt: 10, notes: 11 };
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Feedback')
     .addItem('Send replies', 'sendReplies')
+    .addItem('Refresh reports (Tools, Countries, Repeat visitors)', 'refreshReports')
     .addSeparator()
     .addItem('Set up sheets', 'setup')
     .addToUi();
@@ -30,6 +39,12 @@ function doGet(e) {
   const action = e && e.parameter && e.parameter.action;
   if (action === 'top') {
     return ContentService.createTextOutput(JSON.stringify(topTools())).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (action === 'refresh') {
+    // Rebuilds the report tabs now (at most once every 5 minutes). Only says "ok": no data leaves the sheet.
+    const cache = CacheService.getScriptCache();
+    if (!cache.get('refreshed')) { cache.put('refreshed', '1', 300); refreshReports(); }
+    return ContentService.createTextOutput('ok');
   }
   return ContentService.createTextOutput('ok');
 }
@@ -96,15 +111,21 @@ function doPost(e) {
       // A page sends its row again each time it is hidden (so a run that finishes after a tab switch is not
       // lost). The same visit id updates its row (seconds and buttons) instead of adding a new visit.
       const visit = clip(data.visit, 20).replace(/[^\w]/g, '');
+      const place = [clip(data.country, 60), clip(data.city, 60), clip(data.tz, 40)].map(safe);
+      if (us.getRange(1, 13).getValue() === '') {
+        us.getRange(1, 1, 1, USAGE_HEADERS.length).setValues([USAGE_HEADERS]).setFontWeight('bold');
+      }
       if (visit) {
-        if (us.getRange(1, 10).getValue() === '') us.getRange(1, 10).setValue('Visit').setFontWeight('bold');
         const last = us.getLastRow();
         const n = Math.min(300, last - 1);
         if (n > 0) {
           const ids = us.getRange(last - n + 1, 10, n, 1).getValues();
           for (let i = n - 1; i >= 0; i--) {
             if (ids[i][0] === visit) {
-              us.getRange(last - n + 1 + i, 6, 1, 2).setValues([[seconds, safe(buttons)]]);
+              const row = last - n + 1 + i;
+              us.getRange(row, 6, 1, 2).setValues([[seconds, safe(buttons)]]);
+              // The country often arrives with the second send (the location lookup takes a moment).
+              if (place[0] && us.getRange(row, 11).getValue() === '') us.getRange(row, 11, 1, 3).setValues([place]);
               return ContentService.createTextOutput('ok');
             }
           }
@@ -112,7 +133,8 @@ function doPost(e) {
       }
       us.appendRow([new Date(), clip(data.visitor, 20), data.isNew ? 'yes' : 'no',
         name, clip(data.lang, 5), seconds, buttons,
-        clip(data.referrer, 100), data.mobile ? 'yes' : 'no', visit].map(safe));
+        clip(data.referrer, 100), data.mobile ? 'yes' : 'no', visit].map(safe).concat(place));
+      reportsTrigger();
     }
   } finally {
     lock.releaseLock();
@@ -208,6 +230,163 @@ function setup() {
   const blank = ss.getSheetByName('Sheet1');
   if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(blank);
   SpreadsheetApp.getActive().toast('Sheets are ready.', 'Feedback', 5);
+}
+
+// ---------- report tabs: Tools, Countries, Repeat visitors ----------
+
+/** Installs the hourly refresh of the report tabs once (checked at most every 6 hours). */
+function reportsTrigger() {
+  try {
+    const cache = CacheService.getScriptCache();
+    if (cache.get('trig')) return;
+    cache.put('trig', '1', 6 * 3600);
+    if (!ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'refreshReports')) {
+      ScriptApp.newTrigger('refreshReports').timeBased().everyHours(1).create();
+    }
+  } catch (err) {
+    console.warn('trigger', err);
+  }
+}
+
+/**
+ * Rebuilds three tabs from the Usage rows (every hour, or menu Feedback > Refresh reports):
+ *   Tools            - which tools people really use
+ *   Countries        - visitors and visits per country and city, and key countries with nobody yet
+ *   Repeat visitors  - the same browser (random visitor number) on two days or more, and what it used
+ * A visitor's country is the last country seen for that visitor number, so their older visits count too.
+ */
+function refreshReports() {
+  const ss = SpreadsheetApp.getActive();
+  const us = ss.getSheetByName(USAGE);
+  if (!us || us.getLastRow() < 2) return;
+  const rows = us.getRange(2, 1, us.getLastRow() - 1, Math.max(13, us.getLastColumn())).getValues();
+  const tz = ss.getSpreadsheetTimeZone();
+  const day = (d) => Utilities.formatDate(d, tz, 'yyyy-MM-dd');
+  const since30 = Date.now() - 30 * 86400000;
+  const finished = /(download|done|own-(rename|export|split|file|folder)|export|excel|xlsx|invoice-pdf|save-folder|^text-|copy|convert|^run$|rate-up)/i;
+  const UNKNOWN = '(unknown)';
+
+  // One record per visitor number.
+  const V = {};
+  for (const r of rows) {
+    if (!(r[0] instanceof Date)) continue;
+    const id = String(r[1] || '');
+    if (!id || /^test/.test(id)) continue;
+    const v = V[id] || (V[id] = { id, days: {}, views: 0, tools: {}, done: {}, first: r[0], last: r[0], src: '', country: '', city: '', mobile: 0 });
+    v.views++;
+    v.days[day(r[0])] = 1;
+    if (r[0] < v.first) v.first = r[0];
+    if (r[0] > v.last) v.last = r[0];
+    if (r[8] === 'yes') v.mobile++;
+    const from = String(r[7] || '');
+    if (!v.src && from && from !== '(site)') v.src = from;
+    if (r[10]) { v.country = String(r[10]); v.city = String(r[11] || ''); }
+    const page = String(r[3] || '').replace(/^[a-z]{2}\//, '');
+    if (!page || page === 'home' || page.indexOf('/') >= 0) continue;
+    const did = String(r[6] || '').split(/\s+/).some((t) => {
+      const key = t.split(':').pop();
+      return key && !/^sample/.test(key) && finished.test(key);
+    });
+    const t = v.tools[page] || (v.tools[page] = { views: 0, used: false, recent: false });
+    t.views++;
+    if (did || Number(r[5]) >= 40) { t.used = true; if (r[0].getTime() >= since30) t.recent = true; }
+    if (did) v.done[page] = 1;
+  }
+  const visitors = Object.keys(V).map((k) => V[k]);
+  visitors.forEach((v) => { v.ndays = Object.keys(v.days).length; v.country = v.country || UNKNOWN; });
+  const stamp = 'Updated ' + Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm') +
+    ' · from the Usage tab · refreshes every hour (or menu Feedback > Refresh reports)';
+
+  // --- Tools ---
+  const T = {};
+  for (const v of visitors) {
+    for (const p of Object.keys(v.tools)) {
+      const t = T[p] || (T[p] = { views: 0, visitors: 0, used: 0, done: 0, recent: 0, back: 0, countries: {} });
+      const x = v.tools[p];
+      t.views += x.views; t.visitors++;
+      if (x.used) { t.used++; if (v.country !== UNKNOWN) t.countries[v.country] = 1; }
+      if (v.done[p]) t.done++;
+      if (x.recent) t.recent++;
+      if (x.used && v.ndays > 1) t.back++;
+    }
+  }
+  const toolRows = Object.keys(T).map((p) => {
+    const t = T[p];
+    return [p, t.used, t.done, t.recent, t.visitors, t.views, t.back, Object.keys(t.countries).length];
+  }).sort((a, b) => b[1] - a[1] || b[4] - a[4]);
+  writeTab(ss, TOOLS, stamp, [
+    ['Most-used tools', ['Tool', 'Visitors who used it', 'Visitors who finished a job', 'Used, last 30 days', 'Visitors who opened it', 'Page views', 'Users who came back another day', 'Countries'], toolRows,
+      '"Used" = finished a job on their own files or stayed 40 s or more. Example-file runs do not count as a finished job.'],
+  ]);
+
+  // --- Countries ---
+  const C = {};
+  const cities = {};
+  for (const v of visitors) {
+    const c = C[v.country] || (C[v.country] = { visitors: 0, views: 0, used: 0, back: 0, mobile: 0, src: {}, tools: {} });
+    c.visitors++; c.views += v.views;
+    if (Object.keys(v.tools).some((p) => v.tools[p].used)) c.used++;
+    if (v.ndays > 1) c.back++;
+    if (v.mobile > v.views / 2) c.mobile++;
+    if (v.src) c.src[v.src] = (c.src[v.src] || 0) + 1;
+    Object.keys(v.tools).forEach((p) => { if (v.tools[p].used) c.tools[p] = (c.tools[p] || 0) + 1; });
+    if (v.country !== UNKNOWN && v.city) {
+      const k = v.city + '|' + v.country;
+      const ct = cities[k] || (cities[k] = { visitors: 0, views: 0 });
+      ct.visitors++; ct.views += v.views;
+    }
+  }
+  const top = (o, n) => Object.keys(o).sort((a, b) => o[b] - o[a]).slice(0, n).map((k) => k + ' (' + o[k] + ')').join(', ');
+  const countryRows = Object.keys(C).map((k) => {
+    const c = C[k];
+    return [k, c.visitors, c.views, c.used, c.back, c.visitors ? Math.round(100 * c.mobile / c.visitors) + '%' : '', top(c.src, 4), top(c.tools, 4)];
+  }).sort((a, b) => (a[0] === UNKNOWN) - (b[0] === UNKNOWN) || b[1] - a[1]);
+  const cityRows = Object.keys(cities).map((k) => [k.split('|')[0], k.split('|')[1], cities[k].visitors, cities[k].views])
+    .sort((a, b) => b[2] - a[2]).slice(0, 100);
+  const missing = KEY_COUNTRIES.filter((k) => !C[k]).map((k) => [k]);
+  writeTab(ss, COUNTRIES, stamp, [
+    ['Visitors by country', ['Country', 'Visitors', 'Visits (page views)', 'Visitors who used a tool', 'Came back another day', 'Mostly on phone', 'Came from (visitors)', 'Tools used (visitors)'], countryRows,
+      UNKNOWN + ' = visits before 13 Dec 2026, when the country was not recorded yet, or the lookup was blocked.'],
+    ['Top cities', ['City', 'Country', 'Visitors', 'Visits'], cityRows, ''],
+    ['Key countries with no visitors yet', ['Country'], missing, 'Big English and Arabic audiences that none of the posts reached so far.'],
+  ]);
+
+  // --- Repeat visitors ---
+  const fmt = (d) => Utilities.formatDate(d, tz, 'yyyy-MM-dd HH:mm');
+  const repeatRows = visitors.filter((v) => v.ndays > 1).map((v) => [
+    v.id, v.ndays, v.views,
+    Object.keys(v.tools).sort((a, b) => v.tools[b].views - v.tools[a].views)
+      .map((p) => p + (v.done[p] ? ' ✓' : '') + (v.tools[p].views > 1 ? ' ×' + v.tools[p].views : '')).join(', ') || '(home page only)',
+    v.country, v.city, fmt(v.first), fmt(v.last), v.src,
+  ]).sort((a, b) => b[1] - a[1] || (b[7] > a[7] ? 1 : -1));
+  const once = visitors.filter((v) => v.ndays === 1).length;
+  writeTab(ss, REPEAT, stamp, [
+    ['Visitors who came back (2 days or more): ' + repeatRows.length + ' of ' + visitors.length + ' visitors · ' + once + ' came once',
+      ['Visitor number', 'Days visited', 'Page views', 'Tools opened (✓ finished a job, ×n times)', 'Country', 'City', 'First visit', 'Last visit', 'First came from'], repeatRows,
+      'Visitor number = a random number kept in that browser. Another browser or phone, or cleared data, counts as a new visitor.'],
+  ]);
+}
+
+/** Writes one tab: a stamp line, then blocks side by side (title, note, header, rows). */
+function writeTab(ss, name, stamp, blocks) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name, Math.min(1, ss.getNumSheets()));
+  sh.clear();
+  sh.getRange(1, 1).setValue(stamp).setFontColor('#5d667b');
+  let col = 1;
+  for (const [title, head, rows, note] of blocks) {
+    sh.getRange(2, col).setValue(title).setFontWeight('bold').setFontSize(13);
+    if (note) sh.getRange(3, col).setValue(note).setFontColor('#5d667b').setFontStyle('italic');
+    sh.getRange(4, col, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#e6eefc').setWrap(true);
+    const body = rows.length ? rows : [[('nothing yet')].concat(Array(head.length - 1).fill(''))];
+    sh.getRange(5, col, body.length, head.length).setValues(body.map((r) => r.map(safe)));
+    col += head.length + 1;
+  }
+  sh.setFrozenRows(4);
+  const last = Math.max(1, col - 2);
+  sh.autoResizeColumns(1, last);
+  for (let c = 1; c <= last; c++) sh.setColumnWidth(c, Math.min(Math.max(sh.getColumnWidth(c), 70), 320));
+  sh.getRange(4, 1, 1, last).setVerticalAlignment('top');
 }
 
 // ---------- helpers ----------
