@@ -208,41 +208,53 @@
       it.loaded = true;
     }
 
-    // Heavy pages are drawn in a worker, one at a time, so the page never waits on them.
-    let worker = null, workerFail = false, wid = 0;
+    // Heavy pages are drawn in workers, so the page never waits on them. One sheet of 30 MB of lines takes about
+    // 6 s whatever the picture size (going through the lines is the cost), so several workers draw side by side:
+    // a quarter of the processor's cores, 1 to 4 (4 on a 16-core PC: 14 sheets in about 25 s instead of 90).
+    const POOL = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 4) / 4)));
+    const workers = [];
+    let workerFail = false, wid = 0;
     const waiting = new Map();
-    function thumbWorker(it) {
+    function newWorker() {
+      const w = new Worker(KIT_SRC.replace(/kit\.js/, 'thumb-worker.js'), { type: 'module' });
+      w.onmessage = (e) => { const cb = waiting.get(e.data.id); waiting.delete(e.data.id); if (cb) cb(e.data); };
+      w.onerror = () => { workerFail = true; waiting.forEach((cb) => cb({ error: 'worker' })); waiting.clear(); };
+      return w;
+    }
+    function thumbWorker(it, slot) {
       if (workerFail || !KIT_SRC || typeof Worker === 'undefined') return Promise.reject(new Error('no worker'));
-      if (!worker) {
-        try {
-          worker = new Worker(KIT_SRC.replace(/kit\.js/, 'thumb-worker.js'), { type: 'module' });
-          worker.onmessage = (e) => { const w = waiting.get(e.data.id); waiting.delete(e.data.id); if (w) w(e.data); };
-          worker.onerror = () => { workerFail = true; waiting.forEach((w) => w({ error: 'worker' })); waiting.clear(); };
-        } catch { workerFail = true; return Promise.reject(new Error('no worker')); }
-      }
+      try { if (!workers[slot]) workers[slot] = newWorker(); } catch { workerFail = true; return Promise.reject(new Error('no worker')); }
       const id = ++wid;
       return new Promise((ok, no) => {
         waiting.set(id, (d) => (d.png ? ok(d.png) : no(new Error(d.error))));
-        worker.postMessage({ id, file: it.file, size: 300, lib: FM.LIBS.mupdf });
+        workers[slot].postMessage({ id, file: it.file, size: 300, lib: FM.LIBS.mupdf });
       });
+    }
+    // Each worker takes the next heavy file in list order until none is left.
+    async function heavyThumbs(list) {
+      const queue = list.slice();
+      const lane = async (slot) => {
+        for (let it; (it = queue.shift()); ) {
+          if (it.thumb || it.error || it.locked || !items.includes(it)) continue;
+          while (busy) await new Promise((r) => setTimeout(r, 500)); // a run has the processor: pictures wait
+          it.drawing = true; render();
+          try { it.thumb = URL.createObjectURL(new Blob([await thumbWorker(it, slot)], { type: 'image/png' })); } catch { /* the icon stays */ }
+          it.drawing = false;
+          if (items.includes(it) && !busy) render();
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(POOL, queue.length) }, (_, k) => lane(k)));
     }
 
     // 300 px on the long side: sharp on high-DPI screens in the big grid, so text on simple pages shows.
-    // Light files first (quick, on the page), then the heavy ones in the worker.
+    // Heavy files go to the workers at once; the light ones are drawn on the page meanwhile (they are quick).
     async function makeThumbs(list) {
       if (o.accept !== 'pdf') return;
-      const todo = list.filter((it) => !it.heavy).concat(list.filter((it) => it.heavy));
-      for (const it of todo) {
+      const heavy = heavyThumbs(list.filter((it) => it.heavy));
+      for (const it of list.filter((x) => !x.heavy)) {
         if (it.thumb || it.error || it.locked || !items.includes(it)) continue;
         while (busy) await new Promise((r) => setTimeout(r, 500)); // a run has the page: pictures wait
         await yieldUI();
-        if (it.heavy) {
-          it.drawing = true; render();
-          try { it.thumb = URL.createObjectURL(new Blob([await thumbWorker(it)], { type: 'image/png' })); } catch { /* the icon stays */ }
-          it.drawing = false;
-          if (items.includes(it) && !busy) render();
-          continue;
-        }
         try {
           const m = await FM.mupdf();
           const doc = m.Document.openDocument(new Uint8Array(await it.file.arrayBuffer()), 'application/pdf');
@@ -253,6 +265,7 @@
         } catch { /* the name is enough */ }
         if (!busy) render();
       }
+      await heavy;
     }
 
     async function addFiles(list) {
