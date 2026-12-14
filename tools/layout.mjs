@@ -5,6 +5,8 @@
 // Run from the repo root, before tools/build.mjs:   node tools/layout.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { EXPLAIN } from './explain.mjs';
+import { OPTIONS } from './explain-options.mjs';
 import { CATS, TOOLS as ALL_TOOLS, icon, byHref, EVERYDAY, CALC_GROUPS, CALC_HUB } from './catalog.mjs';
 
 // Tools shown in the menus and on the home page (hidden ones are search landing pages only).
@@ -208,6 +210,19 @@ for (const { file, up } of pages) {
   else if (byHref(file)) {
     html = html.replace(/\n?\s*<!-- related:start -->[\s\S]*?<!-- related:end -->/, '');
     html = html.replace(/(\n\s*)<\/main>/, (m, ws) => `\n    ${related(file)}${ws}</main>`);
+  }
+  // Longer explanation (tools/explain.mjs), just before Related tools. English only: build.mjs drops it from translations.
+  html = html.replace(/\n?\s*<!-- explain:start -->[\s\S]*?<!-- explain:end -->/, '');
+  if (EXPLAIN[file]) {
+    const block = `<!-- explain:start -->
+    <section class="kit-explain">
+${[...EXPLAIN[file], ...(OPTIONS[file] ? [['Every button and option, explained', OPTIONS[file]]] : [])]
+  .map(([h, body]) => `      <h2>${h}</h2>${body.trimEnd()}`).join('\n')}
+    </section>
+    <!-- explain:end -->`;
+    html = html.includes('<!-- related:start -->')
+      ? html.replace(/(\n\s*)<!-- related:start -->/, (m, ws) => `${ws}${block}${ws}<!-- related:start -->`)
+      : html.replace(/(\n\s*)<\/main>/, (m, ws) => `${ws}${block}${ws}</main>`);
   }
   if (html !== before) { fs.writeFileSync(p, html); n++; }
 }

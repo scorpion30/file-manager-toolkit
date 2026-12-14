@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=422627d0">
+  <link rel="stylesheet" href="assets/style.css?v=9cef88d1">
   <script src="assets/theme.js?v=1cd1a16e"></script>
   <script src="assets/i18n.js?v=c1facc85"></script>
 </head>
@@ -233,6 +233,36 @@
         <details><summary>What is it not made for?</summary><p>It reads one value per box, so each PDF gives one row. For a long table with many rows, like a bank statement, use PDF to Word and choose Excel: every table on the page comes out in real cells.</p><p><a href="pdf-to-word.html?to=excel">Whole tables to Excel →</a></p></details>
       </div>
     </section>
+    <!-- explain:start -->
+    <section class="kit-explain">
+      <h2>The problem it solves</h2>
+      <p>Many jobs need the same few values from a pile of PDFs: the invoice number, date and total from a hundred supplier invoices; the drawing number, title and revision from every sheet of a drawing set; the name and ID from a stack of application forms. Copying them by hand is slow and error-prone, and a general PDF converter dumps every word on the page into cells, which you then have to clean up file by file.</p>
+      <p>Here you mark the values once and every PDF becomes one tidy row in Excel.</p>
+      <h2>How it works</h2>
+      <p>Open one PDF and draw a box around each value you need. The same boxes are then read on every PDF in the batch. PDFs that contain real text are read directly, which is fast and exact; scanned PDFs are read with OCR in English, Arabic or both. You can name each column, choose the sheet and the start cell, so the data lands straight in your own template.</p>
+      <h2>Tips for reliable results</h2>
+      <ul>
+        <li><b>Same layout, one batch.</b> The boxes work when the documents share a layout, such as all invoices from one supplier or all sheets with the same title block. Run each layout as its own batch.</li>
+        <li><b>Draw boxes a little larger</b> than the value, so slightly shifted pages are still read correctly.</li>
+        <li><b>Check a few rows</b> against the PDFs, especially for scans, before you use the totals.</li>
+        <li><b>Long tables are a different job.</b> For a bank statement or a price list with many rows, use PDF to Word and choose Excel: every table comes out in real cells.</li>
+      </ul>
+      <h2>Every button and option, explained</h2>
+      <ul>
+        <li><b>Choose PDF files / Choose a folder</b> (or drop them): the PDFs to read. <b>📋 Use example files</b> opens 8 example drawings to practise on. <b>Remove all</b> clears the list; <b>Next: mark the areas →</b> moves on.</li>
+        <li><b>Drag on the drawing</b> to draw a box around each value. Each box becomes a column in <b>Areas</b>, where you can rename or delete it; <b>Remove all areas</b> starts again.</li>
+        <li><b>🔍 Find it for me</b> looks for a drawing title block and marks the drawing number, title and revision for you.</li>
+        <li><b>Showing</b> switches which PDF you see while marking; <b>Page to read</b> chooses the page of each PDF that holds the values.</li>
+        <li><b>← Back / Next: read →</b> move between the steps. After reading, click any cell in the table to fix it, and press <b>Read again</b> after you change an option.</li>
+        <li><b>⬇ Download Excel</b> saves the table.</li>
+        <li><b>Excel options: Sheet name</b> and <b>Start cell</b> set where the data goes. <b>Include header</b> adds the column names; <b>Include file name</b> adds a column with each PDF's name. <b>Compare area 1 with the file name</b> adds a Match column that shows whether the first value (such as a drawing number) appears in the file name.</li>
+        <li><b>Add to an existing Excel…</b> writes into your own workbook instead of a new one; <b>Insert mode</b> writes into the sheet without clearing what is already there.</li>
+        <li><b>Reading options: OCR language</b> (English, Arabic, or both) and <b>OCR DPI</b> (300 to 1200; higher reads tiny text better but is slower) for scanned PDFs.</li>
+        <li><b>OCR reads: Automatic</b> reads codes only in number and revision boxes and any text elsewhere; <b>Codes only</b> reads letters, digits, - and _; <b>Any text</b> reads everything.</li>
+        <li><b>Convert to UPPER CASE</b> and <b>Remove repeated words</b> tidy the values before they go into Excel.</li>
+      </ul>
+    </section>
+    <!-- explain:end -->
     <!-- related:start -->
     <section class="related-tools">
       <h2>Related tools</h2>

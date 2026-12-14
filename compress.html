@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=422627d0">
+  <link rel="stylesheet" href="assets/style.css?v=9cef88d1">
   <script src="assets/theme.js?v=1cd1a16e"></script>
   <script src="assets/i18n.js?v=c1facc85"></script>
 </head>
@@ -167,6 +167,39 @@
         <details><summary>Why are PDFs exported from AutoCAD or Revit so big?</summary><p>CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.</p></details>
       </div>
     </section>
+    <!-- explain:start -->
+    <section class="kit-explain">
+      <h2>Why PDFs get so big</h2>
+      <p>Most of a PDF's size comes from pictures. A scanned page is one large photo, and a phone camera produces images of 3 to 5 MB each, so a ten-page scan can easily reach 30 MB. PDFs exported from design software are big for another reason: CAD and BIM programs write every point of every line with five or six decimals, far more precision than paper can show.</p>
+      <p>Text, on the other hand, takes very little space. That is why a 200-page typed report can be smaller than a two-page scan, and why compressing a text-only PDF changes little.</p>
+      <h2>Choosing the right level</h2>
+      <ul>
+        <li><b>Recommended</b> is the right choice for most files: pictures are reduced to a sensible resolution for screens and office printers, and text stays sharp.</li>
+        <li><b>Strong</b> is for scans you only need to read on screen, such as receipts or ID copies sent to an office.</li>
+        <li><b>Target size</b> is for hard limits. Type the size an email or a government portal accepts, for example 2 MB, and the tool tries stronger settings until the file fits. It tells you if it cannot get that small without making the pages unreadable.</li>
+      </ul>
+      <p>The size each level will give is shown before you save, so you can compare and pick instead of guessing.</p>
+      <h2>If the file is still too large</h2>
+      <ul>
+        <li><b>Split it:</b> Split PDF by file size cuts it into parts under your limit, with no loss of quality.</li>
+        <li><b>Remove pages nobody needs,</b> such as blank pages from a duplex scan, with Organize Pages.</li>
+        <li><b>Scan at 150 or 200 DPI</b> next time when the document is only for reading. 600 DPI scans are four times bigger than 300 DPI and rarely needed.</li>
+        <li><b>Save the original in a safe place.</b> Compression is meant for sending and uploading, and you may want the full-quality file again for printing.</li>
+      </ul>
+      <h2>Every button and option, explained</h2>
+      <ul>
+        <li><b>Select … files / 📁 Select a folder:</b> open your PDFs or a whole folder with its subfolders. You can also drop them on the box.</li>
+        <li><b>+ Add files / + Folder:</b> add more after the first ones. <b>Clear</b> removes them all and starts again.</li>
+        <li><b>Compression: Light</b> keeps the best quality and shrinks the least. <b>Recommended</b> is the balance for most files. <b>Strong</b> gives the smallest file, for reading on screen. The size each level gives is worked out on your first file and shown before you start.</li>
+        <li><b>Target size:</b> type the <b>Target size per file</b> in MB, such as 2 for an email limit. Stronger settings are tried until each file fits.</li>
+        <li><b>More options → Convert pictures to grey</b> makes scans and photos black-and-grey, which saves a lot more space.</li>
+        <li><b>More options → Remove document details</b> clears the author, title and keywords stored inside the PDF.</li>
+        <li><b>Download / Download all (ZIP)</b> saves the result. <b>Save into a folder</b> (Chrome and Edge) writes the files straight into a folder you pick.</li>
+        <li><b>← Change the options</b> goes back with the same files to try other settings; <b>Start over with other files</b> clears everything.</li>
+        <li><b>Continue with the result</b> sends the new file to another tool, for example compress a PDF you just merged.</li>
+      </ul>
+    </section>
+    <!-- explain:end -->
     <!-- related:start -->
     <section class="related-tools">
       <h2>Related tools</h2>
@@ -224,7 +257,7 @@
 
   <script src="assets/common.js?v=cd150464"></script>
   <script src="assets/pdfops.js?v=243a18f8"></script>
-  <script src="assets/kit.js?v=509ce42b"></script>
+  <script src="assets/kit.js?v=c8d72dda"></script>
   <script src="assets/compress.js?v=5ab86fd3"></script>
 </body>
 </html>

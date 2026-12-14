@@ -1620,6 +1620,16 @@ main#tools.home-main { padding-top: 26px; }
 .kit-about details { border-bottom: 1px solid var(--border); padding: 10px 0; }
 .kit-about summary { cursor: pointer; font-weight: 600; }
 .kit-about details p { color: var(--muted); margin: 8px 0 0; }
+/* Longer explanation under a tool (tools/explain.mjs) */
+.kit-explain { margin-top: 48px; max-width: 820px; line-height: 1.7; }
+.kit-explain h2 { font-size: 20px; margin: 32px 0 10px; }
+.kit-explain h2:first-child { margin-top: 0; }
+.kit-explain p, .kit-explain li { color: var(--muted); }
+.kit-explain b { color: var(--text); }
+.kit-explain p { margin: 0 0 12px; }
+.kit-explain code { font-size: 0.92em; background: var(--surface-2, rgba(127,127,127,.12)); padding: 1px 5px; border-radius: 4px; }
+.kit-explain ul { margin: 0 0 12px; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; }
+@media print { .kit-explain { display: none !important; } }
 @media (max-width: 900px) {
   .kit-work { grid-template-columns: 1fr; }
   .kit-side { position: static; max-height: none; }

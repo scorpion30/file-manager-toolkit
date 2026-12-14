@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=422627d0">
+  <link rel="stylesheet" href="assets/style.css?v=9cef88d1">
   <script src="assets/theme.js?v=1cd1a16e"></script>
   <script src="assets/i18n.js?v=c1facc85"></script>
 </head>
@@ -186,6 +186,40 @@
         <details><summary>Is it really free? Is there a watermark or a limit?</summary><p>Yes, it is free with no sign-up, no watermark and no limit on pages or files.</p></details>
       </div>
     </section>
+    <!-- explain:start -->
+    <section class="kit-explain">
+      <h2>When PDF to Word is the right tool</h2>
+      <p>A PDF is made for reading and printing, not for editing. When you need to change a contract, update an old report, reuse a table from a quotation or fix a letter someone sent you as a PDF, turning it into a Word file is usually faster than typing it again. The .docx you get opens in Microsoft Word, Google Docs, LibreOffice and Pages.</p>
+      <p>It is also the right tool for scanned paperwork: a signed letter, a stamped certificate or an old printout. Those pages are only pictures, so most editors cannot select a single word in them. Here they are read with OCR, and the text comes out as normal paragraphs and tables you can edit.</p>
+      <h2>Arabic PDFs: why other converters fail</h2>
+      <p>Many Arabic PDFs store their letters in the order they are drawn on the page, not the order they are read. That is why so many converters give Arabic text that reads backwards, with "لا" turned into "ال" and numbers jumping to the wrong side of the sentence. This tool puts the text back in reading order and sets Arabic paragraphs right-to-left in Word. When the text inside the PDF is too damaged to trust, the page is read again with OCR instead.</p>
+      <p>Mixed documents, such as an Arabic letter with English product names or an English report with an Arabic table, are handled paragraph by paragraph, so each part keeps its own direction.</p>
+      <h2>Tips for the best result</h2>
+      <ul>
+        <li><b>Scans:</b> 300 DPI, straight and evenly lit, gives far better OCR than a phone photo taken at an angle. If you scan the paper yourself, choose 300 DPI and black-and-white or grey.</li>
+        <li><b>Tick only the languages on the page.</b> Extra languages slow OCR down and can make it guess wrong letters.</li>
+        <li><b>Check names, numbers and amounts</b> after converting a scan. OCR is very good, but a stamp or a pen mark can still be read as a letter.</li>
+        <li><b>Need the numbers in a spreadsheet?</b> Choose Excel under "Save as": every table becomes real cells you can add up, and a table that runs over several pages, like a bank statement, continues in one sheet.</li>
+        <li><b>Only some pages?</b> Type them in Pages (for example 2-5) to get a smaller Word file faster.</li>
+      </ul>
+      <h2>Every button and option, explained</h2>
+      <ul>
+        <li><b>Select … files / 📁 Select a folder:</b> open your PDFs or a whole folder with its subfolders. You can also drop them on the box.</li>
+        <li><b>+ Add files / + Folder:</b> add more after the first ones. <b>Clear</b> removes them all and starts again.</li>
+        <li><b>Sort…:</b> put the files in order by name (A → Z or Z → A), oldest or newest first, or smallest first. You can also drag any file to a new place.</li>
+        <li><b>Save as: Word (.docx)</b> for text you want to edit, or <b>Excel (.xlsx)</b> when you need the tables as cells you can add up.</li>
+        <li><b>Read: Automatic</b> reads the text inside the PDF and uses OCR only on scanned pages. <b>Read every page</b> forces OCR, for PDFs whose text is damaged or reversed. <b>Text only</b> skips OCR, which is fastest for typed PDFs.</li>
+        <li><b>Languages in the document:</b> tick the languages on the page (Arabic, English, French, Urdu, Turkish, Hindi). Only used for OCR.</li>
+        <li><b>Accuracy: Fast (200 DPI)</b> or <b>Accurate (300 DPI)</b>. Accurate reads small print better and takes longer.</li>
+        <li><b>Pages:</b> leave it empty for all pages, or type the pages to convert, such as <code>1-3, 5, 8-</code> ("8-" means page 8 to the end).</li>
+        <li><b>More options → Start each PDF page on a new Word page</b> keeps the page breaks of the PDF; untick it for one flowing document.</li>
+        <li><b>More options → Copy pictures and drawings:</b> untick it for text only and a smaller Word file.</li>
+        <li><b>Download / Download all (ZIP)</b> saves the result. <b>Save into a folder</b> (Chrome and Edge) writes the files straight into a folder you pick.</li>
+        <li><b>← Change the options</b> goes back with the same files to try other settings; <b>Start over with other files</b> clears everything.</li>
+        <li><b>Continue with the result</b> sends the new file to another tool, for example compress a PDF you just merged.</li>
+      </ul>
+    </section>
+    <!-- explain:end -->
     <!-- related:start -->
     <section class="related-tools">
       <h2>Related tools</h2>
@@ -243,7 +277,7 @@
 
   <script src="assets/common.js?v=cd150464"></script>
   <script src="assets/pdfops.js?v=243a18f8"></script>
-  <script src="assets/kit.js?v=509ce42b"></script>
-  <script src="assets/pdf-to-word.js?v=5fd240a3"></script>
+  <script src="assets/kit.js?v=c8d72dda"></script>
+  <script src="assets/pdf-to-word.js?v=687cf2cc"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=422627d0">
+  <link rel="stylesheet" href="assets/style.css?v=9cef88d1">
   <script src="assets/theme.js?v=1cd1a16e"></script>
   <script src="assets/i18n.js?v=c1facc85"></script>
 </head>
@@ -160,6 +160,35 @@
         <details><summary>How strong is the protection?</summary><p>AES-256, the strongest encryption PDF supports. Use a long password: it cannot be recovered if you forget it.</p></details>
       </div>
     </section>
+    <!-- explain:start -->
+    <section class="kit-explain">
+      <h2>When to password-protect a PDF</h2>
+      <p>Protect a PDF before it leaves your hands when it contains salaries, bank statements, medical reports, ID copies, contracts or client drawings. Email is often forwarded, attachments stay in inboxes for years, and a shared link can reach people you did not plan for. With a password, the file is useless to anyone who does not have it.</p>
+      <h2>Two kinds of protection</h2>
+      <ul>
+        <li><b>Open password:</b> nobody can see the content without it. The file is encrypted with AES-256, the strongest encryption the PDF format supports.</li>
+        <li><b>Permissions:</b> choose whether people who open the file may print it, copy its text or edit it. This is useful for a quotation you want read but not copied. Note that permissions are a polite barrier that respectful software follows; the real security is the open password.</li>
+      </ul>
+      <h2>Good password habits</h2>
+      <ul>
+        <li>Use a long password, at least 12 characters, or a phrase of several words. The Password Generator on this site makes strong ones.</li>
+        <li><b>Send the password a different way from the file,</b> for example the PDF by email and the password by phone or text message. Sending both in the same email protects nothing.</li>
+        <li>Keep the password somewhere safe. AES-256 cannot be broken, so a forgotten password cannot be recovered by anyone.</li>
+        <li>The files and the password are processed in your browser and never leave your computer, which is exactly what you want for confidential documents.</li>
+      </ul>
+      <h2>Every button and option, explained</h2>
+      <ul>
+        <li><b>Select … files / 📁 Select a folder:</b> open your PDFs or a whole folder with its subfolders. You can also drop them on the box.</li>
+        <li><b>+ Add files / + Folder:</b> add more after the first ones. <b>Clear</b> removes them all and starts again.</li>
+        <li><b>Password</b> and <b>Type it again:</b> the password people need to open the PDF. <b>Show the password</b> lets you check what you typed.</li>
+        <li><b>People who open it can:</b> tick what is allowed: <b>Print</b>, <b>Copy text and images</b>, <b>Add comments and fill forms</b>, and <b>Edit, and add or remove pages</b>.</li>
+        <li><b>More options → Owner password:</b> a second password that lets you change these permissions later. Leave it empty and a random one is used.</li>
+        <li><b>Download / Download all (ZIP)</b> saves the result. <b>Save into a folder</b> (Chrome and Edge) writes the files straight into a folder you pick.</li>
+        <li><b>← Change the options</b> goes back with the same files to try other settings; <b>Start over with other files</b> clears everything.</li>
+        <li><b>Continue with the result</b> sends the new file to another tool, for example compress a PDF you just merged.</li>
+      </ul>
+    </section>
+    <!-- explain:end -->
     <!-- related:start -->
     <section class="related-tools">
       <h2>Related tools</h2>
@@ -217,7 +246,7 @@
 
   <script src="assets/common.js?v=cd150464"></script>
   <script src="assets/pdfops.js?v=243a18f8"></script>
-  <script src="assets/kit.js?v=509ce42b"></script>
+  <script src="assets/kit.js?v=c8d72dda"></script>
   <script src="assets/protect.js?v=eff78ece"></script>
 </body>
 </html>

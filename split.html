@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=422627d0">
+  <link rel="stylesheet" href="assets/style.css?v=9cef88d1">
   <script src="assets/theme.js?v=1cd1a16e"></script>
   <script src="assets/i18n.js?v=c1facc85"></script>
 </head>
@@ -161,6 +161,40 @@
         <details><summary>Can I split a PDF by chapters?</summary><p>Yes, if the PDF has bookmarks: choose "By bookmarks" and every chapter becomes its own file, named after it.</p></details>
       </div>
     </section>
+    <!-- explain:start -->
+    <section class="kit-explain">
+      <h2>Which way of splitting to choose</h2>
+      <ul>
+        <li><b>Page ranges</b> when you know exactly where each part starts and ends, such as chapters of a report: 1-12, 13-30, 31-.</li>
+        <li><b>Every N pages</b> for documents built from parts of the same length, for example scanned forms that are always two pages each.</li>
+        <li><b>By file size</b> when an email or an upload portal has a limit. Type 10 MB and the PDF is cut into parts that each stay under it, without breaking a page.</li>
+        <li><b>By bookmarks</b> when the PDF already has a bookmark for each section. Each part is named after its bookmark, so you do not have to rename anything.</li>
+        <li><b>Extract pages</b> to copy only the pages you need, like the signature page or one drawing, into a new PDF.</li>
+        <li><b>Every page</b> to get one PDF per page.</li>
+      </ul>
+      <h2>Naming the parts</h2>
+      <p>Good names save time later. The name pattern uses {name} for the original file name, {part} for the part number or bookmark title, and {pages} for the page range. "{name}-{part}" gives files like Contract-1.pdf and Contract-2.pdf, while "{name} pages {pages}" shows the range in the name, which helps when you send parts to different people.</p>
+      <h2>Common situations</h2>
+      <p><b>One scan with many documents inside:</b> when you scan a pile of papers in one go, use page ranges or Extract pages to separate them again. If each document has the same number of pages, Every N pages does it in one step.</p>
+      <p><b>A file that is too large to send:</b> splitting by size is often better than heavy compression, because the pages keep their full quality. You can also compress first and split only if it is still too large.</p>
+      <p><b>Many PDFs at once:</b> select several files and each one is split the same way, which is handy for a batch of reports that all need the same pages removed.</p>
+      <h2>Every button and option, explained</h2>
+      <ul>
+        <li><b>Select … files / 📁 Select a folder:</b> open your PDFs or a whole folder with its subfolders. You can also drop them on the box.</li>
+        <li><b>+ Add files / + Folder:</b> add more after the first ones. <b>Clear</b> removes them all and starts again.</li>
+        <li><b>Split: Page ranges</b> makes a file for each range you type, such as <code>1-3, 4-6, 7-</code>.</li>
+        <li><b>Every N pages:</b> type the <b>Pages per file</b>, for example 2 for a pile of two-page forms.</li>
+        <li><b>By file size:</b> type the <b>Largest file size</b> in MB; each part stays under it.</li>
+        <li><b>By bookmarks:</b> a file for each bookmark, named after it. <b>Bookmark level</b> chooses the top-level bookmarks or the ones under them.</li>
+        <li><b>Extract pages:</b> the <b>Pages to extract</b> are copied into one new PDF, in the order you type them.</li>
+        <li><b>Every page:</b> one PDF per page.</li>
+        <li><b>File names:</b> the pattern for the new files. {name} = PDF name, {part} = part number or bookmark, {pages} = page range.</li>
+        <li><b>Download / Download all (ZIP)</b> saves the result. <b>Save into a folder</b> (Chrome and Edge) writes the files straight into a folder you pick.</li>
+        <li><b>← Change the options</b> goes back with the same files to try other settings; <b>Start over with other files</b> clears everything.</li>
+        <li><b>Continue with the result</b> sends the new file to another tool, for example compress a PDF you just merged.</li>
+      </ul>
+    </section>
+    <!-- explain:end -->
     <!-- related:start -->
     <section class="related-tools">
       <h2>Related tools</h2>
@@ -218,7 +252,7 @@
 
   <script src="assets/common.js?v=cd150464"></script>
   <script src="assets/pdfops.js?v=243a18f8"></script>
-  <script src="assets/kit.js?v=509ce42b"></script>
+  <script src="assets/kit.js?v=c8d72dda"></script>
   <script src="assets/split.js?v=d906b550"></script>
 </body>
 </html>

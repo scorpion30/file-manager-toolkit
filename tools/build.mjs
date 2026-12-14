@@ -925,6 +925,9 @@ function relink(html) {
   });
 }
 
+// English-only blocks (the long tool explanations from tools/explain.mjs) stay out of translated pages until translated.
+const dropEnOnly = (html) => html.replace(/\n?\s*<!-- explain:start -->[\s\S]*?<!-- explain:end -->/, '');
+
 // Title, name, pitch and description in every language, from the dictionaries.
 for (const page of PAGES) {
   for (const l of Object.keys(LANGS)) {
@@ -946,6 +949,7 @@ for (const page of PAGES) {
   const enAssets = assetsOf(page.file, 'en');
   const arAssets = assetsOf(page.file, 'ar');
   let ar = en.replace(/<html[^>]*>/, '<html lang="ar" dir="rtl" data-lang-page="ar">');
+  ar = dropEnOnly(ar);
   ar = ar.replace(/<body[\s\S]*<\/body>/, (body) => translateBody(body, tr, missing, page.guide));
   if (page.guide) ar = ar.replace(/(assets\/guides\/[\w-]+)-en\.webp/g, '$1-ar.webp');
   ar = setHead(ar, page, 'ar', page.ar.desc);
@@ -961,6 +965,7 @@ for (const page of PAGES) {
     const miss = missingIn[l];
     const lAssets = assetsOf(page.file, l);
     let h = en.replace(/<html[^>]*>/, `<html lang="${l}" data-lang-page="${l}">`);
+    h = dropEnOnly(h);
     h = h.replace(/<body[\s\S]*<\/body>/, (body) => relink(translateBody(body, tr, miss, false, l)));
     const desc = tr(enDesc, false, l);
     if (!desc) miss.add(enDesc);
