@@ -1324,6 +1324,9 @@
   AR['Export Bluebeam or any PDF comments to Excel'] = 'تصدير تعليقات Bluebeam أو أي PDF إلى Excel';
   // ===== 2026-11 redesign: home, menu, every PDF tool page =====
   const ADD = {
+    "Reading the files…": "بنقرا الملفات…",
+    "Reading the folder…": "بنقرا الفولدر…",
+    "Wait a moment: the files are still being read.": "استنى شوية: الملفات لسه بتتقري.",
     "It depends on what is inside. Scans and photos shrink a lot, often by 60 to 90 percent, and so do big drawing sheets exported from AutoCAD or Revit. PDFs that are mostly typed text are already small and change little.": "على حسب اللي جواه. الملفات الممسوحة والصور بتصغر كتير، غالباً من 60 لـ 90 في المية، وكمان لوحات الرسم الكبيرة اللي متصدّرة من AutoCAD أو Revit. ملفات PDF اللي أغلبها كلام مكتوب بتبقى صغيرة أصلاً ومش بتتغير كتير.",
     "No. Pictures and scans are made smaller, and the lines of drawings are stored with fewer decimals, far finer than any printer can show. Text, lines and vector drawings stay sharp.": "لأ. الصور والملفات الممسوحة بتصغر، وخطوط الرسومات بتتخزن بأرقام عشرية أقل، وده أدق بكتير من أي طابعة تقدر تبينه. الكلام والخطوط والرسومات بتفضل حادة.",
     "Why are PDFs exported from AutoCAD or Revit so big?": "ليه ملفات PDF المتصدّرة من AutoCAD أو Revit حجمها كبير كده؟",

@@ -1566,3 +1566,6 @@
 1565|Não. Imagens e digitalizações ficam menores, e as linhas dos desenhos são guardadas com menos casas decimais, muito mais finas do que qualquer impressora consegue mostrar. Texto, linhas e desenhos vetoriais continuam nítidos.
 1566|Por que os PDFs exportados do AutoCAD ou do Revit são tão grandes?
 1567|Programas CAD gravam cada ponto de cada linha com cinco ou seis casas decimais, um centésimo de milésimo de ponto, então uma única prancha pode ter 30 MB ou mais. Comprimir PDF mantém duas casas (Recomendado), o que dá 0,0035 mm no papel, e a prancha costuma diminuir cerca de 80 por cento sem mudança visível.
+1568|Lendo os arquivos…
+1569|Lendo a pasta…
+1570|Um momento: os arquivos ainda estão sendo lidos.

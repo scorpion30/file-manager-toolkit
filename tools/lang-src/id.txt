@@ -1566,3 +1566,6 @@
 1565|Tidak. Gambar dan hasil pindaian diperkecil, dan garis gambar teknik disimpan dengan lebih sedikit angka desimal, jauh lebih halus daripada yang bisa ditampilkan printer mana pun. Teks, garis, dan gambar vektor tetap tajam.
 1566|Mengapa PDF yang diekspor dari AutoCAD atau Revit begitu besar?
 1567|Program CAD menulis setiap titik dari setiap garis dengan lima atau enam angka desimal, seperseratus ribu poin, sehingga satu lembar gambar bisa 30 MB atau lebih. Kompres PDF menyimpan dua desimal (Disarankan), yaitu 0,0035 mm di kertas, dan lembar gambar sering menyusut sekitar 80 persen tanpa perubahan yang terlihat.
+1568|Membaca file…
+1569|Membaca folder…
+1570|Tunggu sebentar: file masih dibaca.

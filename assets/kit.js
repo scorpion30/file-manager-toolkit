@@ -248,10 +248,21 @@
       makeThumbs(fresh);
     }
     let loading = 0;
+    // While files are read the main button is off and a bar shows how far reading has got.
     function setLoading(k, n) {
       els.run.disabled = loading > 0;
-      if (loading > 0) { els.est.textContent = n ? `Reading the files… ${k + 1} of ${n}` : 'Reading the files…'; els.est.classList.add('kit-loading'); }
-      else els.est.classList.remove('kit-loading');
+      if (loading > 0) {
+        const pct = n ? Math.round((100 * k) / n) : 0;
+        els.est.innerHTML = `<span>Reading the files…</span> <b translate="no">${n ? `${k + 1} / ${n}` : ''}</b><span class="kit-loadbar"><i style="width:${pct}%"></i></span>`;
+        els.est.classList.add('kit-loading');
+      } else els.est.classList.remove('kit-loading');
+    }
+    // Listing a big folder takes a moment before any file shows: the drop area says so.
+    async function listing(job) {
+      els.drop.classList.add('kit-listing');
+      let note = els.drop.querySelector('.kit-reading');
+      if (!note) { note = document.createElement('div'); note.className = 'kit-reading'; note.innerHTML = '<span>Reading the folder…</span><span class="kit-loadbar ind"><i></i></span>'; els.drop.appendChild(note); }
+      try { return await job(); } finally { els.drop.classList.remove('kit-listing'); }
     }
     function drop(it) { if (it.thumb) URL.revokeObjectURL(it.thumb); }
 
@@ -501,7 +512,7 @@
         const src = await FM.pickFolder({ id: 'kit-' + o.accept });
         if (!src) return;
         let list;
-        if (src.mode === 'fs') list = await filesFromHandles([src.handle], acc.re);
+        if (src.mode === 'fs') list = await listing(() => filesFromHandles([src.handle], acc.re));
         else list = [...src.fileList].filter((f) => acc.re.test(f.name)).map((f) => ({ file: f, folder: (f.webkitRelativePath || '').split('/').slice(1, -1).join('/') }));
         list.sort((a, b) => FM.collator.compare(a.folder, b.folder) || FM.collator.compare(a.file.name, b.file.name));
         log('folder');
@@ -526,7 +537,7 @@
       if (canHandles) {
         const pending = [...dt.items].filter((i) => i.kind === 'file').map((i) => i.getAsFileSystemHandle().catch(() => null));
         const handles = (await Promise.all(pending)).filter(Boolean);
-        const list = await filesFromHandles(handles, acc.re);
+        const list = await listing(() => filesFromHandles(handles, acc.re));
         addFiles(list);
       } else addFiles([...dt.files].map((file) => ({ file })));
     });

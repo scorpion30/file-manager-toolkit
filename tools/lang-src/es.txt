@@ -1566,3 +1566,6 @@
 1565|No. Las imágenes y los escaneos se reducen, y las líneas de los planos se guardan con menos decimales, mucho más finos de lo que cualquier impresora puede mostrar. El texto, las líneas y los dibujos vectoriales siguen nítidos.
 1566|¿Por qué los PDF exportados de AutoCAD o Revit pesan tanto?
 1567|Los programas CAD escriben cada punto de cada línea con cinco o seis decimales, una cienmilésima de punto, así que un solo plano puede pesar 30 MB o más. Comprimir PDF deja dos decimales (Recomendado), que son 0,0035 mm en el papel, y el plano suele reducirse alrededor de un 80 % sin cambios visibles.
+1568|Leyendo los archivos…
+1569|Leyendo la carpeta…
+1570|Un momento: los archivos aún se están leyendo.
