@@ -1564,7 +1564,11 @@
    "Money Planner": "Perencana Keuangan",
    "Project Planner": "Perencana Proyek",
    "Split your salary into spending, saving and investing. Click any part to break it down.": "Bagi gaji Anda untuk belanja, tabungan, dan investasi. Klik bagian mana pun untuk merincinya.",
-   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Anggaran konstruksi per pekerjaan dengan jadwal Gantt. Klik pekerjaan mana pun untuk merencanakan tugasnya."
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Anggaran konstruksi per pekerjaan dengan jadwal Gantt. Klik pekerjaan mana pun untuk merencanakan tugasnya.",
+   "It depends on what is inside. Scans and photos shrink a lot, often by 60 to 90 percent, and so do big drawing sheets exported from AutoCAD or Revit. PDFs that are mostly typed text are already small and change little.": "Tergantung isinya. Hasil pindaian dan foto menyusut banyak, sering 60 sampai 90 persen, begitu juga lembar gambar besar yang diekspor dari AutoCAD atau Revit. PDF yang sebagian besar berisi teks sudah kecil dan hanya sedikit berubah.",
+   "No. Pictures and scans are made smaller, and the lines of drawings are stored with fewer decimals, far finer than any printer can show. Text, lines and vector drawings stay sharp.": "Tidak. Gambar dan hasil pindaian diperkecil, dan garis gambar teknik disimpan dengan lebih sedikit angka desimal, jauh lebih halus daripada yang bisa ditampilkan printer mana pun. Teks, garis, dan gambar vektor tetap tajam.",
+   "Why are PDFs exported from AutoCAD or Revit so big?": "Mengapa PDF yang diekspor dari AutoCAD atau Revit begitu besar?",
+   "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "Program CAD menulis setiap titik dari setiap garis dengan lima atau enam angka desimal, seperseratus ribu poin, sehingga satu lembar gambar bisa 30 MB atau lebih. Kompres PDF menyimpan dua desimal (Disarankan), yaitu 0,0035 mm di kertas, dan lembar gambar sering menyusut sekitar 80 persen tanpa perubahan yang terlihat."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

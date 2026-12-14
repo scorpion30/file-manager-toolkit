@@ -194,10 +194,9 @@
             const page = doc.loadPage(0);
             const b = page.getBounds();
             it.size0 = [b[2] - b[0], b[3] - b[1]];
-            // 300 px on the long side: sharp on high-DPI screens in the big grid, so text on simple pages shows.
-            const s = 300 / Math.max(it.size0[0], it.size0[1]);
-            const pix = page.toPixmap(m.Matrix.scale(s, s), m.ColorSpace.DeviceRGB, false, true);
-            it.thumb = URL.createObjectURL(new Blob([pix.asPNG().slice()], { type: 'image/png' }));
+            // The small picture is drawn later (makeThumbs), so a folder of big drawings is counted at once.
+            // A CAD sheet of many MB per page takes seconds to draw and holds the page: it gets an icon.
+            it.heavy = it.file.size / Math.max(1, it.pages) > 6e6;
             if (doc.getMetaData('encryption') && doc.getMetaData('encryption') !== 'None') it.restricted = true;
           }
         } catch (e) { it.error = e.message; }
@@ -208,6 +207,25 @@
       it.loaded = true;
     }
 
+    // 300 px on the long side: sharp on high-DPI screens in the big grid, so text on simple pages shows.
+    async function makeThumbs(list) {
+      if (o.accept !== 'pdf') return;
+      for (const it of list) {
+        if (it.thumb || it.error || it.locked || it.heavy || !items.includes(it)) continue;
+        while (busy) await new Promise((r) => setTimeout(r, 500)); // a run has the page: pictures wait
+        await yieldUI();
+        try {
+          const m = await FM.mupdf();
+          const doc = m.Document.openDocument(new Uint8Array(await it.file.arrayBuffer()), 'application/pdf');
+          const page = doc.loadPage(0);
+          const s = 300 / Math.max(it.size0[0], it.size0[1]);
+          const pix = page.toPixmap(m.Matrix.scale(s, s), m.ColorSpace.DeviceRGB, false, true);
+          it.thumb = URL.createObjectURL(new Blob([pix.asPNG().slice()], { type: 'image/png' }));
+        } catch { /* the name is enough */ }
+        if (!busy) render();
+      }
+    }
+
     async function addFiles(list) {
       const fresh = list.filter((x) => acc.re.test(x.file.name)).map((x) => ({ id: nextId++, file: x.file, folder: x.folder || '', pages: null, loaded: false }));
       if (!fresh.length) { toast(o.accept === 'pdf' ? 'No PDF files there.' : 'No images there.'); return; }
@@ -215,8 +233,25 @@
       items.push(...fresh);
       showWork();
       render();
-      for (const it of fresh) { await loadItem(it); render(); }
+      // The button waits until every file is read: before, a click during reading ran only the files read so far.
+      loading++;
+      setLoading();
+      try {
+        for (const [k, it] of fresh.entries()) {
+          setLoading(k, fresh.length);
+          await loadItem(it);
+          render();
+          await yieldUI();
+        }
+      } finally { loading--; setLoading(); }
       onChange();
+      makeThumbs(fresh);
+    }
+    let loading = 0;
+    function setLoading(k, n) {
+      els.run.disabled = loading > 0;
+      if (loading > 0) { els.est.textContent = n ? `Reading the files… ${k + 1} of ${n}` : 'Reading the files…'; els.est.classList.add('kit-loading'); }
+      else els.est.classList.remove('kit-loading');
     }
     function drop(it) { if (it.thumb) URL.revokeObjectURL(it.thumb); }
 
@@ -238,7 +273,7 @@
       els.list.className = 'kit-files' + (o.view === 'rows' && items.length > 8 ? ' rows' : '');
       els.list.innerHTML = items.map((it, i) => `<li class="kit-file" data-id="${it.id}" ${o.sortable ? 'draggable="true"' : ''}>
         ${o.multiple ? `<span class="kf-idx">${i + 1}</span>` : ''}
-        <div class="kit-thumb">${it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy" style="${it.rot ? `transform:rotate(${it.rot}deg)` : ''}">` : `<span class="ph">${it.loaded ? (it.locked ? '🔒' : '') : '…'}</span>`}</div>
+        <div class="kit-thumb">${it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy" style="${it.rot ? `transform:rotate(${it.rot}deg)` : ''}">` : `<span class="ph">${it.loaded ? (it.locked ? '🔒' : 'PDF') : '…'}</span>`}</div>
         <div class="kf-info">
           <div class="fname" translate="no" title="${esc(it.file.name)}">${esc(it.file.name)}</div>
           ${it.folder ? `<div class="kit-folder" translate="no">📁 ${esc(it.folder)}</div>` : ''}
@@ -353,6 +388,7 @@
 
     els.run.addEventListener('click', async () => {
       if (busy) return;
+      if (loading) { toast('Wait a moment: the files are still being read.'); return; }
       const good = items.filter((x) => !x.error && x.loaded);
       if (!good.length) { toast(items.length ? 'Wait until the files are read, or remove the ones with errors.' : 'Add files first.'); return; }
       if (o.validate) {

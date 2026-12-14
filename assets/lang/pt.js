@@ -1564,7 +1564,11 @@
    "Money Planner": "Planejador financeiro",
    "Project Planner": "Planejador de projetos",
    "Split your salary into spending, saving and investing. Click any part to break it down.": "Divida seu salário entre gastos, poupança e investimentos. Clique em qualquer parte para detalhá-la.",
-   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Orçamento de obra por disciplina com um cronograma Gantt. Clique em um item para planejar suas tarefas."
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Orçamento de obra por disciplina com um cronograma Gantt. Clique em um item para planejar suas tarefas.",
+   "It depends on what is inside. Scans and photos shrink a lot, often by 60 to 90 percent, and so do big drawing sheets exported from AutoCAD or Revit. PDFs that are mostly typed text are already small and change little.": "Depende do conteúdo. Digitalizações e fotos diminuem muito, muitas vezes de 60 a 90 por cento, assim como pranchas grandes exportadas do AutoCAD ou do Revit. PDFs com quase só texto já são pequenos e mudam pouco.",
+   "No. Pictures and scans are made smaller, and the lines of drawings are stored with fewer decimals, far finer than any printer can show. Text, lines and vector drawings stay sharp.": "Não. Imagens e digitalizações ficam menores, e as linhas dos desenhos são guardadas com menos casas decimais, muito mais finas do que qualquer impressora consegue mostrar. Texto, linhas e desenhos vetoriais continuam nítidos.",
+   "Why are PDFs exported from AutoCAD or Revit so big?": "Por que os PDFs exportados do AutoCAD ou do Revit são tão grandes?",
+   "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "Programas CAD gravam cada ponto de cada linha com cinco ou seis casas decimais, um centésimo de milésimo de ponto, então uma única prancha pode ter 30 MB ou mais. Comprimir PDF mantém duas casas (Recomendado), o que dá 0,0035 mm no papel, e a prancha costuma diminuir cerca de 80 por cento sem mudança visível."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 arquivos prontos"],

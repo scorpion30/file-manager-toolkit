@@ -112,9 +112,10 @@ const PAGES = [
     ],
     howto: ['<b>Select your PDFs</b>, or a folder of them.', '<b>Pick a level, or type a target size</b> such as 2 MB. The size each level gives is shown before you start.', '<b>Compress</b> and download, or save the smaller files into a folder.'],
     faq: [
-      ['How much smaller will my PDF get?', 'It depends on what is inside. Scans and photos shrink a lot, often by 60 to 90 percent. PDFs that are mostly text or CAD lines are already small and change little.'],
+      ['How much smaller will my PDF get?', 'It depends on what is inside. Scans and photos shrink a lot, often by 60 to 90 percent, and so do big drawing sheets exported from AutoCAD or Revit. PDFs that are mostly typed text are already small and change little.'],
       ['Can I compress a PDF to under 2 MB?', 'Yes. Choose "Target size" and type 2. The tool tries stronger settings until the file fits, and tells you if it cannot get that small.'],
-      ['Does it lower the quality of text and drawings?', 'No. Only pictures and scans are made smaller. Text, lines and vector drawings stay sharp.'],
+      ['Does it lower the quality of text and drawings?', 'No. Pictures and scans are made smaller, and the lines of drawings are stored with fewer decimals, far finer than any printer can show. Text, lines and vector drawings stay sharp.'],
+      ['Why are PDFs exported from AutoCAD or Revit so big?', 'CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.'],
     ],
   },
   // ---------------------------------------------------------------- rotate

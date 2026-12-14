@@ -1564,7 +1564,11 @@
    "Money Planner": "Planificateur de budget",
    "Project Planner": "Planificateur de projet",
    "Split your salary into spending, saving and investing. Click any part to break it down.": "Répartissez votre salaire entre dépenses, épargne et investissement. Cliquez sur une partie pour la détailler.",
-   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Budget de chantier par corps d'état avec un planning Gantt. Cliquez sur un lot pour planifier ses tâches."
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Budget de chantier par corps d'état avec un planning Gantt. Cliquez sur un lot pour planifier ses tâches.",
+   "It depends on what is inside. Scans and photos shrink a lot, often by 60 to 90 percent, and so do big drawing sheets exported from AutoCAD or Revit. PDFs that are mostly typed text are already small and change little.": "Cela dépend de leur contenu. Les numérisations et les photos diminuent beaucoup, souvent de 60 à 90 %, tout comme les grands plans exportés d’AutoCAD ou de Revit. Les PDF surtout composés de texte sont déjà petits et changent peu.",
+   "No. Pictures and scans are made smaller, and the lines of drawings are stored with fewer decimals, far finer than any printer can show. Text, lines and vector drawings stay sharp.": "Non. Les images et les numérisations sont réduites, et les traits des plans sont enregistrés avec moins de décimales, bien plus finement que ce qu’une imprimante peut montrer. Le texte, les traits et les dessins vectoriels restent nets.",
+   "Why are PDFs exported from AutoCAD or Revit so big?": "Pourquoi les PDF exportés d’AutoCAD ou de Revit sont-ils si lourds ?",
+   "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "Les logiciels de CAO écrivent chaque point de chaque trait avec cinq ou six décimales, un cent-millième de point, si bien qu’un seul plan peut peser 30 Mo ou plus. Compresser PDF garde deux décimales (Recommandé), soit 0,0035 mm sur le papier, et le plan diminue souvent d’environ 80 % sans changement visible."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],

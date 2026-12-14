@@ -1562,3 +1562,7 @@
 1561|Planejador de projetos
 1562|Divida seu salário entre gastos, poupança e investimentos. Clique em qualquer parte para detalhá-la.
 1563|Orçamento de obra por disciplina com um cronograma Gantt. Clique em um item para planejar suas tarefas.
+1564|Depende do conteúdo. Digitalizações e fotos diminuem muito, muitas vezes de 60 a 90 por cento, assim como pranchas grandes exportadas do AutoCAD ou do Revit. PDFs com quase só texto já são pequenos e mudam pouco.
+1565|Não. Imagens e digitalizações ficam menores, e as linhas dos desenhos são guardadas com menos casas decimais, muito mais finas do que qualquer impressora consegue mostrar. Texto, linhas e desenhos vetoriais continuam nítidos.
+1566|Por que os PDFs exportados do AutoCAD ou do Revit são tão grandes?
+1567|Programas CAD gravam cada ponto de cada linha com cinco ou seis casas decimais, um centésimo de milésimo de ponto, então uma única prancha pode ter 30 MB ou mais. Comprimir PDF mantém duas casas (Recomendado), o que dá 0,0035 mm no papel, e a prancha costuma diminuir cerca de 80 por cento sem mudança visível.

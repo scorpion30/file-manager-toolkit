@@ -1562,3 +1562,7 @@
 1561|Planificador de proyectos
 1562|Divide tu sueldo en gastos, ahorro e inversión. Haz clic en cualquier parte para desglosarla.
 1563|Presupuesto de obra por partida con un diagrama de Gantt. Haz clic en una partida para planificar sus tareas.
+1564|Depende de lo que contenga. Los escaneos y las fotos se reducen mucho, a menudo entre un 60 y un 90 %, y lo mismo ocurre con los planos grandes exportados de AutoCAD o Revit. Los PDF que son sobre todo texto ya son pequeños y cambian poco.
+1565|No. Las imágenes y los escaneos se reducen, y las líneas de los planos se guardan con menos decimales, mucho más finos de lo que cualquier impresora puede mostrar. El texto, las líneas y los dibujos vectoriales siguen nítidos.
+1566|¿Por qué los PDF exportados de AutoCAD o Revit pesan tanto?
+1567|Los programas CAD escriben cada punto de cada línea con cinco o seis decimales, una cienmilésima de punto, así que un solo plano puede pesar 30 MB o más. Comprimir PDF deja dos decimales (Recomendado), que son 0,0035 mm en el papel, y el plano suele reducirse alrededor de un 80 % sin cambios visibles.

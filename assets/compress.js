@@ -1,16 +1,21 @@
 /* Compress PDF: three levels or a target size. The size each level gives is worked out for the
- * first file before anything is saved. Pictures are made smaller; text and vector drawings stay. */
+ * first file before anything is saved. Pictures are made smaller, and the coordinates of vector
+ * drawings (CAD sheets) are written with fewer decimals; text keeps every digit. */
 (() => {
   'use strict';
   const P = window.PdfOps;
   const { $, formatBytes } = FM;
   const val = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
-  const LEVELS = { light: { dpi: 200, quality: 80 }, recommended: { dpi: 150, quality: 65 }, strong: { dpi: 96, quality: 45 } };
-  const LADDER = [[220, 85], [200, 78], [150, 70], [150, 60], [120, 55], [96, 45], [80, 40], [72, 35], [60, 30]];
+  // decimals: places kept in drawing coordinates (3 = 1/1000 pt, 1 = 1/10 pt = 0.035 mm on paper).
+  const LEVELS = { light: { dpi: 200, quality: 80, decimals: 3 }, recommended: { dpi: 150, quality: 65, decimals: 2 }, strong: { dpi: 96, quality: 45, decimals: 1 } };
+  const LADDER = [[220, 85, 3], [200, 78, 2], [150, 70, 2], [150, 60, 2], [120, 55, 1], [96, 45, 1], [80, 40, 1], [72, 35, 1], [60, 30, 1]];
+  // Files bigger than this are not tried three times before the run: it would hold the page for long.
+  const EST_MAX = 12e6;
 
-  async function compressBytes(m, bytes, { dpi, quality, gray, meta }, onProgress, yieldFn) {
+  async function compressBytes(m, bytes, { dpi, quality, decimals, gray, meta }, onProgress, yieldFn) {
     const doc = new m.PDFDocument(bytes.slice());
-    await P.compressImages(m, doc, { dpi, quality, gray, onProgress, yieldEvery: yieldFn });
+    await P.slimVectors(m, doc, { decimals, onProgress: onProgress && ((d, n) => onProgress(d, n, 'drawings')), yieldEvery: yieldFn });
+    await P.compressImages(m, doc, { dpi, quality, gray, onProgress: onProgress && ((d, n) => onProgress(d, n, 'pictures')), yieldEvery: yieldFn });
     if (meta) {
       const trailer = doc.getTrailer();
       trailer.delete('Info');
@@ -36,7 +41,7 @@
     const total = items.reduce((s, x) => s + x.file.size, 0);
     const line = items.length > 1 ? `${items.length} files · ${formatBytes(total)} now` : `${formatBytes(total)} now`;
     if (key === estKey) return line;
-    if (it.file.size > 80e6) { $('lvHint').textContent = 'This file is large: the new size is shown when it is done.'; return line; }
+    if (it.file.size > EST_MAX || items.reduce((s, x) => s + x.file.size, 0) > 60e6) { $('lvHint').textContent = 'This file is large: the new size is shown when it is done.'; return line; }
     $('lvHint').textContent = 'Working out the size of each level…';
     document.querySelectorAll('[data-for^="level-"]').forEach((s) => { s.dataset.orig = s.dataset.orig || s.textContent; });
     const m = await FM.mupdf();
@@ -64,7 +69,8 @@
     const out = [];
     for (const [i, it] of items.entries()) {
       const bytes = new Uint8Array(await it.file.arrayBuffer());
-      const step = (d, n) => ui.progress(i + (n ? d / n : 0), items.length, `${it.file.name}${n ? ` · picture ${Math.min(d + 1, n)} of ${n}` : ''}`);
+      const step = (d, n, what) => ui.progress(i + (n ? (what === 'pictures' ? 0.5 : 0) + (d / n) / 2 : 0), items.length,
+        `${items.length > 1 ? `File ${i + 1} of ${items.length} · ` : ''}${it.file.name}${n ? ` · ${what === 'pictures' ? 'pictures' : 'drawings'} ${Math.min(100, Math.round((100 * d) / n))}%` : ''}`);
       step(0, 0);
       await ui.yield();
       let best = null;
@@ -75,8 +81,8 @@
         best = bytes;
       } else {
         reached = false;
-        for (const [dpi, quality] of LADDER) {
-          const r = await compressBytes(m, bytes, { dpi, quality, ...o }, step, ui.yield);
+        for (const [dpi, quality, decimals] of LADDER) {
+          const r = await compressBytes(m, bytes, { dpi, quality, decimals, ...o }, step, ui.yield);
           if (!best || r.length < best.length) best = r;
           if (r.length <= target) { reached = true; best = r; break; }
         }

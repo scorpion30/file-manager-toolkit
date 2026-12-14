@@ -1503,10 +1503,13 @@ main#tools.home-main { padding-top: 26px; }
 .opt[hidden] { display: none; }
 .opt > .opt-label { font-size: 13px; font-weight: 700; color: var(--text); }
 .opt .hint { margin: 0; }
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface-2); }
-.seg.wrap { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); }
+/* Equal buttons in one row; a word too long for its share (Recommended, Arabic labels) moves the rest to a second row
+   instead of running over its neighbour. */
+.seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface-2); }
+.seg > label { flex: 1 1 0; min-width: max-content; }
+.seg.wrap > label { flex-basis: 70px; }
 .seg label { position: relative; text-align: center; font-size: 13px; font-weight: 600; padding: 7px 6px; border-radius: 7px; cursor: pointer; color: var(--muted); line-height: 1.25; }
-.seg label small { display: block; font-weight: 500; font-size: 11px; opacity: .85; }
+.seg label small { display: block; white-space: nowrap; font-weight: 500; font-size: 11px; opacity: .85; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); }
@@ -1776,7 +1779,7 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .conv-all button.copied { background: var(--cs); }
 .conv-all b { font-size: 15px; }
 .conv-all span { font-size: 12px; color: var(--muted); }
-.conv-tabs .seg.wrap { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.conv-tabs .seg.wrap > label { flex-basis: 110px; }
 .conv-tables { margin-top: 24px; padding: 20px; }
 .conv-tables h2 { margin: 0 0 6px; font-size: 20px; }
 .conv-tables .conv-formula { text-align: start; margin-bottom: 14px; }

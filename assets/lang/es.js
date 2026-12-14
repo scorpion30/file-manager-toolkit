@@ -1564,7 +1564,11 @@
    "Money Planner": "Planificador de dinero",
    "Project Planner": "Planificador de proyectos",
    "Split your salary into spending, saving and investing. Click any part to break it down.": "Divide tu sueldo en gastos, ahorro e inversión. Haz clic en cualquier parte para desglosarla.",
-   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Presupuesto de obra por partida con un diagrama de Gantt. Haz clic en una partida para planificar sus tareas."
+   "Construction budget by trade with a Gantt timeline. Click any trade to plan its tasks.": "Presupuesto de obra por partida con un diagrama de Gantt. Haz clic en una partida para planificar sus tareas.",
+   "It depends on what is inside. Scans and photos shrink a lot, often by 60 to 90 percent, and so do big drawing sheets exported from AutoCAD or Revit. PDFs that are mostly typed text are already small and change little.": "Depende de lo que contenga. Los escaneos y las fotos se reducen mucho, a menudo entre un 60 y un 90 %, y lo mismo ocurre con los planos grandes exportados de AutoCAD o Revit. Los PDF que son sobre todo texto ya son pequeños y cambian poco.",
+   "No. Pictures and scans are made smaller, and the lines of drawings are stored with fewer decimals, far finer than any printer can show. Text, lines and vector drawings stay sharp.": "No. Las imágenes y los escaneos se reducen, y las líneas de los planos se guardan con menos decimales, mucho más finos de lo que cualquier impresora puede mostrar. El texto, las líneas y los dibujos vectoriales siguen nítidos.",
+   "Why are PDFs exported from AutoCAD or Revit so big?": "¿Por qué los PDF exportados de AutoCAD o Revit pesan tanto?",
+   "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "Los programas CAD escriben cada punto de cada línea con cinco o seis decimales, una cienmilésima de punto, así que un solo plano puede pesar 30 MB o más. Comprimir PDF deja dos decimales (Recomendado), que son 0,0035 mm en el papel, y el plano suele reducirse alrededor de un 80 % sin cambios visibles."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],

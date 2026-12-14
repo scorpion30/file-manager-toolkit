@@ -281,6 +281,149 @@
     return { images: nums.length, replaced };
   };
 
+  // ---------- vector drawings ----------
+  // CAD programs write every coordinate with five or six decimals (a hundred-thousandth of a point),
+  // which makes a drawing sheet tens of MB. Only the coordinates of lines and shapes are shortened;
+  // text, scales and colours keep every digit. 2 decimals is 1/100 of a point (0.0035 mm on paper).
+  const PATH_OPS = new Set(['m', 'l', 'c', 'v', 'y', 're']);
+  const isWs = (b) => b === 32 || b === 10 || b === 13 || b === 9 || b === 12 || b === 0;
+  const isDelim = (b) => b === 40 || b === 41 || b === 60 || b === 62 || b === 91 || b === 93 || b === 123 || b === 125 || b === 47 || b === 37;
+  const isNumStart = (b) => (b >= 48 && b <= 57) || b === 45 || b === 43 || b === 46;
+
+  /** Rewrites one decoded content stream. Returns a new Uint8Array (never longer than the input). */
+  P.slimContent = function (u, decimals) {
+    const n = u.length;
+    const out = new Uint8Array(n);
+    const f = 10 ** decimals;
+    let o = 0; let emit = 0; let i = 0;
+    let nums = []; let bad = false;
+    const copy = (to) => { out.set(u.subarray(emit, to), o); o += to - emit; emit = to; };
+    while (i < n) {
+      const b = u[i];
+      if (isWs(b)) { i++; continue; }
+      if (b === 37) { while (i < n && u[i] !== 10 && u[i] !== 13) i++; continue; } // comment
+      if (b === 40) { // (string)
+        let depth = 0;
+        for (; i < n; i++) {
+          const c = u[i];
+          if (c === 92) { i++; continue; }
+          if (c === 40) depth++;
+          else if (c === 41 && --depth === 0) { i++; break; }
+        }
+        bad = true; continue;
+      }
+      if (b === 60) { if (u[i + 1] === 60) { i += 2; bad = true; continue; } while (i < n && u[i] !== 62) i++; i++; bad = true; continue; }
+      if (b === 62) { i += u[i + 1] === 62 ? 2 : 1; continue; }
+      if (b === 91 || b === 93 || b === 123 || b === 125) { i++; bad = true; continue; }
+      if (b === 47) { i++; while (i < n && !isWs(u[i]) && !isDelim(u[i])) i++; bad = true; continue; }
+      const s = i;
+      while (i < n && !isWs(u[i]) && !isDelim(u[i])) i++;
+      if (isNumStart(b)) { nums.push(s, i); continue; }
+      // An operator.
+      const len = i - s;
+      let op = '';
+      if (len <= 3) for (let k = s; k < i; k++) op += String.fromCharCode(u[k]);
+      if (op === 'BI') {
+        // Inline image: its data is binary and ends at "EI" between white space.
+        let k = i;
+        while (k < n - 1 && !(u[k] === 73 && u[k + 1] === 68 && isWs(u[k - 1]) && (k + 2 >= n || isWs(u[k + 2])))) k++;
+        k += 3;
+        while (k < n - 2 && !(isWs(u[k - 1]) && u[k] === 69 && u[k + 1] === 73 && (k + 2 >= n || isWs(u[k + 2])))) k++;
+        i = k + 2; nums = []; bad = false; continue;
+      }
+      if (!bad && nums.length && PATH_OPS.has(op)) {
+        for (let k = 0; k < nums.length; k += 2) {
+          const a = nums[k]; const z = nums[k + 1];
+          let str = '';
+          for (let q = a; q < z; q++) str += String.fromCharCode(u[q]);
+          const v = Number(str);
+          if (!Number.isFinite(v)) continue;
+          const r = String(Math.round(v * f) / f);
+          if (r.length >= z - a || r.includes('e')) continue;
+          copy(a);
+          for (let q = 0; q < r.length; q++) out[o++] = r.charCodeAt(q);
+          emit = z;
+        }
+      }
+      nums = []; bad = false;
+    }
+    copy(n);
+    return out.subarray(0, o);
+  };
+
+  async function deflate(bytes) {
+    const cs = new CompressionStream('deflate');
+    const w = cs.writable.getWriter();
+    w.write(bytes); w.close();
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+
+  /** Content streams of the pages and of the drawings they reuse (form XObjects). */
+  function contentStreams(doc) {
+    const nums = new Set();
+    const add = (ref) => { if (ref && ref.isIndirect && ref.isIndirect()) nums.add(ref.asIndirect()); };
+    const count = doc.countPages();
+    for (let p = 0; p < count; p++) {
+      const c = doc.findPage(p).get('Contents');
+      if (c.isArray()) for (let k = 0; k < c.length; k++) add(c.get(k)); else add(c);
+    }
+    let scale = 1;
+    for (let i = 1; i < doc.countObjects(); i++) {
+      const o = doc.newIndirect(i);
+      try {
+        if (!o.isStream()) continue;
+        const sub = o.get('Subtype');
+        if (!(sub.isName() && sub.asName() === 'Form')) continue;
+        nums.add(i);
+        const mx = o.get('Matrix');
+        if (mx.isArray()) for (let k = 0; k < 4; k++) scale = Math.max(scale, Math.abs(mx.get(k).asNumber()));
+      } catch { /* not a drawing */ }
+    }
+    return { nums: [...nums], scale };
+  }
+
+  /**
+   * Shortens the coordinates of vector drawings to `decimals` places. Drawings that are scaled up
+   * (a "cm" or form matrix above 1) keep more places, so nothing moves by more than 1/10^decimals pt.
+   */
+  P.slimVectors = async function (m, doc, { decimals = 2, onProgress = null, yieldEvery = null } = {}) {
+    const { nums, scale: formScale } = contentStreams(doc);
+    let saved = 0;
+    const done = [];
+    // First pass: the largest scale used, so a scaled-up drawing keeps enough places.
+    let scale = formScale;
+    const cm = /(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+-?[\d.]+\s+-?[\d.]+\s+cm\b/g;
+    const data = [];
+    for (const [k, n] of nums.entries()) {
+      if (onProgress) onProgress(k, nums.length * 2);
+      if (yieldEvery) await yieldEvery();
+      const o = doc.newIndirect(n);
+      let raw; let dec;
+      try { raw = o.readRawStream().length; dec = o.readStream().asUint8Array(); } catch { continue; }
+      if (dec.length < 20000) continue;
+      // Only the start of a big stream is turned into text to look for scales: that is where they are set.
+      const head = new TextDecoder('latin1').decode(dec.subarray(0, Math.min(dec.length, 2e6)));
+      for (const mm of head.matchAll(cm)) for (let q = 1; q <= 4; q++) scale = Math.max(scale, Math.abs(Number(mm[q])) || 0);
+      data.push({ n, raw });
+    }
+    const places = Math.min(6, decimals + (scale > 1 ? Math.ceil(Math.log10(scale)) : 0));
+    for (const [k, { n, raw }] of data.entries()) {
+      if (onProgress) onProgress(nums.length + (k * nums.length) / Math.max(1, data.length), nums.length * 2);
+      if (yieldEvery) await yieldEvery();
+      const o = doc.newIndirect(n);
+      const slim = P.slimContent(o.readStream().asUint8Array(), places);
+      const z = await deflate(slim);
+      if (z.length >= raw * 0.97) continue;
+      o.writeRawStream(z);
+      o.put('Filter', doc.newName('FlateDecode'));
+      o.delete('DecodeParms');
+      saved += raw - z.length;
+      done.push(n);
+    }
+    if (onProgress) onProgress(1, 1);
+    return { streams: done.length, saved, places };
+  };
+
   P.SAVE = 'garbage=4,compress,compress-fonts,compress-images,objstms';
 
   // ---------- bookmarks ----------

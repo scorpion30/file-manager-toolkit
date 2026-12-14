@@ -29,7 +29,7 @@
     const out = new m.PDFDocument();
     const parts = []; // { title, folder, start, inner }
     for (const [k, it] of items.entries()) {
-      ui.progress(k, items.length, it.file.name);
+      ui.progress(k * 0.9, items.length, `File ${k + 1} of ${items.length} · ${it.file.name}`);
       await ui.yield();
       const src = await FM.openPdf(it.file);
       const n = src.countPages();
@@ -98,13 +98,18 @@
     if (s.toc) outline.unshift({ title: 'Contents', page: 0, children: [] });
     if (outline.length) P.writeOutline(m, out, outline);
 
-    ui.progress(0.98, 1, 'Saving…');
+    const total = items.reduce((t, it) => t + it.file.size, 0);
+    ui.progress(0.92, 1, total > 50e6 ? 'Saving the merged PDF… big files take a minute' : 'Saving the merged PDF…');
     await ui.yield();
     let name = $('outName').value.trim() || 'merged.pdf';
     if (!/\.pdf$/i.test(name)) name += '.pdf';
-    const bytes = out.saveToBuffer('garbage=4,compress').asUint8Array().slice();
+    // Looking for repeated objects (garbage=4) compares every stream with every other one: on a folder of
+    // big drawings that held the page for minutes. Big merges only drop unused objects.
+    const buf = out.saveToBuffer(total > 50e6 ? 'garbage=2,compress' : 'garbage=4,compress');
+    const blob = new Blob([buf.asUint8Array()], { type: 'application/pdf' });
+    buf.destroy();
     ui.progress(1, 1);
-    return [{ name: FMKit.safeName(name), bytes, type: 'application/pdf', note: `${items.length} files · ${out.countPages()} pages` }];
+    return [{ name: FMKit.safeName(name), blob, type: 'application/pdf', note: `${items.length} files · ${out.countPages()} pages` }];
   }
 
   FMKit.init({

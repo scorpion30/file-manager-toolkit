@@ -1324,6 +1324,10 @@
   AR['Export Bluebeam or any PDF comments to Excel'] = 'تصدير تعليقات Bluebeam أو أي PDF إلى Excel';
   // ===== 2026-11 redesign: home, menu, every PDF tool page =====
   const ADD = {
+    "It depends on what is inside. Scans and photos shrink a lot, often by 60 to 90 percent, and so do big drawing sheets exported from AutoCAD or Revit. PDFs that are mostly typed text are already small and change little.": "على حسب اللي جواه. الملفات الممسوحة والصور بتصغر كتير، غالباً من 60 لـ 90 في المية، وكمان لوحات الرسم الكبيرة اللي متصدّرة من AutoCAD أو Revit. ملفات PDF اللي أغلبها كلام مكتوب بتبقى صغيرة أصلاً ومش بتتغير كتير.",
+    "No. Pictures and scans are made smaller, and the lines of drawings are stored with fewer decimals, far finer than any printer can show. Text, lines and vector drawings stay sharp.": "لأ. الصور والملفات الممسوحة بتصغر، وخطوط الرسومات بتتخزن بأرقام عشرية أقل، وده أدق بكتير من أي طابعة تقدر تبينه. الكلام والخطوط والرسومات بتفضل حادة.",
+    "Why are PDFs exported from AutoCAD or Revit so big?": "ليه ملفات PDF المتصدّرة من AutoCAD أو Revit حجمها كبير كده؟",
+    "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "برامج الـ CAD بتكتب كل نقطة في كل خط بخمس أو ست أرقام عشرية، يعني جزء من مية ألف من النقطة، فلوحة رسم واحدة ممكن توصل 30 ميجا أو أكتر. ضغط PDF بيسيب رقمين عشريين بس (في «Recommended»)، وده 0.0035 مم على الورق، واللوحة غالباً بتصغر حوالي 80 في المية من غير أي فرق تشوفه.",
     "Save as": "احفظ كـ",
     "Convert to Excel": "حوّل لـ Excel",
     "Open the file in Excel, Google Sheets or LibreOffice: tables are in real cells.": "افتح الملف في Excel أو Google Sheets أو LibreOffice: الجداول في خانات حقيقية.",
