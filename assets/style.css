@@ -1512,13 +1512,18 @@ main#tools.home-main { padding-top: 26px; }
 .opt .hint { margin: 0; }
 /* Equal buttons in one row; a word too long for its share (Recommended, Arabic labels) moves the rest to a second row
    instead of running over its neighbour. */
-.seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface-2); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg > label { flex: 1 1 0; min-width: max-content; }
 .seg.wrap > label { flex-basis: 70px; }
-.seg label { position: relative; text-align: center; font-size: 13px; font-weight: 600; padding: 7px 6px; border-radius: 7px; cursor: pointer; color: var(--muted); line-height: 1.25; }
-.seg label small { display: block; white-space: nowrap; font-weight: 500; font-size: 11px; opacity: .85; }
+/* Each choice is its own button (a white box with a frame), so it reads as something to click; the chosen one
+   takes the tool's colour and a tick. */
+.seg label { position: relative; text-align: center; font-size: 13px; font-weight: 600; padding: 8px 10px; border-radius: 9px; cursor: pointer; color: var(--text); line-height: 1.25; padding-inline: 16px; background: var(--surface); border: 1.5px solid var(--border); box-shadow: 0 1px 2px rgba(16, 24, 40, .06); transition: border-color .15s, background .15s, color .15s; }
+.seg label:hover { border-color: var(--c, var(--accent)); }
+.seg label small { display: block; white-space: nowrap; font-weight: 500; font-size: 11px; color: var(--muted); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.seg label:has(input:checked) { border-color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 10%, var(--surface)); color: var(--c, var(--accent)); box-shadow: inset 0 0 0 1px var(--c, var(--accent)); }
+.seg label:has(input:checked)::after { content: '✓'; position: absolute; top: 3px; inset-inline-end: 6px; font-size: 11px; font-weight: 800; }
+.seg label:has(input:checked) small { color: inherit; opacity: .8; }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); }
 .opt input[type="text"], .opt input[type="number"], .opt input[type="password"], .opt select, .opt textarea {
   font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); width: 100%; }
