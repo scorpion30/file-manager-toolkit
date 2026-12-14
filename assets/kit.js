@@ -210,8 +210,9 @@
 
     // Heavy pages are drawn in workers, so the page never waits on them. One sheet of 30 MB of lines takes about
     // 6 s whatever the picture size (going through the lines is the cost), so several workers draw side by side:
-    // a quarter of the processor's cores, 1 to 4 (4 on a 16-core PC: 14 sheets in about 25 s instead of 90).
-    const POOL = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 4) / 4)));
+    // a third of the processor's cores, 1 to 6 (at most 2 with 4 GB of memory or less). 14 sheets on 20 cores:
+    // 1 worker 85 s, 4 workers 18 s, 6 workers 13 s, 8 workers 12 s.
+    const POOL = Math.max(1, Math.min((navigator.deviceMemory || 8) <= 4 ? 2 : 6, Math.floor((navigator.hardwareConcurrency || 4) / 3)));
     const workers = [];
     let workerFail = false, wid = 0;
     const waiting = new Map();
@@ -230,15 +231,59 @@
         workers[slot].postMessage({ id, file: it.file, size: 300, lib: FM.LIBS.mupdf });
       });
     }
-    // Each worker takes the next heavy file in list order until none is left.
+    // Drawn pictures of heavy sheets are kept on this device (name + size + date as the key, last 300), so the same
+    // drawings show at once the next time. Only the small picture is kept, never the file.
+    const TDB = 'fm-thumbs';
+    let tdb = null;
+    function thumbDb() {
+      if (!tdb) tdb = new Promise((ok) => {
+        try {
+          const r = indexedDB.open(TDB, 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('t');
+          r.onsuccess = () => ok(r.result);
+          r.onerror = () => ok(null);
+        } catch { ok(null); }
+      });
+      return tdb;
+    }
+    const tkey = (it) => `${it.file.name}|${it.file.size}|${it.file.lastModified}`;
+    async function thumbGet(it) {
+      const db = await thumbDb();
+      if (!db) return null;
+      return new Promise((ok) => {
+        try { const r = db.transaction('t').objectStore('t').get(tkey(it)); r.onsuccess = () => ok(r.result ? r.result.png : null); r.onerror = () => ok(null); } catch { ok(null); }
+      });
+    }
+    async function thumbPut(it, png) {
+      const db = await thumbDb();
+      if (!db) return;
+      try {
+        const st = db.transaction('t', 'readwrite').objectStore('t');
+        st.put({ png, at: Date.now() }, tkey(it));
+        const c = st.count();
+        c.onsuccess = () => { if (c.result > 300) { const k = st.getAllKeys(null, c.result - 300); k.onsuccess = () => k.result.forEach((x) => st.delete(x)); } };
+      } catch { /* not kept: drawn again next time */ }
+    }
+
+    // Each worker takes the next heavy file in list order until none is left. Kept pictures show first.
     async function heavyThumbs(list) {
-      const queue = list.slice();
+      for (const it of list) {
+        const png = await thumbGet(it);
+        if (png && !it.thumb) it.thumb = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
+      }
+      if (list.some((it) => it.thumb)) render();
+      const queue = list.filter((it) => !it.thumb);
+      queue.forEach((it) => { it.drawing = true; });
+      if (queue.length) render();
       const lane = async (slot) => {
         for (let it; (it = queue.shift()); ) {
-          if (it.thumb || it.error || it.locked || !items.includes(it)) continue;
+          if (it.thumb || it.error || it.locked || !items.includes(it)) { it.drawing = false; continue; }
           while (busy) await new Promise((r) => setTimeout(r, 500)); // a run has the processor: pictures wait
-          it.drawing = true; render();
-          try { it.thumb = URL.createObjectURL(new Blob([await thumbWorker(it, slot)], { type: 'image/png' })); } catch { /* the icon stays */ }
+          try {
+            const png = await thumbWorker(it, slot);
+            it.thumb = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
+            thumbPut(it, png);
+          } catch { /* the icon stays */ }
           it.drawing = false;
           if (items.includes(it) && !busy) render();
         }
