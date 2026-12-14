@@ -1506,6 +1506,8 @@ main#tools.home-main { padding-top: 26px; }
 @keyframes kit-ind { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 .kit-reading { display: none; max-width: 320px; margin: 14px auto 0; font-size: 14px; color: var(--muted); text-align: center; }
 .kit-listing .kit-reading { display: block; }
+.kit-spin { display: inline-block; width: 22px; height: 22px; border: 3px solid var(--border); border-top-color: var(--c, var(--accent)); border-radius: 50%; animation: kit-rot .8s linear infinite; }
+@keyframes kit-rot { to { transform: rotate(360deg); } }
 .opt { display: flex; flex-direction: column; gap: 7px; }
 .opt[hidden] { display: none; }
 .opt > .opt-label { font-size: 13px; font-weight: 700; color: var(--text); }

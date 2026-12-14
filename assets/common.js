@@ -657,7 +657,7 @@
     wizard,
     openPdf, wireDropzone, choosePdfFiles, choosePdfFolder,
     $, esc, collator, canDirectAccess, splitName, formatBytes,
-    toast, dialog, loadScript, excel, jszip, mupdf, tesseract, downloadBlob,
+    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, downloadBlob,
     scanDirectory, scanFileList, pickFolder, ensurePermission, fileOf,
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,

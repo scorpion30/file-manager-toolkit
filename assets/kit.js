@@ -5,6 +5,7 @@
  * A tool page calls FMKit.init({...}) with its own run() function. Needs common.js (window.FM). */
 (() => {
   'use strict';
+  const KIT_SRC = document.currentScript ? document.currentScript.src : '';
   const { $, esc, toast, formatBytes } = FM;
   const ar = () => document.documentElement.lang === 'ar';
 
@@ -195,7 +196,7 @@
             const b = page.getBounds();
             it.size0 = [b[2] - b[0], b[3] - b[1]];
             // The small picture is drawn later (makeThumbs), so a folder of big drawings is counted at once.
-            // A CAD sheet of many MB per page takes seconds to draw and holds the page: it gets an icon.
+            // A CAD sheet of many MB per page takes seconds to draw: its picture is drawn in a worker (thumbWorker).
             it.heavy = it.file.size / Math.max(1, it.pages) > 6e6;
             if (doc.getMetaData('encryption') && doc.getMetaData('encryption') !== 'None') it.restricted = true;
           }
@@ -207,13 +208,41 @@
       it.loaded = true;
     }
 
+    // Heavy pages are drawn in a worker, one at a time, so the page never waits on them.
+    let worker = null, workerFail = false, wid = 0;
+    const waiting = new Map();
+    function thumbWorker(it) {
+      if (workerFail || !KIT_SRC || typeof Worker === 'undefined') return Promise.reject(new Error('no worker'));
+      if (!worker) {
+        try {
+          worker = new Worker(KIT_SRC.replace(/kit\.js/, 'thumb-worker.js'), { type: 'module' });
+          worker.onmessage = (e) => { const w = waiting.get(e.data.id); waiting.delete(e.data.id); if (w) w(e.data); };
+          worker.onerror = () => { workerFail = true; waiting.forEach((w) => w({ error: 'worker' })); waiting.clear(); };
+        } catch { workerFail = true; return Promise.reject(new Error('no worker')); }
+      }
+      const id = ++wid;
+      return new Promise((ok, no) => {
+        waiting.set(id, (d) => (d.png ? ok(d.png) : no(new Error(d.error))));
+        worker.postMessage({ id, file: it.file, size: 300, lib: FM.LIBS.mupdf });
+      });
+    }
+
     // 300 px on the long side: sharp on high-DPI screens in the big grid, so text on simple pages shows.
+    // Light files first (quick, on the page), then the heavy ones in the worker.
     async function makeThumbs(list) {
       if (o.accept !== 'pdf') return;
-      for (const it of list) {
-        if (it.thumb || it.error || it.locked || it.heavy || !items.includes(it)) continue;
+      const todo = list.filter((it) => !it.heavy).concat(list.filter((it) => it.heavy));
+      for (const it of todo) {
+        if (it.thumb || it.error || it.locked || !items.includes(it)) continue;
         while (busy) await new Promise((r) => setTimeout(r, 500)); // a run has the page: pictures wait
         await yieldUI();
+        if (it.heavy) {
+          it.drawing = true; render();
+          try { it.thumb = URL.createObjectURL(new Blob([await thumbWorker(it)], { type: 'image/png' })); } catch { /* the icon stays */ }
+          it.drawing = false;
+          if (items.includes(it) && !busy) render();
+          continue;
+        }
         try {
           const m = await FM.mupdf();
           const doc = m.Document.openDocument(new Uint8Array(await it.file.arrayBuffer()), 'application/pdf');
@@ -284,7 +313,7 @@
       els.list.className = 'kit-files' + (o.view === 'rows' && items.length > 8 ? ' rows' : '');
       els.list.innerHTML = items.map((it, i) => `<li class="kit-file" data-id="${it.id}" ${o.sortable ? 'draggable="true"' : ''}>
         ${o.multiple ? `<span class="kf-idx">${i + 1}</span>` : ''}
-        <div class="kit-thumb">${it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy" style="${it.rot ? `transform:rotate(${it.rot}deg)` : ''}">` : `<span class="ph">${it.loaded ? (it.locked ? '🔒' : 'PDF') : '…'}</span>`}</div>
+        <div class="kit-thumb">${it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy" style="${it.rot ? `transform:rotate(${it.rot}deg)` : ''}">` : `<span class="ph">${it.loaded ? (it.locked ? '🔒' : it.drawing ? '<i class="kit-spin"></i>' : 'PDF') : '…'}</span>`}</div>
         <div class="kf-info">
           <div class="fname" translate="no" title="${esc(it.file.name)}">${esc(it.file.name)}</div>
           ${it.folder ? `<div class="kit-folder" translate="no">📁 ${esc(it.folder)}</div>` : ''}
