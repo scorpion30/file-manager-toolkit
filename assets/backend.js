@@ -75,6 +75,12 @@
     }
   };
 
+  // What kind of document a tool worked on and how the run went ("typed arabic tables=2 took=4s"): counts only,
+  // so a problem can be understood without asking the visitor. Kept for the last three runs on the page.
+  const signals = [];
+  window.FMsignal = (text) => { signals.push(String(text).slice(0, 260)); if (signals.length > 3) signals.shift(); };
+  const details = () => { let st = ''; try { st = (window.FMstate && window.FMstate()) || ''; } catch { /* ignore */ } return [...signals, st].filter(Boolean).join(' | ').slice(0, 900); };
+
   let srcTag = '';
   try {
     const qs = new URLSearchParams(location.search);
@@ -114,7 +120,8 @@
     if (local || noLog) return;
     const acts = actions.join(' ');
     // Sent again when the buttons changed, or when the country arrived after the first send.
-    const key = acts + '|' + geo.country;
+    const more = details();
+    const key = acts + '|' + geo.country + '|' + more;
     if (lastSent && key === lastSent) return;
     lastSent = key;
     let ref = '';
@@ -127,7 +134,7 @@
       kind: 'usage', visitor, isNew, page, lang, visit,
       seconds: Math.round((Date.now() - started) / 1000), actions: acts,
       referrer: ref, mobile: matchMedia('(max-width: 700px)').matches,
-      country: geo.country, city: geo.city, tz,
+      country: geo.country, city: geo.city, tz, details: more,
     }, true);
   }
   addEventListener('pagehide', logVisit);

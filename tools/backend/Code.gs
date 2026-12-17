@@ -15,10 +15,11 @@ const FEEDBACK = 'Feedback';
 const USAGE = 'Usage';
 const DASHBOARD = 'Dashboard';
 const FEEDBACK_HEADERS = ['Date', 'Type', 'Message', 'Name', 'Email', 'Page', 'Lang', 'Visitor', 'Your reply', 'Replied at', 'Notes'];
-const USAGE_HEADERS = ['Date', 'Visitor', 'New visitor', 'Page', 'Lang', 'Seconds', 'Buttons pressed', 'Came from', 'Mobile', 'Visit', 'Country', 'City', 'Time zone'];
+const USAGE_HEADERS = ['Date', 'Visitor', 'New visitor', 'Page', 'Lang', 'Seconds', 'Buttons pressed', 'Came from', 'Mobile', 'Visit', 'Country', 'City', 'Time zone', 'Details'];
 const TOOLS = 'Tools';
 const COUNTRIES = 'Countries';
 const REPEAT = 'Repeat visitors';
+const P2W = 'PDF to Word';
 // Countries worth reaching (big English and Arabic audiences): the Countries tab lists those with no visitors yet.
 const KEY_COUNTRIES = ['United States', 'United Kingdom', 'Canada', 'Australia', 'India', 'Pakistan', 'Philippines', 'Nigeria',
   'South Africa', 'Kenya', 'Malaysia', 'Singapore', 'Ireland', 'New Zealand', 'Germany', 'France', 'Brazil', 'Indonesia',
@@ -29,7 +30,7 @@ const COL = { email: 5, name: 4, message: 3, lang: 7, reply: 9, repliedAt: 10, n
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Feedback')
     .addItem('Send replies', 'sendReplies')
-    .addItem('Refresh reports (Tools, Countries, Repeat visitors)', 'refreshReports')
+    .addItem('Refresh reports (Tools, Countries, Repeat visitors, PDF to Word)', 'refreshReports')
     .addSeparator()
     .addItem('Set up sheets', 'setup')
     .addToUi();
@@ -112,7 +113,8 @@ function doPost(e) {
       // lost). The same visit id updates its row (seconds and buttons) instead of adding a new visit.
       const visit = clip(data.visit, 20).replace(/[^\w]/g, '');
       const place = [clip(data.country, 60), clip(data.city, 60), clip(data.tz, 40)].map(safe);
-      if (us.getRange(1, 13).getValue() === '') {
+      const details = safe(clip(data.details, 900));
+      if (us.getRange(1, 14).getValue() === '') {
         us.getRange(1, 1, 1, USAGE_HEADERS.length).setValues([USAGE_HEADERS]).setFontWeight('bold');
       }
       if (visit) {
@@ -124,6 +126,7 @@ function doPost(e) {
             if (ids[i][0] === visit) {
               const row = last - n + 1 + i;
               us.getRange(row, 6, 1, 2).setValues([[seconds, safe(buttons)]]);
+              if (details) us.getRange(row, 14).setValue(details);
               // The country often arrives with the second send (the location lookup takes a moment).
               if (place[0] && us.getRange(row, 11).getValue() === '') us.getRange(row, 11, 1, 3).setValues([place]);
               return ContentService.createTextOutput('ok');
@@ -133,7 +136,7 @@ function doPost(e) {
       }
       us.appendRow([new Date(), clip(data.visitor, 20), data.isNew ? 'yes' : 'no',
         name, clip(data.lang, 5), seconds, buttons,
-        clip(data.referrer, 100), data.mobile ? 'yes' : 'no', visit].map(safe).concat(place));
+        clip(data.referrer, 100), data.mobile ? 'yes' : 'no', visit].map(safe).concat(place, [details]));
       reportsTrigger();
     }
   } finally {
@@ -259,7 +262,7 @@ function refreshReports() {
   const ss = SpreadsheetApp.getActive();
   const us = ss.getSheetByName(USAGE);
   if (!us || us.getLastRow() < 2) return;
-  const rows = us.getRange(2, 1, us.getLastRow() - 1, Math.max(13, us.getLastColumn())).getValues();
+  const rows = us.getRange(2, 1, us.getLastRow() - 1, Math.max(14, us.getLastColumn())).getValues();
   const tz = ss.getSpreadsheetTimeZone();
   const day = (d) => Utilities.formatDate(d, tz, 'yyyy-MM-dd');
   const since30 = Date.now() - 30 * 86400000;
@@ -365,6 +368,81 @@ function refreshReports() {
       ['Visitor number', 'Days visited', 'Page views', 'Tools opened (✓ finished a job, ×n times)', 'Country', 'City', 'First visit', 'Last visit', 'First came from'], repeatRows,
       'Visitor number = a random number kept in that browser. Another browser or phone, or cleared data, counts as a new visitor.'],
   ]);
+
+  pdfToWordReport(ss, rows, stamp, fmt);
+}
+
+/**
+ * "PDF to Word": every run that went wrong, with what happened and the likely reason, worked out from what the
+ * visitor did (left while waiting, converted the same file again, never downloaded, pressed No) and from the
+ * counts the tool sends about the document. Nobody is asked anything.
+ */
+function pdfToWordReport(ss, rows, stamp, fmt) {
+  const since = Date.now() - 30 * 86400000;
+  const C = { runs: 0, done: 0, down: 0, bad: 0 };
+  const kinds = {}; const causes = {}; const list = [];
+  for (const r of rows) {
+    if (!(r[0] instanceof Date) || r[0].getTime() < since || /^test/.test(String(r[1]))) continue;
+    if (String(r[3] || '').replace(/^[a-z]{2}\//, '') !== 'pdf-to-word') continue;
+    const keys = String(r[6] || '').split(/\s+/).map((t) => t.split(':').pop().replace(/^pdf2word-/, ''));
+    if (keys.indexOf('run') < 0) continue;
+    C.runs++;
+    const done = keys.indexOf('done') >= 0; const down = keys.some((k) => k === 'download' || k === 'save-folder');
+    if (done) C.done++;
+    if (down) C.down++;
+    const { what, why } = explainRun(keys, String(r[13] || ''), done, down, Number(r[5]) || 0);
+    if (!what.length) continue;
+    C.bad++;
+    what.forEach((w) => { const k = w.replace(/ \(.*/, ''); kinds[k] = (kinds[k] || 0) + 1; });
+    why.forEach((w) => { causes[w] = (causes[w] || 0) + 1; });
+    list.push([r[0], what.join(' + '), why.join(', ') || 'not known (old visit, no details)', String(r[10] || ''), r[8] === 'yes' ? 'phone' : 'computer', Number(r[5]) || 0, String(r[4] || ''), String(r[1] || ''), String(r[13] || keys.filter((k) => /-/.test(k)).join(' ')).slice(0, 400)]);
+  }
+  list.sort((a, b) => b[0] - a[0]);
+  list.forEach((x) => { x[0] = fmt(x[0]); });
+  const table = (o) => Object.keys(o).sort((a, b) => o[b] - o[a]).map((k) => [k, o[k], C.runs ? Math.round(100 * o[k] / C.runs) + '%' : '']);
+  writeTab(ss, P2W, stamp, [
+    ['PDF to Word, last 30 days', ['What', 'Visits', 'Of visits that ran it'], table({ 'Ran the tool': C.runs, 'Finished': C.done, 'Downloaded': C.down, 'Had a problem': C.bad }), ''],
+    ['What went wrong', ['Problem', 'Visits', 'Of visits that ran it'], table(kinds), ''],
+    ['Likely reasons', ['Reason', 'Visits', 'Of visits that ran it'], table(causes), 'Worked out from counts about the document, not from asking the visitor.'],
+    ['Each problem visit', ['When', 'What happened', 'Likely reason', 'Country', 'Device', 'Seconds on page', 'Page language', 'Visitor', 'Details'], list.slice(0, 300), ''],
+  ]);
+}
+
+/** One visit that ran PDF to Word → what went wrong and the likely reasons. */
+function explainRun(keys, details, done, down, seconds) {
+  const what = []; const why = [];
+  const has = (re) => keys.some((k) => re.test(k));
+  const num = (name) => { const m = details.match(new RegExp('(?:^|\\s)' + name + '=(\\d+)')); return m ? Number(m[1]) : null; };
+  const word = (w) => new RegExp('(^|\\s)' + w + '(\\s|$)').test(details);
+  const errs = keys.filter((k) => /^error-/.test(k));
+  if (has(/^rate-down$/)) what.push('Pressed No');
+  if (errs.length) what.push('Error (' + errs[errs.length - 1].slice(6, 46) + ')');
+  if (has(/^(stop|stopped)$/)) what.push('Pressed Stop');
+  const wait = details.match(/waiting=(\d+)%-after-(\d+)s/);
+  if (wait) what.push('Left while waiting (at ' + wait[1] + '% after ' + wait[2] + ' s)');
+  else if (!done && !errs.length && !has(/^stop/)) what.push('Left while waiting (after ' + seconds + ' s)');
+  if (done && !down) what.push('Finished but not downloaded');
+  if (num('same-file-again')) what.push('Converted the same file again');
+  const changed = details.match(/changed=(\S+)/);
+  if (changed) why.push('looked for other settings: ' + changed[1]);
+  if (!what.length) return { what, why };
+  if (errs.some((k) => /malloc|memory|createimagedata|attempting-to-read|unexpected-end-of-json/.test(k)) || num('lowmemory')) why.push('device ran out of memory');
+  if (errs.some((k) => /password/.test(k))) why.push('file has a password');
+  const per = num('s/page');
+  if ((per != null && per >= 12) || has(/^sec-per-scan-(15-30|over30)$/) || ((wait || !done) && seconds > 60)) why.push('slow: scanned pages take long on this device');
+  const sure = num('sure');
+  if (sure != null && sure < 75) why.push('scan is hard to read (' + (sure < 60 ? 'very low' : 'low') + ' certainty)');
+  const ticked = (details.match(/ticked=(\S+)/) || [])[1] || '';
+  if (ticked && /text=arabic/.test(details) && ticked.indexOf('ara') < 0) why.push('Arabic was not ticked');
+  if (num('lostpages')) why.push('some pages could not be read');
+  if (word('text=none') || num('empty')) why.push('pages with nothing to read');
+  if (num('broken') || num('reread') || has(/^reread-/)) why.push('text inside the PDF is damaged');
+  if (num('widetables')) why.push('very wide table');
+  else if (num('tables') || num('loose') || has(/^scan-tables-/)) why.push('has tables');
+  if (num('cols')) why.push('page in columns');
+  if (num('pics')) why.push('has pictures');
+  if (num('big')) why.push('drawing or very large page');
+  return { what, why };
 }
 
 /** Writes one tab: a stamp line, then blocks side by side (title, note, header, rows). */

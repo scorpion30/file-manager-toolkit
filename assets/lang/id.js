@@ -1571,7 +1571,9 @@
    "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "Program CAD menulis setiap titik dari setiap garis dengan lima atau enam angka desimal, seperseratus ribu poin, sehingga satu lembar gambar bisa 30 MB atau lebih. Kompres PDF menyimpan dua desimal (Disarankan), yaitu 0,0035 mm di kertas, dan lembar gambar sering menyusut sekitar 80 persen tanpa perubahan yang terlihat.",
    "Reading the files…": "Membaca file…",
    "Reading the folder…": "Membaca folder…",
-   "Wait a moment: the files are still being read.": "Tunggu sebentar: file masih dibaca."
+   "Wait a moment: the files are still being read.": "Tunggu sebentar: file masih dibaca.",
+   "As in the PDF": "Seperti di PDF",
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Memori perangkat ini habis. Tutup tab lain, atau konversi lebih sedikit halaman sekaligus."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

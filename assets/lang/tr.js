@@ -1571,7 +1571,9 @@
    "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "CAD programları her çizginin her noktasını beş veya altı ondalıkla, yani bir noktanın yüz binde biri hassasiyetle yazar; bu yüzden tek bir pafta 30 MB veya daha büyük olabilir. PDF Sıkıştır iki ondalık bırakır (Önerilen), bu kâğıtta 0,0035 mm’dir ve pafta çoğu zaman görünür bir değişiklik olmadan yaklaşık yüzde 80 küçülür.",
    "Reading the files…": "Dosyalar okunuyor…",
    "Reading the folder…": "Klasör okunuyor…",
-   "Wait a moment: the files are still being read.": "Biraz bekleyin: dosyalar hâlâ okunuyor."
+   "Wait a moment: the files are still being read.": "Biraz bekleyin: dosyalar hâlâ okunuyor.",
+   "As in the PDF": "PDF'deki gibi",
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Bu cihazın belleği doldu. Diğer sekmeleri kapatın veya bir seferde daha az sayfa dönüştürün."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

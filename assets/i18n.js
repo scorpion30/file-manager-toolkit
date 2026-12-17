@@ -1686,6 +1686,8 @@
     'Convert to Word': 'حوّل إلى Word',
     'Read': 'القراءة',
     'Automatic': 'تلقائي', 'text or scan': 'نص أو ممسوح',
+    'As in the PDF': 'زي الـ PDF',
+    'This device ran out of memory. Close other tabs, or convert fewer pages at a time.': 'ذاكرة الجهاز ما كفتش. اقفل التابات التانية، أو حوّل صفحات أقل في المرة.',
     'Read every page': 'اقرا كل الصفحات', 'scanned': 'ممسوح',
     'Text only': 'النص بس', 'fast': 'سريع',
     'Start each PDF page on a new Word page': 'كل صفحة PDF تبدأ في صفحة Word جديدة',

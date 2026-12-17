@@ -177,6 +177,24 @@
     let busy = false;
 
     const log = (k) => FM.log(o.key + '-' + k);
+    // What happened to the last run, for the usage sheet: still waiting (and how far it got), finished but not
+    // downloaded, converted again, options changed. Only counts and option names: never a file's name or words.
+    let told = false;
+    const story = { runs: 0, again: 0, pct: 0, from: 0, state: '', files: '', opts: {}, changed: new Set() };
+    const optionsNow = () => {
+      const v = {};
+      if (els.opts) for (const x of els.opts.querySelectorAll('input, select')) { const k = x.name || x.id; if (!k || x.type === 'text' || x.type === 'password') continue; v[k] = (v[k] || '') + (x.type === 'radio' || x.type === 'checkbox' ? (x.checked ? x.value + ',' : '') : x.value); }
+      return v;
+    };
+    window.FMstate = () => {
+      if (!story.runs) return '';
+      const d = [busy ? `waiting=${story.pct}%-after-${Math.round((Date.now() - story.from) / 1000)}s` : story.state];
+      if (story.kind && (busy || story.state === 'failed')) d.push(story.kind);
+      if (story.again) d.push(`same-file-again=${story.again}`);
+      if (story.changed.size) d.push(`changed=${[...story.changed].join('+')}`);
+      d.push(`device=${FM.isPhone() ? 'phone' : 'computer'}/${navigator.hardwareConcurrency || '?'}cores${navigator.deviceMemory ? '/' + navigator.deviceMemory + 'gb' : ''}`);
+      return d.join(' ');
+    };
 
     // ----- loading files -----
     async function loadItem(it) {
@@ -477,10 +495,12 @@
     }
     const ui = {
       progress(done, total, text) {
-        $('kitBar').style.width = Math.round((100 * done) / Math.max(1, total)) + '%';
+        story.pct = Math.round((100 * done) / Math.max(1, total));
+        $('kitBar').style.width = story.pct + '%';
         if (text != null) $('kitBusyText').textContent = text;
       },
       yield: yieldUI,
+      kind: (text) => { story.kind = text; },
       safeName, baseOf, extOf,
     };
 
@@ -495,6 +515,13 @@
       }
       setBusy(true, o.busyTitle || 'Working…');
       log('run');
+      const files = good.map((x) => x.file.name + x.file.size).join('|'); const opts = optionsNow();
+      if (story.runs && files === story.files) {
+        if (story.state !== 'failed') story.again++;
+        for (const k of Object.keys(opts)) if (opts[k] !== story.opts[k]) story.changed.add(k);
+      }
+      Object.assign(story, { runs: story.runs + 1, files, opts, pct: 0, kind: '',  from: Date.now() });
+      told = false;
       const t0 = performance.now();
       try {
         const res = await o.run(good, ui);
@@ -502,17 +529,19 @@
         outputs.forEach((x) => { delete x.bytes; });
         if (!outputs.length) throw new Error(o.emptyMessage || 'Nothing was made. Check the options.');
         showDone(good, performance.now() - t0);
+        story.state = 'ready-not-downloaded';
         log('done');
       } catch (e) {
         console.error(e);
+        story.state = 'failed';
         setBusy(false);
         toast((e && e.message) || String(e), 'error');
         // Shows in the usage sheet as e.g. "pdf2word-error-password-protected", so failed runs can be counted.
         log('error-' + String((e && e.message) || e).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40));
       }
     });
-    // A visitor who leaves or switches tabs while a run is still working.
-    document.addEventListener('visibilitychange', () => { if (busy && document.visibilityState === 'hidden') log('hidden-busy'); }, { capture: true });
+    // A visitor who leaves or switches tabs while a run is still working (noted once per run).
+    document.addEventListener('visibilitychange', () => { if (busy && !told && document.visibilityState === 'hidden') { told = true; log('hidden-busy'); } }, { capture: true });
 
     // ----- result -----
     function showDone(good, ms) {
@@ -556,14 +585,14 @@
             FM.downloadBlob(zip, (o.zipName ? o.zipName(outputs) : o.key) + '.zip');
             b.disabled = false;
           }
-          log('download');
+          log('download'); story.state = 'downloaded';
         } else if (b.dataset.dl === 'folder') {
           const r = await saveToFolder(outputs);
           toast(`Saved ${r.n} file(s) into “${r.name}”.`, 'success');
-          log('save-folder');
+          log('save-folder'); story.state = 'downloaded';
         } else if (b.dataset.one != null) {
           const x = outputs[Number(b.dataset.one)];
-          FM.downloadBlob(x.blob, x.name);
+          FM.downloadBlob(x.blob, x.name); story.state = 'downloaded';
         } else if (b.dataset.next) {
           await putFiles(outputs.map((x) => ({ blob: x.blob, name: x.name, folder: x.folder || '' })));
           log('next-' + b.dataset.next.replace('.html', ''));

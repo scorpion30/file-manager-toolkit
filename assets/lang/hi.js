@@ -1571,7 +1571,9 @@
    "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "CAD प्रोग्राम हर लाइन के हर बिंदु को पाँच या छह दशमलव के साथ लिखते हैं, यानी पॉइंट का लाखवाँ हिस्सा, इसलिए एक ड्रॉइंग शीट 30 MB या उससे ज़्यादा हो सकती है। Compress PDF दो दशमलव रखता है (Recommended), जो कागज़ पर 0.0035 mm है, और शीट अक्सर बिना किसी दिखने वाले बदलाव के लगभग 80 प्रतिशत छोटी हो जाती है।",
    "Reading the files…": "फ़ाइलें पढ़ी जा रही हैं…",
    "Reading the folder…": "फ़ोल्डर पढ़ा जा रहा है…",
-   "Wait a moment: the files are still being read.": "थोड़ा रुकें: फ़ाइलें अभी पढ़ी जा रही हैं।"
+   "Wait a moment: the files are still being read.": "थोड़ा रुकें: फ़ाइलें अभी पढ़ी जा रही हैं।",
+   "As in the PDF": "जैसा PDF में है",
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "इस डिवाइस की मेमोरी कम पड़ गई। दूसरे टैब बंद करें, या एक बार में कम पेज बदलें।"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

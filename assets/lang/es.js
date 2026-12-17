@@ -1571,7 +1571,9 @@
    "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "Los programas CAD escriben cada punto de cada línea con cinco o seis decimales, una cienmilésima de punto, así que un solo plano puede pesar 30 MB o más. Comprimir PDF deja dos decimales (Recomendado), que son 0,0035 mm en el papel, y el plano suele reducirse alrededor de un 80 % sin cambios visibles.",
    "Reading the files…": "Leyendo los archivos…",
    "Reading the folder…": "Leyendo la carpeta…",
-   "Wait a moment: the files are still being read.": "Un momento: los archivos aún se están leyendo."
+   "Wait a moment: the files are still being read.": "Un momento: los archivos aún se están leyendo.",
+   "As in the PDF": "Como en el PDF",
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Este dispositivo se quedó sin memoria. Cierra otras pestañas o convierte menos páginas a la vez."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],

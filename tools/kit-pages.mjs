@@ -298,7 +298,7 @@ const PAGES = [
       opt('Accuracy', seg('dpi', [['200', 'Fast', '200 DPI'], ['300', 'Accurate', '300 DPI', true]]), ' id="dpiOpt"'),
       pagesField(),
       `<details class="more"><summary>More options</summary><div>
-        ${opt('Font', '<select id="font" aria-label="Font"><option>Arial</option><option>Calibri</option><option>Times New Roman</option><option>Tahoma</option><option>Simplified Arabic</option><option>Traditional Arabic</option></select>')}
+        ${opt('Font', '<select id="font" aria-label="Font"><option value="">As in the PDF</option><option>Arial</option><option>Calibri</option><option>Times New Roman</option><option>Tahoma</option><option>Simplified Arabic</option><option>Traditional Arabic</option></select>')}
         <label class="check"><input type="checkbox" id="pageBreaks" checked> Start each PDF page on a new Word page</label>
         <label class="check"><input type="checkbox" id="pictures" checked> Copy pictures and drawings</label>
       </div></details>`,

@@ -1571,7 +1571,9 @@
    "CAD programs write every point of every line with five or six decimals, a hundred-thousandth of a point, so one drawing sheet can be 30 MB or more. Compress PDF keeps two decimals (Recommended), which is 0.0035 mm on paper, and the sheet often shrinks by about 80 percent with no visible change.": "Les logiciels de CAO écrivent chaque point de chaque trait avec cinq ou six décimales, un cent-millième de point, si bien qu’un seul plan peut peser 30 Mo ou plus. Compresser PDF garde deux décimales (Recommandé), soit 0,0035 mm sur le papier, et le plan diminue souvent d’environ 80 % sans changement visible.",
    "Reading the files…": "Lecture des fichiers…",
    "Reading the folder…": "Lecture du dossier…",
-   "Wait a moment: the files are still being read.": "Un instant : les fichiers sont encore en cours de lecture."
+   "Wait a moment: the files are still being read.": "Un instant : les fichiers sont encore en cours de lecture.",
+   "As in the PDF": "Comme dans le PDF",
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Cet appareil n'a plus assez de mémoire. Fermez d'autres onglets ou convertissez moins de pages à la fois."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],
