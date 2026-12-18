@@ -1571,3 +1571,4 @@
 1570|Um momento: os arquivos ainda estão sendo lidos.
 1571|Como no PDF
 1572|Este dispositivo ficou sem memória. Feche outras abas ou converta menos páginas de cada vez.
+1573|=

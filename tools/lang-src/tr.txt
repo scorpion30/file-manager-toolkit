@@ -1571,3 +1571,4 @@
 1570|Biraz bekleyin: dosyalar hâlâ okunuyor.
 1571|PDF'deki gibi
 1572|Bu cihazın belleği doldu. Diğer sekmeleri kapatın veya bir seferde daha az sayfa dönüştürün.
+1573|=

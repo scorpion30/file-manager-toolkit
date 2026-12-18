@@ -1573,7 +1573,8 @@
    "Reading the folder…": "Membaca folder…",
    "Wait a moment: the files are still being read.": "Tunggu sebentar: file masih dibaca.",
    "As in the PDF": "Seperti di PDF",
-   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Memori perangkat ini habis. Tutup tab lain, atau konversi lebih sedikit halaman sekaligus."
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Memori perangkat ini habis. Tutup tab lain, atau konversi lebih sedikit halaman sekaligus.",
+   "250 DPI": "250 DPI"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],
@@ -1608,5 +1609,8 @@
     [/^(\d+) photo\(s\): the AI picks the main subject$/, "$1 foto: AI memilih subjek utama"],
     [/^(\d+) photo\(s\), cut out as you chose$/, "$1 foto, dipotong sesuai pilihan Anda"],
     [/^(\d+) photo\(s\) as you chose, (\d+) picked by the AI$/, "$1 foto sesuai pilihan Anda, $2 dipilih AI"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+)$/, "$1 · membaca halaman hasil scan $2 / $3"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+) · about (\d+) min left$/, "$1 · membaca halaman hasil scan $2 / $3 · sekitar $4 menit lagi"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+) · less than a minute left$/, "$1 · membaca halaman hasil scan $2 / $3 · kurang dari satu menit lagi"],
   ],
 };

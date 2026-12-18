@@ -74,6 +74,14 @@
           flush(); out.push({ t: chars[j].c + mk, x0: c.x0, x1: c.x1, c: chars[j] }); k = j; continue;
         }
       }
+      // اً drawn as one glyph: the mark and its alef, both with no width.
+      if (t === 'ً' && k + 1 < chars.length && chars[k + 1].c === 'ا' && thin(chars[k + 1]) && Math.abs(chars[k + 1].x0 - c.x0) < 0.4 && (!last || last.t.trim())) {
+        flush(); out.push({ t: 'اً', x0: c.x0, x1: c.x0, c: chars[k + 1] }); k++; continue;
+      }
+      // لاً drawn as one glyph comes as the mark, a wide alef and a lam with no width.
+      if (MARKS.test(t) && k + 2 < chars.length && /[اأإآ]/.test(chars[k + 1].c) && !thin(chars[k + 1]) && chars[k + 2].c === 'ل' && thin(chars[k + 2]) && chars[k + 2].x0 > chars[k + 1].x0 - 0.6 && chars[k + 2].x0 < chars[k + 1].x1 - 0.6) {
+        flush(); const a = chars[k + 1]; out.push({ t: 'ل' + a.c + t, x0: a.x0, x1: a.x1, c: a, lig: true }); k += 2; continue;
+      }
       if (MARKS.test(t)) {
         const near = wait[wait.length - 1] || last;
         if (near && !AR.test(near.t)) continue; // a vowel mark beside a number or a Latin letter is a stray
@@ -86,6 +94,8 @@
         let j = k + 1; if (j < chars.length && !chars[j].c.trim()) j++;
         const n = chars[j];
         if (!wait.length && n && thin(n) && AR.test(n.c) && !MARKS.test(n.c) && Math.abs(n.x0 - c.x0) > 0.5 && Math.abs(n.x0 - c.x0) < (c.size || 10) * 0.8) {
+          // The space MuPDF puts where the joined glyph starts is not a real one.
+          if (last && !last.t.trim() && Math.abs(last.x0 - Math.max(c.x0, n.x0)) < 0.3) out.pop();
           const two = n.x0 < c.x0 ? [n, c] : [c, n];
           out.push({ t: two[0].c + two[1].c, x0: two[0].x0, x1: two[1].x0, c }); k = j; continue;
         }
@@ -228,6 +238,7 @@
       let t = r.text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F‎‏‪-‮⁦-⁩]/g, '').replace(/\s+/g, ' ').replace(new RegExp(` (${MARKS.source})`, 'g'), '$1');
       const last = out[out.length - 1];
       if (!last || / $/.test(last.text)) t = t.replace(/^ /, '');
+      t = tanween(t);
       if (t) out.push({ ...r, text: t });
     }
     while (out.length) { const l = out[out.length - 1]; l.text = l.text.replace(/ $/, ''); if (l.text) break; out.pop(); }
@@ -245,6 +256,9 @@
     return runs;
   }
   const look = (r) => ({ bold: r.bold, italic: r.italic, color: r.color, under: r.under, sup: r.sup, own: r.own, fam: r.fam });
+  /** MuPDF drops the last alef of a line in words like جداً. The mark ً stands on a letter other than ة ء ى only when an
+   *  alef follows it, so the missing one is put back. */
+  const tanween = (t) => t.replace(/([بتثجحخدذرزسشصضطظعغفقكلمنهوي])ً(?![\u0600-\u06FF])/g, '$1اً');
   const runsText = (runs) => runs.map((r) => r.text).join('');
 
   /** Pages that have a real text layer: lines rebuilt letter by letter, so Arabic comes out in order.
@@ -256,7 +270,9 @@
     st.walk({
       beginLine(bbox) { cur = { bbox, chars: [], size: 0, bold: true }; },
       onChar(c, origin, font, size, quad, color) {
-        const x0 = Math.min(quad[0], quad[6]); const x1 = Math.max(quad[2], quad[4]);
+        // Slanted letters lean over their neighbours: their place is measured along the line they stand on.
+        const flat = Math.abs(quad[7] - quad[5]) < 0.01;
+        const x0 = flat ? Math.min(quad[4], quad[6]) : Math.min(quad[0], quad[6]); const x1 = flat ? Math.max(quad[4], quad[6]) : Math.max(quad[2], quad[4]);
         const name = (font && font.getName && font.getName()) || '';
         const bold = !!((font && font.isBold && font.isBold()) || /bold|black|heavy/i.test(name));
         const italic = !!((font && font.isItalic && font.isItalic()) || /italic|oblique/i.test(name));
@@ -284,13 +300,14 @@
     }
     // The same cut, with the two halves stored far from each other: one ends and the other starts with half a glyph.
     const half = (c) => c && thin(c) && AR.test(c.c) && !MARKS.test(c.c);
+    const lastOf = (l) => l.chars.filter((c) => !MARKS.test(c.c)).pop();
     for (const b of lines.slice()) {
       if (b.vert || !half(b.chars[0])) continue;
       const f = b.chars[0];
-      const a = lines.find((l) => { const e = l.chars[l.chars.length - 1]; return l !== b && !l.vert && half(e) && Math.abs(e.y - f.y) < f.size * 0.9 && Math.abs(e.x0 - f.x0) < f.size * 0.8; });
+      const a = lines.find((l) => { const e = lastOf(l); return l !== b && !l.vert && half(e) && Math.abs(e.y - f.y) < f.size * 0.9 && Math.abs(e.x0 - f.x0) < f.size * 0.8; });
       if (!a) continue;
       for (const c of b.chars) c.y += a.chars[0].y - f.y;
-      const e = a.chars.pop(); const [p, q] = e.x0 < f.x0 ? [e, f] : [f, e];
+      const e = lastOf(a); a.chars.splice(a.chars.indexOf(e), 1); const [p, q] = e.x0 < f.x0 ? [e, f] : [f, e];
       f.c = p.c + q.c; f.x0 = p.x0 - f.size * 0.3; f.x1 = q.x0 + f.size * 0.2;
       a.chars.push(...b.chars); a.bold = a.bold && b.bold;
       a.bbox = [Math.min(a.bbox[0], b.bbox[0]), a.bbox[1], Math.max(a.bbox[2], b.bbox[2]), a.bbox[3]];
@@ -300,6 +317,22 @@
     pageRtl = isRtl(lines.map((l) => l.chars.map((c) => c.c).join('')).join(' '));
     const grids = m ? findGrids(page, m) : [];
     const art = m ? pageArt(page, m) : { fills: [], rules: [], dots: [] };
+    if (art.tan) {
+      for (const ln of lines) {
+        const near = art.tan.filter((q) => Math.abs(q.y - ln.chars[0].y) < ln.size * 0.5);
+        // A mark left behind at another word.
+        ln.chars = ln.chars.filter((c, k) => c.c !== 'ً' || !thin(c) || (k === ln.chars.length - 1 && k > 0 ? Math.abs(ln.chars[k - 1].x0 - c.x0) < ln.size * 1.2 && !near.length : !near.length) || (ln.chars[k + 1] && /[اء]/.test(ln.chars[k + 1].c) && Math.abs(ln.chars[k + 1].x0 - c.x0) < 0.4) || near.some((q) => Math.abs(q.x - c.x0) < ln.size));
+        for (const q of near) {
+          if (q.alef == null || ln.chars.some((c) => /[اﺍﺎ]/.test(c.c) && Math.abs(c.x0 - q.alef) < ln.size * 0.15)) continue;
+          const k = ln.chars.findIndex((c) => AR.test(c.c) && !MARKS.test(c.c) && c.x0 > q.alef && c.x0 - q.alef < ln.size * 0.6);
+          if (k < 0) continue;
+          const c = ln.chars[k];
+          if (ln.chars[k + 1] && ln.chars[k + 1].c === 'ً') ln.chars.splice(k + 1, 1);
+          ln.chars.splice(k + 1, 0, { ...c, c: 'ا', x0: q.alef, x1: c.x0 }, { ...c, c: 'ً', x0: q.alef, x1: q.alef });
+        }
+      }
+      for (let k = lines.length - 1; k >= 0; k--) if (!lines[k].chars.length) lines.splice(k, 1);
+    }
     // On a scan with a hidden OCR layer, sizes and places are rough and text that lines up is usually stamps
     // and specks, not a table.
     const scan = !!m && imageCover(page, m) > 0.6 && page.__hiddenText;
@@ -365,11 +398,19 @@
 
   /** Coloured boxes (title bars, table headers) and drawn lines (underlines, rules under headings). */
   function pageArt(page, m) {
-    const fills = []; const rules = []; const dots = [];
+    const fills = []; const rules = []; const dots = []; const tan = [];
     const pb = page.getBounds();
     const pw = pb[2] - pb[0];
     try {
       const dev = new m.Device({
+        // Where each ً followed by an alef is drawn: the text layer loses that alef at the end of a line.
+        fillText(text, ctm) {
+          let mark = null;
+          text.walk({ showGlyph(font, trm, gid, uni) {
+            const x = trm[4] * ctm[0] + trm[5] * ctm[2] + ctm[4]; const y = trm[4] * ctm[1] + trm[5] * ctm[3] + ctm[5];
+            if (uni === 0x64B) { mark = { x, y }; tan.push(mark); } else { if (mark && /[اﺍﺎ]/.test(String.fromCodePoint(Math.max(32, uni)))) mark.alef = x; mark = null; }
+          } });
+        },
         fillPath(path, evenOdd, ctm, cs, color, alpha) {
           const [x0, y0, x1, y1] = path.getBounds(null, ctm);
           const hex = hexOf(color, true);
@@ -385,7 +426,7 @@
       page.run(dev, m.Matrix.identity);
       dev.close();
     } catch { return { fills: [], rules: [], dots: [] }; }
-    return { fills, dots, rules: rules.filter((r) => r.x1 - r.x0 <= pw && r.color !== 'FFFFFF') };
+    return { fills, dots, tan, rules: rules.filter((r) => r.x1 - r.x0 <= pw && r.color !== 'FFFFFF') };
   }
   /** The colour drawn behind a place on the page ('' for white). The last box drawn is on top. */
   function fillAt(fills, x0, y0, x1, y1) {
@@ -1241,13 +1282,20 @@
       workers[key] = (async () => {
         if (!slot) ui.progress(0, 1, 'Loading the reading engine and language files (first time only)…');
         const Tesseract = await FM.tesseract();
-        const w = await Tesseract.createWorker(lang, 1);
+        // The small language files read as well as the big ones in our tests and take a third less time.
+        let w;
+        try { w = await Tesseract.createWorker(lang, 1, { langPath: 'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0', gzip: false, cachePath: 'fast' }); } catch { w = await Tesseract.createWorker(lang, 1); }
         if (psm) await w.setParameters({ tessedit_pageseg_mode: psm });
         return w;
       })();
       workers[key].catch(() => { delete workers[key]; });
     }
     return workers[key];
+  }
+  /** Closes one engine (a page language no longer needed). */
+  async function closeWorker(lang, slot) {
+    const key = lang + '#' + slot; const w = workers[key];
+    if (w) { delete workers[key]; try { await (await w).terminate(); } catch { /* already gone */ } }
   }
   /** Closes every reading engine and gives its memory back. */
   async function closeWorkers() {
@@ -1259,8 +1307,9 @@
     const cores = navigator.hardwareConcurrency || 2;
     const mem = navigator.deviceMemory || 4;
     const phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
-    if (phone || mem <= 2) return 1;
-    return Math.max(1, Math.min(4, Math.floor(cores / 2), Math.floor(mem / 2)));
+    if (phone) return cores >= 8 && mem >= 6 ? 2 : 1;
+    if (mem <= 2) return 1;
+    return Math.max(1, Math.min(cores >= 12 ? 6 : 4, cores - 1, Math.floor(mem / 1.3)));
   }
 
   /** Scanned pages: lines from Tesseract, grouped into paragraphs. Sizes are in points.
@@ -1270,7 +1319,7 @@
    *  to full black, and removes lone specks. Returns a PNG of the cleaned page. */
   async function cleanScan(pix, dpi = 300) {
     const { g, w, h } = pixGray(pix);
-    return grayPNG(cleanGray(g, w, h, dpi), w, h);
+    return grayImage(cleanGray(g, w, h, dpi), w, h);
   }
 
   function cleanGray(g, w, h, dpi = 300) {
@@ -1314,6 +1363,8 @@
     for (let i = 0; i < g.length; i++) g[i] = (g[i] - low) * k;
     // 4. Specks: dark blobs much smaller than an Arabic dot or a full stop (about 3 x 3 px at 300 DPI).
     // They would otherwise be read as dots, turning ر into ز or adding junk letters.
+    // A small blob close to letters may be one of their dots (ب ت ث), so only lone ones go; a pixel or two always goes.
+    const tiny = Math.max(1, Math.round(2 * (dpi / 200) ** 2)); const near = Math.round(dpi * 0.045);
     const minArea = Math.max(4, Math.round(15 * (dpi / 300) ** 2));
     const seen = new Uint8Array(w * h);
     const stack = new Int32Array(minArea * 8 + 16);
@@ -1332,7 +1383,13 @@
           if (!seen[q] && g[q] < 140 && top < stack.length) { seen[q] = 1; stack[top++] = q; }
         }
       }
-      if (count <= minArea && !top) for (const p of blob) g[p] = 255;
+      if (count > minArea || top) continue;
+      if (count > tiny) {
+        const x = blob[0] % w; const y = (blob[0] - x) / w; let ink = -count;
+        for (let yy = Math.max(0, y - near); yy <= Math.min(h - 1, y + near) && ink < minArea; yy++) for (let xx = Math.max(0, x - near); xx <= Math.min(w - 1, x + near); xx++) if (g[yy * w + xx] < 140) ink++;
+        if (ink >= minArea) continue;
+      }
+      for (const p of blob) g[p] = 255;
     }
     return g;
   }
@@ -1348,15 +1405,12 @@
     return { g, w, h };
   }
 
-  function grayCanvas(g, w, h) {
-    const c = new OffscreenCanvas(w, h);
-    const cx = c.getContext('2d');
-    const img = cx.createImageData(w, h);
-    for (let i = 0, j = 0; i < g.length; i++, j += 4) { img.data[j] = img.data[j + 1] = img.data[j + 2] = g[i]; img.data[j + 3] = 255; }
-    cx.putImageData(img, 0, 0);
-    return c;
+  /** A grey picture for the reading engine, written as plain bytes (PGM). Making a PNG instead took longer than some
+   *  reads, and the browser slows that to about a second per picture when the visitor looks at another tab. */
+  function grayImage(g, w, h) {
+    const head = new TextEncoder().encode(`P5\n${w} ${h}\n255\n`);
+    return new Blob([head, g]);
   }
-  const grayPNG = (g, w, h) => grayCanvas(g, w, h).convertToBlob({ type: 'image/png' });
 
   /** How many degrees the page was turned when it was scanned or photographed (lines of text and table
    *  rules are sharpest when the page is straight). 0 when there is too little or too much ink to tell. */
@@ -1382,14 +1436,22 @@
   }
 
   function rotateGray(g, w, h, deg) {
-    const src = grayCanvas(g, w, h);
-    const c = new OffscreenCanvas(w, h);
-    const cx = c.getContext('2d');
-    cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
-    cx.translate(w / 2, h / 2); cx.rotate((-deg * Math.PI) / 180); cx.drawImage(src, -w / 2, -h / 2);
-    const d = cx.getImageData(0, 0, w, h).data;
-    const out = new Uint8ClampedArray(w * h);
-    for (let i = 0; i < out.length; i++) out[i] = d[i * 4];
+    const out = new Uint8ClampedArray(w * h).fill(255);
+    const a = (deg * Math.PI) / 180; const F = 65536;
+    const co = Math.round(Math.cos(a) * F); const si = Math.round(Math.sin(a) * F);
+    const cx = w / 2; const cy = h / 2;
+    for (let y = 0; y < h; y++) {
+      // Where this row starts on the crooked page; every step to the right moves by (co, si).
+      let sx = Math.round((cx - (cx * co) / F - ((y - cy) * si) / F) * F); let sy = Math.round((cy - (cx * si) / F + ((y - cy) * co) / F) * F);
+      for (let x = 0, o = y * w; x < w; x++, o++, sx += co, sy += si) {
+        const ix = Math.floor(sx / F); const iy = Math.floor(sy / F);
+        if (ix < 0 || iy < 0 || ix >= w - 1 || iy >= h - 1) continue;
+        const k = iy * w + ix; const p = g[k]; const q = g[k + 1]; const r = g[k + w]; const t = g[k + w + 1];
+        if (p === 255 && q === 255 && r === 255 && t === 255) continue;
+        const fx = (sx - ix * F) / F; const fy = (sy - iy * F) / F;
+        out[o] = (p * (1 - fx) + q * fx) * (1 - fy) + (r * (1 - fx) + t * fx) * fy;
+      }
+    }
     return out;
   }
 
@@ -1586,11 +1648,11 @@
           const P = 12; const cw = x1 - x0 + 1 + 2 * P; const ch = y1 - y0 + 1 + 2 * P;
           const cg = new Uint8ClampedArray(cw * ch).fill(255);
           for (let y = y0; y <= y1; y++) cg.set(g.subarray(y * W + x0, y * W + x1 + 1), (y - y0 + P) * cw + P);
-          const img = await grayPNG(cg, cw, ch);
+          const img = await grayImage(cg, cw, ch);
           const tidy = (r) => ({ text: clean((r.data.text || '').replace(/\s+/g, ' ')).replace(/^[|\[\]_~]+|[|\[\]_~]+$/g, '').trim(), conf: r.data.confidence || 0 });
-          let best = tidy(await (await getWorker(lang, ctx.ui, '6')).recognize(img));
+          let best = tidy(await (await getWorker(lang, ctx.ui, '6', ctx.slot)).recognize(img));
           if (arTable && /[A-Za-z]/.test(best.text)) {
-            const ar = tidy(await (await getWorker('ara', ctx.ui, '6')).recognize(img));
+            const ar = tidy(await (await getWorker('ara', ctx.ui, '6', ctx.slot)).recognize(img));
             if (ar.text && ar.conf >= best.conf - 10) best = ar;
           }
           const old = ws.map((x) => x.text).join(' ');
@@ -1772,7 +1834,7 @@
     let grids = ctx.tables === false ? [] : findGrid(g, W, H, dpi);
     const hrules = grids.hrules || [];
     for (const t of grids) eraseGrid(g, W, t);
-    const png = await grayPNG(g, W, H);
+    const png = await grayImage(g, W, H);
     // rotateAuto straightens what is still crooked (not when tables were found: their cells need these exact positions).
     const { data } = await w.recognize(png, { rotateAuto: !deg && !grids.length }, { text: true, blocks: true });
     if (grids.some((t) => t.open)) {
@@ -1782,7 +1844,6 @@
     }
     const px2pt = 72 / dpi;
     const recheck = lang.includes('ara') && lang !== 'ara';
-    let bmp = null;
     let recs = [];
     let pi = 0;
     for (const b of data.blocks || []) {
@@ -1802,15 +1863,14 @@
           if (recheck && isRtl(lineText)) {
             for (const wd of words) {
               if (!/[A-Za-z]/.test(wd.text) || wd.conf >= 75 || /@|\d/.test(wd.text)) continue;
-              if (!bmp) bmp = await createImageBitmap(png);
               const pad = Math.round((l.bbox.y1 - l.bbox.y0) * 0.25);
-              const x = Math.max(0, wd.bbox.x0 - pad); const y = Math.max(0, l.bbox.y0 - pad);
-              const cw = Math.min(bmp.width - x, wd.bbox.x1 - wd.bbox.x0 + 2 * pad); const ch = Math.min(bmp.height - y, l.bbox.y1 - l.bbox.y0 + 2 * pad);
-              const c = new OffscreenCanvas(cw, ch);
-              const g2 = c.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, cw, ch);
-              g2.drawImage(bmp, x, y, cw, ch, 0, 0, cw, ch);
-              const aw = await getWorker('ara', ctx.ui, '7');
-              const r = await aw.recognize(await c.convertToBlob({ type: 'image/png' }));
+              const x0 = Math.max(0, wd.bbox.x0 - pad); const y0 = Math.max(0, l.bbox.y0 - pad);
+              const cw = Math.min(W, wd.bbox.x1 + pad) - x0; const ch = Math.min(H, l.bbox.y1 + pad) - y0;
+              if (cw < 3 || ch < 3) continue;
+              const cg = new Uint8ClampedArray(cw * ch);
+              for (let y = 0; y < ch; y++) cg.set(g.subarray((y0 + y) * W + x0, (y0 + y) * W + x0 + cw), y * cw);
+              const aw = await getWorker('ara', ctx.ui, '7', ctx.slot);
+              const r = await aw.recognize(grayImage(cg, cw, ch));
               const t = clean(r.data.text || '');
               wd.text = t && isRtl(t) ? t : '';
               wd.reread = true;
@@ -1829,7 +1889,6 @@
         }
       }
     }
-    if (bmp) bmp.close();
     // Spots Tesseract could not make out (text beside a logo, under a stamp, white on a dark box) are read
     // again on their own, as one block. What is still unclear after that is left out.
     if (ctx.layout !== false) recs = await rereadWeak(recs, g, W, H, lang, ctx, () => ++pi);
@@ -1907,7 +1966,8 @@
     const paras = groupLines(rest, 0.35, bounds).concat(items);
     // How sure the reading engine was, on average: low means a bad scan, handwriting or the wrong language.
     const cf = []; for (const b of data.blocks || []) for (const q of b.paragraphs || []) for (const l of q.lines || []) for (const x of l.words || []) if (/[\p{L}\p{N}]/u.test(x.text)) cf.push(x.confidence);
-    return { paras, conf: cf.length ? cf.reduce((a, b) => a + b, 0) / cf.length : 0, words: paras.reduce((s, p) => s + (p.text ? p.text.split(/\s+/).length : 0), 0) };
+    const all = recs.map(recText).join('');
+    return { paras, latin: (all.match(/[A-Za-zÀ-ɏ]/g) || []).length, arabic: (all.match(/[؀-ۿ]/g) || []).length, conf: cf.length ? cf.reduce((a, b) => a + b, 0) / cf.length : 0, words: paras.reduce((s, p) => s + (p.text ? p.text.split(/\s+/).length : 0), 0) };
   }
 
   /** Pieces of one line that ended up in no table go back together as the line they came from
@@ -1992,8 +2052,8 @@
       for (const v of cg) sum += v;
       // White letters on a dark box: turned round to dark on white.
       if (sum / cg.length < 120) for (let i = 0; i < cg.length; i++) cg[i] = 255 - cg[i];
-      const img = await grayPNG(cg, cw, ch);
-      const res = await (await getWorker(lang, ctx.ui, '6')).recognize(img, {}, { text: true, blocks: true });
+      const img = await grayImage(cg, cw, ch);
+      const res = await (await getWorker(lang, ctx.ui, '6', ctx.slot)).recognize(img, {}, { text: true, blocks: true });
       const inStrong = (x) => { const cx = (x.bbox.x0 + x.bbox.x1) / 2; const cy = (x.bbox.y0 + x.bbox.y1) / 2; return strong.some((r) => cx > r.bb.x0 && cx < r.bb.x1 && cy > r.bb.y0 && cy < r.bb.y1); };
       for (const b of res.data.blocks || []) {
         for (const p of b.paragraphs || []) {
@@ -2065,6 +2125,8 @@
   const shdXml = (fill) => (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : '');
 
   const tw = (pt) => Math.round(pt * 20);
+  // The unseen mark at the end of a paragraph (and its bullet) has a size too; left at 12 pt it makes small print taller.
+  const markSize = (half) => `<w:rPr><w:sz w:val="${half}"/><w:szCs w:val="${half}"/></w:rPr>`;
   function paraXml(p, size, font) {
     const rtl = p.rtl != null ? p.rtl : isRtl(p.text);
     const half = Math.round(size.pt * 2);
@@ -2089,7 +2151,7 @@
       + shdXml(p.fill)
       + (rtl ? '<w:bidi/>' : '')
       + `<w:spacing w:after="${size.heading ? 160 : bullet || item ? 60 : 120}" w:line="276" w:lineRule="auto"/>`
-      + ind + (jc ? `<w:jc w:val="${jc}"/>` : '') + '</w:pPr>';
+      + ind + (jc ? `<w:jc w:val="${jc}"/>` : '') + markSize(half) + '</w:pPr>';
     return `<w:p>${pPr}${runsXml(p, rtl, half, font, !!p.bold)}</w:p>`;
   }
 
@@ -2110,7 +2172,7 @@
     const pPr = '<w:pPr>' + (size.heading ? '<w:keepNext/>' : '') + (bullet ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : '')
       + bdr + shdXml(p.fill) + tabs + (rtl ? '<w:bidi/>' : '')
       + `<w:spacing w:before="${tw(Math.max(0, (p.gap || 0) - (line > 240 ? p.step - p.size * 1.17 : 0)))}" w:after="0" w:line="${line}" w:lineRule="auto"/>`
-      + (ind.length ? `<w:ind ${ind.join(' ')}/>` : '') + (jc ? `<w:jc w:val="${jc}"/>` : '') + '</w:pPr>';
+      + (ind.length ? `<w:ind ${ind.join(' ')}/>` : '') + (jc ? `<w:jc w:val="${jc}"/>` : '') + markSize(half) + '</w:pPr>';
     return `<w:p>${pPr}${runsXml(p, rtl, half, font, !!p.bold)}</w:p>`;
   }
   /** The empty space above each piece of a typed page, as it is in the PDF. */
@@ -2158,7 +2220,7 @@
       const tcPr = `<w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${cell.span > 1 ? `<w:gridSpan w:val="${cell.span}"/>` : ''}${shdXml(cell.fill || fill)}${cell.vert ? '<w:textDirection w:val="btLr"/>' : ''}${cell.middle ? '<w:vAlign w:val="center"/>' : ''}</w:tcPr>`;
       // A block of several paragraphs (side-by-side blocks) keeps its own paragraphs, sizes and alignment.
       if (cell.paras) return `<w:tc>${tcPr}${(t.real ? withGaps(cell.paras, t.y).map((q) => based(q, cell.x0, cell.x1)) : cell.paras).map((q) => paraXml(q, sz ? sz(q.size, q.real) : { pt: 12, heading: false }, font)).join('') || '<w:p/>'}</w:tc>`;
-      return `<w:tc>${tcPr}<w:p><w:pPr>${rtl ? '<w:bidi/>' : ''}<w:spacing w:before="${t.real ? 0 : 20}" w:after="${t.real ? 0 : 20}"${t.real ? ' w:line="240" w:lineRule="auto"' : ''}/>${jc}${t.real ? `<w:rPr><w:sz w:val="${cell.text ? half : 8}"/></w:rPr>` : ''}</w:pPr>${cell.text ? runsXml(t.real ? { ...cell, real: true } : cell, rtl, half, font, !!cell.bold) : ''}</w:p></w:tc>`;
+      return `<w:tc>${tcPr}<w:p><w:pPr>${rtl ? '<w:bidi/>' : ''}<w:spacing w:before="${t.real ? 0 : 20}" w:after="${t.real ? 0 : 20}"${t.real ? ' w:line="240" w:lineRule="auto"' : ''}/>${jc}${markSize(cell.text ? half : t.real ? 8 : 20)}</w:pPr>${cell.text ? runsXml(t.real ? { ...cell, real: true } : cell, rtl, half, font, !!cell.bold) : ''}</w:p></w:tc>`;
     };
     const trs = rows.map((row, r) => {
       let c0 = 0;
@@ -2167,6 +2229,101 @@
     }).join('');
     const pad = t.side ? 0 : t.real ? 30 : 80;
     return `<w:tbl><w:tblPr>${t.rtl ? '<w:bidiVisual/>' : ''}<w:tblW w:w="${t.real ? TOTAL : 0}" w:type="${t.real ? 'dxa' : 'auto'}"/>${t.real ? `<w:tblInd w:w="${tw(Math.max(0, t.inset || 0))}" w:type="dxa"/>` : ''}<w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${pad}" w:type="dxa"/><w:right w:w="${pad}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${trs}</w:tbl>${t.real ? spacer(1) : '<w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>'}`;
+  }
+
+  // ---- One PDF page = one Word page. Word's letters and lines run a little larger than the PDF's, so a full page used
+  // to spill a few lines onto a second one. The height of each page is worked out here the way Word lays it out, and a
+  // page that is too long gets tighter gaps first, then slightly smaller letters.
+  const LINE = { Arial: 1.15, Calibri: 1.221, 'Times New Roman': 1.15, Tahoma: 1.207, Georgia: 1.137, Cambria: 1.172, Verdana: 1.215, 'Courier New': 1.133, 'Segoe UI': 1.33 };
+  let pen = null; const wide = new Map();
+  /** Width of a word at 100 pt. */
+  function wordWidth(word, font, bold) {
+    const key = font + (bold ? '!' : '|') + word;
+    let w = wide.get(key);
+    if (w == null) {
+      if (!pen) pen = new OffscreenCanvas(8, 8).getContext('2d');
+      pen.font = `${bold ? 'bold ' : ''}100px "${font}", Arial`;
+      w = pen.measureText(word).width;
+      if (wide.size > 60000) wide.clear();
+      wide.set(key, w);
+    }
+    return w;
+  }
+  const kids = (el, name) => [...el.children].filter((c) => c.localName === name);
+  const kid = (el, name) => el && [...el.children].find((c) => c.localName === name);
+  const num = (el, name) => Number((el && el.getAttribute('w:' + name)) || 0);
+  function paraHeight(p, room) {
+    const pPr = kid(p, 'pPr'); const sp = kid(pPr, 'spacing'); const ind = kid(pPr, 'ind');
+    const gaps = (num(sp, 'before') + num(sp, 'after')) / 20;
+    if (sp && sp.getAttribute('w:lineRule') === 'exact') return gaps + num(sp, 'line') / 20;
+    const auto = (num(sp, 'line') || 240) / 240;
+    const bot = kid(kid(pPr, 'pBdr'), 'bottom');
+    const extra = bot ? num(bot, 'space') + num(bot, 'sz') / 8 : 0;
+    const avail = Math.max(10, room - (num(ind, 'left') + num(ind, 'right')) / 20);
+    const ext = p.getElementsByTagName('wp:extent')[0];
+    if (ext) return gaps + Number(ext.getAttribute('cy')) / 12700 + 4;
+    let x = num(ind, 'firstLine') / 20; let h = 0; let total = 0; let space = 0;
+    for (const r of kids(p, 'r')) {
+      const pr = kid(r, 'rPr'); const size = (num(kid(pr, 'sz'), 'val') || 24) / 2; const bold = !!kid(pr, 'b');
+      const f = kid(pr, 'rFonts'); const font = (f && f.getAttribute('w:ascii')) || 'Arial'; const lh = size * (LINE[font] || 1.2);
+      for (const c of r.children) {
+        if (c.localName === 'tab') { x += size * 2; continue; }
+        if (c.localName !== 't') continue;
+        for (const w of c.textContent.split(/( )/)) {
+          if (w === ' ') { space = size * 0.27; continue; }
+          if (!w) continue;
+          const ww = (wordWidth(w, font, bold) * size) / 100;
+          if (x > 0 && x + space + ww > avail + 0.5) { total += h; h = 0; x = 0; space = 0; }
+          if (ww > avail) { total += lh * Math.floor(ww / avail); x = ww % avail; } else x += space + ww;
+          space = 0; h = Math.max(h, lh);
+        }
+      }
+    }
+    if (!h) { const m = kid(kid(pPr, 'rPr'), 'sz'); h = total ? 0 : ((m ? num(m, 'val') : 24) / 2) * 1.15; }
+    return gaps + extra + (total + h) * auto;
+  }
+  function boxHeight(el, room) {
+    let sum = 0;
+    for (const c of el.children) {
+      if (c.localName === 'p') sum += paraHeight(c, room);
+      else if (c.localName === 'tbl') {
+        const pad = num(kid(kid(kid(c, 'tblPr'), 'tblCellMar'), 'left'), 'w') / 10;
+        for (const tr of kids(c, 'tr')) {
+          let h = num(kid(kid(tr, 'trPr'), 'trHeight'), 'val') / 20;
+          for (const tc of kids(tr, 'tc')) { const pr = kid(tc, 'tcPr'); if (!kid(pr, 'textDirection')) h = Math.max(h, boxHeight(tc, num(kid(pr, 'tcW'), 'w') / 20 - pad)); }
+          sum += h + 1;
+        }
+      }
+    }
+    return sum;
+  }
+  function xmlHeight(xml, room, cols) {
+    const parts = cols ? xml.split('<w:br w:type="column"/>') : [xml];
+    const read = (x) => new DOMParser().parseFromString(`<w:body xmlns:w="w" xmlns:wp="wp" xmlns:a="a" xmlns:r="r" xmlns:pic="pic">${x}</w:body>`, 'text/xml').documentElement;
+    if (!cols) return boxHeight(read(xml), room);
+    // Each column is cut inside the small paragraph that holds its break: close and open that paragraph again.
+    return Math.max(...parts.map((x, k) => boxHeight(read((k ? '<w:p><w:r>' : '') + x + (k < parts.length - 1 ? '</w:r></w:p>' : '')), cols.w[k] || room)));
+  }
+  /** The same page with letters times f and empty space times g. */
+  function tighter(xml, f, g) {
+    return xml
+      .replace(/<w:(sz|szCs) w:val="(\d+)"\/>/g, (m, t, v) => `<w:${t} w:val="${v < 9 ? v : Math.max(8, Math.floor(v * f))}"/>`)
+      .replace(/w:(before|after)="(\d+)"/g, (m, t, v) => `w:${t}="${Math.round(v * g)}"`)
+      .replace(/w:line="(\d+)" w:lineRule="(exact|auto)"/g, (m, v, t) => `w:line="${t === 'exact' ? (v <= 20 ? v : Math.max(20, Math.round(v * g))) : v > 240 ? Math.round(240 + (v - 240) * g) : v}" w:lineRule="${t}"`)
+      .replace(/cx="(\d+)" cy="(\d+)"/g, (m, x, y) => { const q = Math.min(1, (f + g) / 2 + 0.15); return `cx="${Math.round(x * q)}" cy="${Math.round(y * q)}"`; })
+      .replace(/<w:trHeight w:val="(\d+)"/g, (m, v) => `<w:trHeight w:val="${Math.round(v * Math.min(1, (f + g) / 2 + 0.1))}"`);
+  }
+  const FIT = [[1, 1], [1, 0.85], [1, 0.7], [0.96, 0.7], [0.92, 0.65], [0.88, 0.6], [0.84, 0.6], [0.8, 0.55], [0.76, 0.5], [0.72, 0.5], [0.68, 0.45], [0.64, 0.4]];
+  /** pieces: [{ xml, cols }] of one page. Returns their XML, made to fit room x height when that is possible. */
+  function fitPage(pieces, room, height) {
+    let first = 0;
+    for (const [f, g] of FIT) {
+      const xs = pieces.map((q) => (f === 1 && g === 1 ? q.xml : tighter(q.xml, f, g)));
+      const h = xs.reduce((t, x, k) => t + xmlHeight(x, room, pieces[k].cols), 0);
+      if (!first) { first = h; if (h > height * 2.6) break; }
+      if (h <= height * 0.97) return xs;
+    }
+    return pieces.map((q) => q.xml);
   }
 
   async function buildDocx(pages, { breaks, font, title, header, footer, pageNum }) {
@@ -2216,8 +2373,9 @@
         const paras = pages[i];
         if (k && breaks) {
           if (chunks[chunks.length - 1].cols) open(m, 'nextPage');
-          else put(paras.geom ? `<w:p><w:pPr>${TINY}</w:pPr><w:r><w:br w:type="page"/></w:r></w:p>` : '<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+          else put(`<w:p><w:pPr>${TINY}</w:pPr><w:r><w:br w:type="page"/></w:r></w:p>`);
         } else if (k && chunks[chunks.length - 1].cols) open(m, 'continuous');
+        const at = chunks.length - 1; const from = chunks[at].xml.length;
         const place = (p) => {
           if (!sh.g) return p;
           if (p.type === 'table' && p.real) return { ...p, room: tw(room + 6), inset: p.rtl ? m.w - m.r - p.x1 : p.x0 - m.l, heights: p.toEnd ? [Math.min(p.toEnd, m.h - m.b - 6) - Math.max(p.y, m.t)] : p.heights };
@@ -2245,6 +2403,10 @@
           else put(paraXml(p, sz(p.size, p.real), font));
         }
         if (!paras.length) put('<w:p/>');
+        if (breaks) {
+          const mine = chunks.slice(at).map((c, q) => ({ c, keep: q ? '' : c.xml.slice(0, from), xml: q ? c.xml : c.xml.slice(from), cols: c.cols }));
+          try { fitPage(mine, room, m.h - m.t - m.b - 2).forEach((x, q) => { mine[q].c.xml = mine[q].keep + x; }); } catch (e) { console.warn('page not fitted', e); }
+        }
       });
     });
     chunks.forEach((c, k) => { body += c.xml + (k < chunks.length - 1 ? `<w:p><w:pPr>${TINY}${sectXml(c)}</w:pPr></w:p>` : ''); });
@@ -2579,15 +2741,30 @@
         // Pass 2: OCR, several pages at the same time.
         if (jobs.length) {
           let next = 0; let done = 0;
+          const began = performance.now();
+          // How long is left, once a few pages show the speed of this device.
+          const left = () => {
+            if (done < 2 || done >= jobs.length) return '';
+            const min = ((performance.now() - began) / done) * (jobs.length - done) / 60000;
+            return min > 0.7 ? ` · about ${Math.max(1, Math.round(min))} min left` : ' · less than a minute left';
+          };
           const tick = () => ui.progress(k + 0.1 + (done / jobs.length) * 0.9, items.length,
-            `${it.file.name} · reading scanned pages ${done} / ${jobs.length}`);
+            `${it.file.name} · reading scanned pages ${done} / ${jobs.length}${left()}`);
           if (jobs.length > 1) stopBtn.hidden = false;
           tick();
+          // Arabic ticked but the pages are in English: after one page the others are read without Arabic, which is
+          // much quicker. A page that then comes out unsure is read again with every ticked language.
+          const less = lang.split('+').filter((x) => x !== 'ara').join('+');
+          const file = { lang, sure: !less || less === lang };
           const readPage = async (job, w, c) => {
             const ts = performance.now();
             const pg = doc.loadPage(job.i);
             try {
-              const r = await readScan(m, pg, c, w);
+              let r = await readScan(m, pg, c, w);
+              if (c.lang !== lang && (r.conf < 78 || r.latin < 60)) {
+                file.lang = lang; file.sure = true;
+                r = await readScan(m, pg, { ...c, lang }, await getWorker(lang, ui, null, c.slot));
+              } else if (!file.sure && r.latin > 300 && r.latin > r.arabic * 30) { file.lang = less; file.sure = true; }
               const bd = pg.getBounds();
               r.paras.pageH = bd[3] - bd[1];
               r.paras.land = bd[2] - bd[0] > r.paras.pageH;
@@ -2600,14 +2777,16 @@
           };
           const again = [];
           const runner = async (slot) => {
-            let w = null;
+            let mine = '';
             while (next < jobs.length && !ctx.stop) {
               // One engine ran out of memory: the others stop too, and what is left is read more lightly below.
               if (again.length) return;
               const job = jobs[next++];
               try {
-                w = w || await getWorker(lang, ui, null, slot);
-                await readPage(job, w, ctx);
+                const use = file.lang;
+                if (mine && mine !== use) await closeWorker(mine, slot);
+                mine = use;
+                await readPage(job, await getWorker(use, ui, null, slot), { ...ctx, lang: use, slot });
               } catch (e) { console.warn('page failed', job.i + 1, e); sig.fail = String((e && e.message) || e); again.push(job); return; }
             }
           };

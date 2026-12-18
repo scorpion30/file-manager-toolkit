@@ -1573,7 +1573,8 @@
    "Reading the folder…": "Klasör okunuyor…",
    "Wait a moment: the files are still being read.": "Biraz bekleyin: dosyalar hâlâ okunuyor.",
    "As in the PDF": "PDF'deki gibi",
-   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Bu cihazın belleği doldu. Diğer sekmeleri kapatın veya bir seferde daha az sayfa dönüştürün."
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Bu cihazın belleği doldu. Diğer sekmeleri kapatın veya bir seferde daha az sayfa dönüştürün.",
+   "250 DPI": "250 DPI"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],
@@ -1608,5 +1609,8 @@
     [/^(\d+) photo\(s\): the AI picks the main subject$/, "$1 fotoğraf: ana konuyu yapay zekâ seçer"],
     [/^(\d+) photo\(s\), cut out as you chose$/, "$1 fotoğraf, seçtiğiniz gibi kesilecek"],
     [/^(\d+) photo\(s\) as you chose, (\d+) picked by the AI$/, "$1 fotoğraf sizin seçiminizle, $2 tanesi yapay zekâ seçimiyle"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+)$/, "$1 · taranan sayfalar okunuyor $2 / $3"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+) · about (\d+) min left$/, "$1 · taranan sayfalar okunuyor $2 / $3 · yaklaşık $4 dk kaldı"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+) · less than a minute left$/, "$1 · taranan sayfalar okunuyor $2 / $3 · bir dakikadan az kaldı"],
   ],
 };

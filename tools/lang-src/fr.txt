@@ -1571,3 +1571,4 @@
 1570|Un instant : les fichiers sont encore en cours de lecture.
 1571|Comme dans le PDF
 1572|Cet appareil n'a plus assez de mémoire. Fermez d'autres onglets ou convertissez moins de pages à la fois.
+1573|=

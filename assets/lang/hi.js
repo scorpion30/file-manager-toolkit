@@ -1573,7 +1573,8 @@
    "Reading the folder…": "फ़ोल्डर पढ़ा जा रहा है…",
    "Wait a moment: the files are still being read.": "थोड़ा रुकें: फ़ाइलें अभी पढ़ी जा रही हैं।",
    "As in the PDF": "जैसा PDF में है",
-   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "इस डिवाइस की मेमोरी कम पड़ गई। दूसरे टैब बंद करें, या एक बार में कम पेज बदलें।"
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "इस डिवाइस की मेमोरी कम पड़ गई। दूसरे टैब बंद करें, या एक बार में कम पेज बदलें।",
+   "250 DPI": "250 DPI"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],
@@ -1608,5 +1609,8 @@
     [/^(\d+) photo\(s\): the AI picks the main subject$/, "$1 फ़ोटो: AI मुख्य चीज़ चुनेगा"],
     [/^(\d+) photo\(s\), cut out as you chose$/, "$1 फ़ोटो, आपकी पसंद के मुताबिक कटेंगी"],
     [/^(\d+) photo\(s\) as you chose, (\d+) picked by the AI$/, "$1 फ़ोटो आपकी पसंद से, $2 AI की पसंद से"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+)$/, "$1 · स्कैन किए पेज पढ़े जा रहे हैं $2 / $3"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+) · about (\d+) min left$/, "$1 · स्कैन किए पेज पढ़े जा रहे हैं $2 / $3 · लगभग $4 मिनट बाकी"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+) · less than a minute left$/, "$1 · स्कैन किए पेज पढ़े जा रहे हैं $2 / $3 · एक मिनट से कम बाकी"],
   ],
 };

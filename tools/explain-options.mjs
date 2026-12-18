@@ -22,7 +22,7 @@ export const OPTIONS = {
         <li><b>Save as: Word (.docx)</b> for text you want to edit, or <b>Excel (.xlsx)</b> when you need the tables as cells you can add up.</li>
         <li><b>Read: Automatic</b> reads the text inside the PDF and uses OCR only on scanned pages. <b>Read every page</b> forces OCR, for PDFs whose text is damaged or reversed. <b>Text only</b> skips OCR, which is fastest for typed PDFs.</li>
         <li><b>Languages in the document:</b> tick the languages on the page (Arabic, English, French, Urdu, Turkish, Hindi). Only used for OCR.</li>
-        <li><b>Accuracy: Fast (200 DPI)</b> or <b>Accurate (300 DPI)</b>. Accurate reads small print better and takes longer.</li>${pages('to convert')}
+        <li><b>Accuracy: Fast (200 DPI)</b> or <b>Accurate (250 DPI)</b>. Accurate reads small print better and takes longer.</li>${pages('to convert')}
         <li><b>More options → Start each PDF page on a new Word page</b> keeps the page breaks of the PDF; untick it for one flowing document.</li>
         <li><b>More options → Copy pictures and drawings:</b> untick it for text only and a smaller Word file.</li>${result}`),
 

@@ -1573,7 +1573,8 @@
    "Reading the folder…": "Leyendo la carpeta…",
    "Wait a moment: the files are still being read.": "Un momento: los archivos aún se están leyendo.",
    "As in the PDF": "Como en el PDF",
-   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Este dispositivo se quedó sin memoria. Cierra otras pestañas o convierte menos páginas a la vez."
+   "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Este dispositivo se quedó sin memoria. Cierra otras pestañas o convierte menos páginas a la vez.",
+   "250 DPI": "250 DPI"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],
@@ -1608,5 +1609,8 @@
     [/^(\d+) photo\(s\): the AI picks the main subject$/, "$1 foto(s): la IA elige el sujeto principal"],
     [/^(\d+) photo\(s\), cut out as you chose$/, "$1 foto(s), recortada(s) como elegiste"],
     [/^(\d+) photo\(s\) as you chose, (\d+) picked by the AI$/, "$1 foto(s) como elegiste, $2 elegida(s) por la IA"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+)$/, "$1 · leyendo páginas escaneadas $2 / $3"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+) · about (\d+) min left$/, "$1 · leyendo páginas escaneadas $2 / $3 · quedan unos $4 min"],
+    [/^(.+) · reading scanned pages (\d+) \/ (\d+) · less than a minute left$/, "$1 · leyendo páginas escaneadas $2 / $3 · queda menos de un minuto"],
   ],
 };

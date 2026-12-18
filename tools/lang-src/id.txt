@@ -1571,3 +1571,4 @@
 1570|Tunggu sebentar: file masih dibaca.
 1571|Seperti di PDF
 1572|Memori perangkat ini habis. Tutup tab lain, atau konversi lebih sedikit halaman sekaligus.
+1573|=

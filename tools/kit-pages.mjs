@@ -295,7 +295,7 @@ const PAGES = [
         <label class="check"><input type="checkbox" name="lang" value="urd"> Urdu</label>
         <label class="check"><input type="checkbox" name="lang" value="tur"> Turkish</label>
         <label class="check"><input type="checkbox" name="lang" value="hin"> Hindi</label></div>`, ' id="langOpt"'),
-      opt('Accuracy', seg('dpi', [['200', 'Fast', '200 DPI'], ['300', 'Accurate', '300 DPI', true]]), ' id="dpiOpt"'),
+      opt('Accuracy', seg('dpi', [['200', 'Fast', '200 DPI'], ['250', 'Accurate', '250 DPI', true]]), ' id="dpiOpt"'),
       pagesField(),
       `<details class="more"><summary>More options</summary><div>
         ${opt('Font', '<select id="font" aria-label="Font"><option value="">As in the PDF</option><option>Arial</option><option>Calibri</option><option>Times New Roman</option><option>Tahoma</option><option>Simplified Arabic</option><option>Traditional Arabic</option></select>')}
