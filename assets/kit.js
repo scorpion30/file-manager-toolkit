@@ -482,8 +482,22 @@
     }
 
     // ----- run -----
+    // The screen stays on while a run is working: a phone that goes dark stops the page in the middle.
+    let awake = null;
+    const stayAwake = async () => {
+      if (!busy || awake || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+      try {
+        const w = await navigator.wakeLock.request('screen');
+        if (!busy) { w.release().catch(() => {}); return; }
+        awake = w; w.addEventListener('release', () => { if (awake === w) awake = null; });
+      } catch { /* low battery or not allowed: the run goes on */ }
+    };
+    const letSleep = () => { if (awake) { awake.release().catch(() => {}); awake = null; } };
+    document.addEventListener('visibilitychange', stayAwake);
+
     function setBusy(on, title) {
       busy = on;
+      if (on) stayAwake(); else letSleep();
       els.busy.hidden = !on;
       els.work.hidden = on;
       if (on) {
@@ -546,6 +560,7 @@
     // ----- result -----
     function showDone(good, ms) {
       busy = false;
+      letSleep();
       els.busy.hidden = true;
       els.work.hidden = true;
       els.done.hidden = false;

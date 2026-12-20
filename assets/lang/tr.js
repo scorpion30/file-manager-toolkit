@@ -1574,7 +1574,8 @@
    "Wait a moment: the files are still being read.": "Biraz bekleyin: dosyalar hâlâ okunuyor.",
    "As in the PDF": "PDF'deki gibi",
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Bu cihazın belleği doldu. Diğer sekmeleri kapatın veya bir seferde daha az sayfa dönüştürün.",
-   "250 DPI": "250 DPI"
+   "250 DPI": "250 DPI",
+   "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Okunan sayfalar bu cihazda saklanır. Bu sayfa kapanırsa aynı dosyayı yeniden seçin; kaldığı yerden devam eder."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

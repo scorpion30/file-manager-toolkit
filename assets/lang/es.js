@@ -1574,7 +1574,8 @@
    "Wait a moment: the files are still being read.": "Un momento: los archivos aún se están leyendo.",
    "As in the PDF": "Como en el PDF",
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Este dispositivo se quedó sin memoria. Cierra otras pestañas o convierte menos páginas a la vez.",
-   "250 DPI": "250 DPI"
+   "250 DPI": "250 DPI",
+   "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Las páginas ya leídas se guardan en este dispositivo. Si esta página se cierra, elija de nuevo el mismo archivo y continuará desde ahí."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],

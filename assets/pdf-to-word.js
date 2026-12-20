@@ -114,11 +114,250 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- Arabic letters as they are drawn
+  // Word (and browsers) draw many Arabic pairs as one joined shape, with the dots and vowel marks as separate shapes,
+  // and the PDF's own letter map often names only one of the letters (شركة → رشكة). These are the joined shapes of the
+  // fonts that come with Windows: s = space, t = the stretch line, m = marks, l = joined letters (by their dots), a = other shapes of one letter.
+  const GLYPH_NAMES = {"traditionalarabic":0,"traditionalarabicbold":0,"simplifiedarabic":1,"simplifiedarabicbold":2,"arialmt":3,"arialboldmt":3,"timesnewromanpsmt":4,"timesnewromanpsboldmt":4,"calibri":5,"calibribold":5,"calibrilight":6,"tahoma":7,"tahomabold":7,"sakkalmajalla":8,"sakkalmajallabold":8,"arabictypesetting":9,"segoeui":10,"segoeuibold":11,"couriernewpsmt":12,"couriernewpsboldmt":12,"andalus":13};
+  const GLYPH_TABS = [{"s":3,"t":186,"m":{"197":"ً","198":"ٌ","199":"ٍ","200":"َ","201":"ُ","202":"ِ","203":"ّ","204":"ْ","217":"ٰ","269":"ًّ","270":"ٌّ","267":"َّ","268":"ُّ"},"l":{"682":"با","349":"بج","350":"بح","351":"بخ","336":"بر","312":"بم","352":"بم","337":"بن","273":"به","314":"بي","339":"بي","313":"بى","338":"بى","997":"بأ","1013":"بإ","981":"بآ","683":"تا","353":"تج","354":"تح","355":"تخ","343":"تر","315":"تم","356":"تم","340":"تن","275":"ته","316":"تي","342":"تي","341":"تى","998":"تأ","1014":"تإ","982":"تآ","684":"ثا","317":"ثم","357":"ثم","999":"ثأ","1015":"ثإ","983":"ثآ","358":"جم","359":"حم","360":"خم","361":"سم","383":"شم","319":"في","318":"فى","527":"لا","528":"لا","320":"لج","362":"لج","321":"لح","363":"لح","322":"لخ","364":"لخ","323":"لم","365":"لم","366":"له","325":"لي","324":"لى","523":"لأ","524":"لأ","525":"لإ","526":"لإ","521":"لآ","522":"لآ","367":"مج","368":"مح","369":"مخ","370":"مم","685":"نا","371":"نج","372":"نح","373":"نخ","326":"نم","374":"نم","276":"نه","328":"ني","345":"ني","327":"نى","344":"نى","1000":"نأ","1016":"نإ","984":"نآ","375":"هم","686":"يا","376":"يج","377":"يح","378":"يخ","346":"ير","329":"يم","379":"يم","347":"ين","330":"يى","348":"يى","1001":"يأ","1017":"يإ","985":"يآ","687":"ىا","1002":"ىأ","1018":"ىإ","986":"ىآ","681":"ئا","996":"ئأ","1012":"ئإ","980":"ئآ","389":"لله","614":"الله","388":"لمح","272":"لمج"},"a":{"لله":[589]}},{"s":3,"t":187,"m":{"198":"ً","199":"ٌ","200":"ٍ","201":"َ","202":"ُ","203":"ِ","204":"ّ","205":"ْ","218":"ٰ","270":"ًّ","271":"ٌّ","268":"َّ","269":"ُّ"},"l":{"411":"لا","412":"لا","407":"لأ","408":"لأ","409":"لإ","410":"لإ","405":"لآ","406":"لآ","314":"لله","498":"الله","473":"لله"},"a":{"ب":[508,515,662,688,2428],"ط":[523,524,673,674],"ظ":[525,526,675,676],"ي":[509,516,529,701,2429],"ى":[528,700],"ئ":[527,687],"م":[678,698],"ر":[667],"ت":[663,689],"ث":[664,690],"ج":[691],"ح":[692],"خ":[693],"د":[665],"ذ":[666],"ز":[668],"س":[669,694],"ش":[670,695],"ص":[671,696],"ض":[672,697],"ف":[645],"ق":[536],"ك":[537,542,677,1556,1557,1559],"ن":[679,699],"و":[680],"ؤ":[661],"إ":[514]}},{"s":3,"t":186,"m":{"197":"ً","198":"ٌ","266":"ٍ","200":"َ","201":"ُ","202":"ِ","203":"ّ","204":"ْ","217":"ٰ","269":"ًّ","270":"ٌّ","267":"َّ","268":"ُّ"},"l":{"409":"لا","410":"لا","405":"لأ","406":"لأ","407":"لإ","408":"لإ","403":"لآ","404":"لآ","312":"لله","496":"الله","471":"لله"},"a":{"ب":[506,513,660,686,2426],"ط":[521,522,671,672],"ظ":[523,524,673,674],"ي":[507,514,527,699,2427],"ى":[526,698],"م":[676,696],"ر":[665],"ت":[661,687],"ث":[662,688],"ج":[689],"ح":[690],"خ":[691],"د":[663],"ذ":[664],"ز":[666],"س":[667,692],"ش":[668,693],"ص":[669,694],"ض":[670,695],"ف":[636,637,643],"ق":[534,638,639],"ك":[535,540,675,1554,1555,1557],"ن":[677,697],"و":[678],"ؤ":[659],"ئ":[685],"إ":[512],"ع":[632,633],"غ":[634,635],"ه":[640]}},{"s":3,"t":752,"m":{"753":"ً","754":"ٌ","755":"ٍ","756":"َ","757":"ُ","758":"ِ","759":"ّ","760":"ْ","1339":"ٰ","786":"ًّ","839":"ٌّ","841":"َّ","842":"ُّ","3415":"ّٰ"},"l":{"1019":"لا","1020":"لا","1015":"لأ","1016":"لأ","1017":"لإ","1018":"لإ","1013":"لآ","1014":"لآ","895":"لله","3020":"الله"},"a":{"لله":[3778]}},{"s":3,"t":752,"m":{"753":"ً","754":"ٌ","755":"ٍ","756":"َ","757":"ُ","758":"ِ","759":"ّ","760":"ْ","1339":"ٰ","786":"ًّ","839":"ٌّ","841":"َّ","842":"ُّ","3414":"ّٰ"},"l":{"1019":"لا","1020":"لا","1015":"لأ","1016":"لأ","1017":"لإ","1018":"لإ","1013":"لآ","1014":"لآ","895":"لله","3020":"الله"},"a":{"لله":[3681]}},{"s":3,"t":4465,"m":{"4625":"ً","4626":"ٌ","4627":"ٍ","4628":"َ","4629":"ُ","4630":"ِ","4631":"ّ","4632":"ْ","4646":"ٰ","4701":"ًّ","4695":"ٌّ","4696":"ٍّ","4697":"َّ","4698":"ُّ","4699":"ِّ","4700":"ّٰ","6159":"ٍ","6162":"ِ","6157":"ً","6158":"ٌ","6160":"َ","6161":"ُ","6163":"ّ","6164":"ْ","6228":"ًّ","6222":"ٌّ","6223":"ٍّ","6224":"َّ","6225":"ُّ","6226":"ِّ"},"l":{"6338":{"6292":"بر","6247.6292":"بز","6248":"تر","6247.6248":"تز","6261":"ثر","6247.6261":"ثز","6247.6247":"نز","6293":"ير","6247.6293":"يز","":"ىر","6269":"ئر","6247.6269":"ئز"},"6348":{"6247.6292":"بن","6247.6248":"تن","6247.6261":"ثن","6247.6247":"نن","6247.6293":"ين","6247":"ىن","6247.6269":"ئن"},"6349":{"6292.6301":"بي","6292":"بى","6269.6292":"بئ","6248.6301":"تي","6248":"تى","6248.6269":"تئ","6261.6301":"ثي","6261":"ثى","6261.6269":"ثئ","6247.6301":"ني","6247":"نى","6247.6269":"نئ","6301.6301":"يي","":"ىى","6269.6269":"ئئ"},"6350":{"6292.6301":"بي","6292":"بى","6269.6292":"بئ","6248.6301":"تي","6248":"تى","6248.6269":"تئ","6261.6301":"ثي","6261":"ثى","6261.6269":"ثئ","6247.6301":"ني","6247":"نى","6247.6269":"نئ","6293.6301":"يي","6293":"يى","6269.6293":"يئ","6301":"ىي","":"ىى","6269.6301":"ئي","6269.6269":"ئئ"},"6352":{"6292.6301":"جي","6292":"جى","6269.6292":"جئ","6301":"حي","":"حى","6269":"حئ","6247.6301":"خي","6247":"خى","6247.6269":"خئ"},"6353":{"6292.6301":"جي","6292":"جى","6269.6292":"جئ","6301":"حي","":"حى","6269":"حئ","6247.6301":"خي","6247":"خى","6247.6269":"خئ"},"6339":{"":"سر","6247":"سز","6251":"شر","6247.6251":"شز"},"6340":{"":"سر","6247":"سز","6251":"شر","6247.6251":"شز"},"6354":{"6301":"سي","":"سى","6269":"سئ","6251.6301":"شي","6251":"شى","6251.6269":"شئ"},"6355":{"6301":"سي","":"سى","6269":"سئ","6251.6301":"شي","6251":"شى","6251.6269":"شئ"},"6341":{"":"صر","6247.6247":"ضز"},"6342":{"":"صر","6247.6247":"ضز"},"6356":{"6301":"صي","":"صى","6269":"صئ","6247.6301":"ضي","6247":"ضى","6247.6269":"ضئ"},"6357":{"6301":"صي","":"صى","6269":"صئ","6247.6301":"ضي","6247":"ضى","6247.6269":"ضئ"},"6358":{"6301":"طي","":"طى","6269":"طئ","6247.6301":"ظي","6247":"ظى","6247.6269":"ظئ"},"6359":{"6301":"طي","":"طى","6269":"طئ","6247.6301":"ظي","6247":"ظى","6247.6269":"ظئ"},"6360":{"6301":"عي","":"عى","6269":"عئ","6247.6301":"غي","6247":"غى","6247.6269":"غئ"},"6361":{"6301":"عي","":"عى","6269":"عئ","6247.6301":"غي","6247":"غى","6247.6269":"غئ"},"6362":{"6247.6301":"في","6247":"فى","6247.6269":"فئ","6248.6301":"قي","6248":"قى","6248.6269":"قئ"},"6363":{"6247.6301":"في","6247":"فى","6247.6269":"فئ","6248.6301":"قي","6248":"قى","6248.6269":"قئ"},"6364":{"6301":"كي","":"كى","6269":"كئ"},"6366":{"6301":"كي","":"كى","6269":"كئ"},"5461":"لا","5465":"لا","6368":{"6301":"لي","":"لى","6269":"لئ"},"6370":{"6301":"لي","":"لى","6269":"لئ"},"5459":"لأ","5463":"لأ","5460":"لإ","5464":"لإ","5458":"لآ","5462":"لآ","6372":{"6301":"مي","":"مى","6269":"مئ"},"6373":{"6301":"مي","":"مى","6269":"مئ"},"6374":{"6301":"هي","":"هى","6269":"هئ"},"6375":{"6301":"هي","":"هى","6269":"هئ"},"5467":"لله","5466":"الله"},"a":{"ب":[5590,5623,5656,5739,5821,5854],"لا":[6330,6331,6334],"ك":[5887,5907,5927,5947,5987],"ي":[5611,5644,5677,5775,5842,5875],"ت":[5691,5740],"ث":[5692,5741],"ن":[5711,5760],"ى":[5725,5774],"إ":[6043,6045],"آ":[4719],"ئ":[5721,5770],"ر":[5505],"ز":[5506],"لله":[5469],"و":[5524],"آً":[5479,5480],"ؤ":[5523]}},{"s":3,"t":4570,"m":{"4730":"ً","4731":"ٌ","4732":"ٍ","4733":"َ","4734":"ُ","4735":"ِ","4736":"ّ","4737":"ْ","4751":"ٰ","4806":"ًّ","4800":"ٌّ","4801":"ٍّ","4802":"َّ","4803":"ُّ","4804":"ِّ","4805":"ّٰ","6264":"ٍ","6267":"ِ","6262":"ً","6263":"ٌ","6265":"َ","6266":"ُ","6268":"ّ","6269":"ْ","6333":"ًّ","6327":"ٌّ","6328":"ٍّ","6329":"َّ","6330":"ُّ","6331":"ِّ"},"l":{"6443":{"6397":"بر","6352.6397":"بز","6353":"تر","6352.6353":"تز","6366":"ثر","6352.6366":"ثز","6352.6352":"نز","6398":"ير","6352.6398":"يز","":"ىر","6374":"ئر","6352.6374":"ئز"},"6453":{"6352.6397":"بن","6352.6353":"تن","6352.6366":"ثن","6352.6352":"نن","6352.6398":"ين","6352":"ىن","6352.6374":"ئن"},"6454":{"6397.6406":"بي","6397":"بى","6374.6397":"بئ","6353.6406":"تي","6353":"تى","6353.6374":"تئ","6366.6406":"ثي","6366":"ثى","6366.6374":"ثئ","6352.6406":"ني","6352":"نى","6352.6374":"نئ","6406.6406":"يي","":"ىى","6374.6374":"ئئ"},"6455":{"6397.6406":"بي","6397":"بى","6374.6397":"بئ","6353.6406":"تي","6353":"تى","6353.6374":"تئ","6366.6406":"ثي","6366":"ثى","6366.6374":"ثئ","6352.6406":"ني","6352":"نى","6352.6374":"نئ","6398.6406":"يي","6398":"يى","6374.6398":"يئ","6406":"ىي","":"ىى","6374.6406":"ئي","6374.6374":"ئئ"},"6457":{"6397.6406":"جي","6397":"جى","6374.6397":"جئ","6406":"حي","":"حى","6374":"حئ","6352.6406":"خي","6352":"خى","6352.6374":"خئ"},"6458":{"6397.6406":"جي","6397":"جى","6374.6397":"جئ","6406":"حي","":"حى","6374":"حئ","6352.6406":"خي","6352":"خى","6352.6374":"خئ"},"6444":{"":"سر","6352":"سز","6356":"شر","6352.6356":"شز"},"6445":{"":"سر","6352":"سز","6356":"شر","6352.6356":"شز"},"6459":{"6406":"سي","":"سى","6374":"سئ","6356.6406":"شي","6356":"شى","6356.6374":"شئ"},"6460":{"6406":"سي","":"سى","6374":"سئ","6356.6406":"شي","6356":"شى","6356.6374":"شئ"},"6446":{"":"صر","6352.6352":"ضز"},"6447":{"":"صر","6352.6352":"ضز"},"6461":{"6406":"صي","":"صى","6374":"صئ","6352.6406":"ضي","6352":"ضى","6352.6374":"ضئ"},"6462":{"6406":"صي","":"صى","6374":"صئ","6352.6406":"ضي","6352":"ضى","6352.6374":"ضئ"},"6463":{"6406":"طي","":"طى","6374":"طئ","6352.6406":"ظي","6352":"ظى","6352.6374":"ظئ"},"6464":{"6406":"طي","":"طى","6374":"طئ","6352.6406":"ظي","6352":"ظى","6352.6374":"ظئ"},"6465":{"6406":"عي","":"عى","6374":"عئ","6352.6406":"غي","6352":"غى","6352.6374":"غئ"},"6466":{"6406":"عي","":"عى","6374":"عئ","6352.6406":"غي","6352":"غى","6352.6374":"غئ"},"6467":{"6352.6406":"في","6352":"فى","6352.6374":"فئ","6353.6406":"قي","6353":"قى","6353.6374":"قئ"},"6468":{"6352.6406":"في","6352":"فى","6352.6374":"فئ","6353.6406":"قي","6353":"قى","6353.6374":"قئ"},"6469":{"6406":"كي","":"كى","6374":"كئ"},"6471":{"6406":"كي","":"كى","6374":"كئ"},"5566":"لا","5570":"لا","6473":{"6406":"لي","":"لى","6374":"لئ"},"6475":{"6406":"لي","":"لى","6374":"لئ"},"5564":"لأ","5568":"لأ","5565":"لإ","5569":"لإ","5563":"لآ","5567":"لآ","6477":{"6406":"مي","":"مى","6374":"مئ"},"6478":{"6406":"مي","":"مى","6374":"مئ"},"6479":{"6406":"هي","":"هى","6374":"هئ"},"6480":{"6406":"هي","":"هى","6374":"هئ"},"5572":"لله","5571":"الله"},"a":{"ب":[5695,5728,5761,5844,5926,5959],"لا":[6435,6436,6439],"ك":[5992,6012,6032,6052,6092],"ي":[5716,5749,5782,5880,5947,5980],"ت":[5796,5845],"ث":[5797,5846],"ن":[5816,5865],"ى":[5830,5879],"إ":[6148,6150],"آ":[4824],"ئ":[5826,5875],"ر":[5610],"ز":[5611],"لله":[5574],"و":[5629],"آً":[5584,5585],"ؤ":[5628]}},{"s":3,"t":752,"m":{"753":"ً","754":"ٌ","755":"ٍ","756":"َ","757":"ُ","758":"ِ","759":"ّ","760":"ْ","1249":"ٰ","786":"ًّ","839":"ٌّ","841":"َّ","842":"ُّ","3412":"ّٰ"},"l":{"1019":"لا","1020":"لا","1015":"لأ","1016":"لأ","1017":"لإ","1018":"لإ","1013":"لآ","1014":"لآ","895":"لله","2927":"الله"},"a":{"لله":[3420]}},{"s":3,"t":1356,"m":{"1358":"ً","1359":"ٌ","1360":"ٍ","1361":"َ","1362":"ُ","1363":"ِ","1364":"ّ","1365":"ْ","1369":"ٰ","1381":"ًّ","1379":"ٌّ","1382":"َّ","1383":"ُّ","1385":"ّٰ"},"l":{"1463":"لا","1466":"لا","1501":"لم","1471":"لأ","1472":"لأ","1473":"لإ","1474":"لإ","1469":"لآ","1470":"لآ","2270":"لله","1491":"الله","1885":"لم"},"a":{"ه":[632,634,1672,1730,1888,1892,2236],"ب":[522,523,524,526,1540,1617,1645,1751],"ر":[1601],"ت":[534,536,1541,1618,1646,1752],"ث":[540,542,1542,1619,1647,1753],"ز":[1602],"ن":[626,628,1543,1620,1648,1754],"ي":[647,648,649,651,655,1544,1621,1649,1755,1827],"ى":[640,642,644,1545,1622,1650,1756,1826],"ئ":[511,513,515,1539,1616,1644,1750,1825],"س":[1829,1830],"ج":[1674,1675,1894,1896,1900,1902],"ل":[1714,1716,1869,1871],"ح":[1676,1677,1903,1904,1906,1907],"خ":[1678,1679,1908,1909,1911,1912],"إ":[2898],"ش":[1831,1832],"ص":[1845,1846],"ض":[1847,1848],"ع":[1700,1701,1855,1856],"غ":[1702,1703,1857,1858],"ف":[2153,2221],"ق":[2154,2222],"ك":[608,610],"لله":[1493],"م":[1535]}},{"s":3,"t":511,"m":{"522":"ً","523":"ٌ","524":"ٍ","525":"َ","526":"ُ","527":"ِ","528":"ّ","529":"ْ","553":"ٰ","1188":"ًّ","1189":"ٌّ","1191":"َّ","1192":"ُّ","2974":"ً","2975":"ٌ","1195":"َ","1196":"ُ","1197":"ْ","2976":"ٍ","1198":"ِ"},"l":{"1332":{"":"با","532":"بإ"},"1340":"بج","1430":"بج","1350":"بح","1440":"بح","1360":"بخ","1450":"بخ","1652":"بر","1662":"بز","1530":"بم","1770":"بم","1540":"بم","1550":"بم","1780":"بن","1561":"به","1582":"به","1602":"بي","1840":"بي","1592":"بى","1830":"بى","1612":"بئ","1850":"بئ","1333":{"":"تا","532":"تإ"},"1341":"تج","1431":"تج","1351":"تح","1441":"تح","1361":"تخ","1451":"تخ","1653":"تر","1663":"تز","1531":"تم","1771":"تم","1541":"تم","1551":"تم","1781":"تن","1563":"ته","1583":"ته","1603":"تي","1841":"تي","1593":"تى","1831":"تى","1613":"تئ","1851":"تئ","1334":{"":"ثا","532":"ثإ"},"1342":"ثج","1432":"ثج","1352":"ثح","1442":"ثح","1362":"ثخ","1452":"ثخ","1654":"ثر","1664":"ثز","1532":"ثم","1772":"ثم","1542":"ثم","1552":"ثم","1782":"ثن","1565":"ثه","1584":"ثه","1604":"ثي","1842":"ثي","1594":"ثى","1832":"ثى","1614":"ثئ","1852":"ثئ","1869":"جح","1874":"جح","1878":"جم","1887":"جم","1896":"جه","1901":"جي","1898":"جى","1870":"حج","1875":"حج","2102":"حح","1871":"حم","1876":"حم","1897":"حه","1902":"حي","1899":"حى","1872":"خج","1877":"خج","1873":"خح","1879":"خم","1888":"خم","1903":"خي","1900":"خى","1904":"سج","1910":"سج","1905":"سح","1911":"سح","1906":"سخ","1912":"سخ","1916":"سر","1920":"سر","1917":"سز","1921":"سز","1924":"سم","1926":"سم","1930":"سي","1934":"سي","1928":"سى","1932":"سى","1907":"شج","1913":"شج","1908":"شح","1914":"شح","1909":"شخ","1915":"شخ","1918":"شر","1922":"شر","1919":"شز","1923":"شز","1925":"شم","1927":"شم","1931":"شي","1935":"شي","1929":"شى","1933":"شى","1936":"صج","1942":"صج","1937":"صح","1943":"صح","1938":"صخ","1944":"صخ","1948":"صر","1952":"صر","1949":"صز","1953":"صز","1956":"صم","1958":"صم","1962":"صي","1966":"صي","1960":"صى","1964":"صى","1939":"ضج","1945":"ضج","1940":"ضح","1946":"ضح","1941":"ضخ","1947":"ضخ","1950":"ضر","1954":"ضر","1951":"ضز","1955":"ضز","1957":"ضم","1959":"ضم","1963":"ضي","1967":"ضي","1961":"ضى","1965":"ضى","1968":"عج","1970":"عج","1972":"عم","1974":"عم","1969":"غج","1971":"غج","1973":"غم","1975":"غم","1976":"فج","1980":"فج","1977":"فح","1981":"فح","1978":"فخ","1982":"فخ","1984":"فم","1986":"فم","1990":"في","1988":"فى","1992":"فئ","1979":"قح","1983":"قح","1985":"قم","1987":"قم","1991":"قي","1989":"قى","1993":"قئ","2000":{"":"كا","532":"كإ"},"2001":{"":"كا","532":"كإ"},"2008":"كل","2009":"كل","2010":"كل","2011":"كل","2012":"كم","2013":"كم","2014":"كم","2015":"كم","2020":"كي","2021":"كي","2018":"كى","2019":"كى","2002":{"531":"كأ","530":"كآ"},"2003":{"531":"كأ","530":"كآ"},"1183":{"":"لا","532":"لإ"},"1184":{"":"لا","532":"لإ"},"2024":"لج","2027":"لج","2025":"لح","2028":"لح","2026":"لخ","2029":"لخ","2033":"لد","2034":"لد","2035":"لذ","2036":"لذ","2037":"لك","2038":"لك","2042":"لم","2043":"لم","2044":"لم","2048":"له","2049":"له","2053":"لي","2054":"لي","2051":"لى","2052":"لى","2022":"لة","2023":"لة","1185":{"531":"لأ","530":"لآ"},"1186":{"531":"لأ","530":"لآ"},"2059":"مج","2060":"مح","2061":"مخ","2062":"مم","2063":"مم","2064":"مه","2066":"مي","2065":"مى","1335":{"":"نا","532":"نإ"},"1343":"نج","1433":"نج","1353":"نح","1443":"نح","1363":"نخ","1453":"نخ","1655":"نر","1665":"نز","1533":"نم","1773":"نم","1543":"نم","1553":"نم","1783":"نن","1567":"نه","1585":"نه","1605":"ني","1843":"ني","1595":"نى","1833":"نى","1615":"نئ","1853":"نئ","2067":"هج","2068":"هج","2069":"هم","2070":"هم","2072":"هي","2071":"هى","1337":{"":"يا","532":"يإ"},"1344":"يج","1434":"يج","1354":"يح","1444":"يح","1364":"يخ","1454":"يخ","1656":"ير","1666":"يز","1534":"يم","1774":"يم","1544":"يم","1554":"يم","1784":"ين","1569":"يه","1586":"يه","1606":"يي","1844":"يي","1596":"يى","1834":"يى","1616":"يئ","1854":"يئ","1336":{"":"ىا","532":"ىإ"},"2086":"ىح","2087":"ىح","2096":"ىر","2088":"ىم","2098":"ىم","2089":"ىم","2090":"ىم","2091":"ىه","2093":"ىه","2095":"ىى","2100":"ىى","1339":"ئج","1429":"ئج","1349":"ئح","1439":"ئح","1359":"ئخ","1449":"ئخ","1651":"ئر","1661":"ئز","1529":"ئم","1769":"ئم","1539":"ئم","1549":"ئم","1779":"ئن","1559":"ئه","1581":"ئه","1601":"ئي","1839":"ئي","1591":"ئى","1829":"ئى","1611":"ئئ","1849":"ئئ","2040":"لله","2039":"الله","2046":"لمح","2045":"لمج","2047":"لمخ","2031":"لحم","2057":"محم","2030":"لجم"},"a":{"ك":[800,801],"ب":[713,714,716,717],"ت":[723,724,726,727],"ث":[731,733,734],"ن":[814,815,817,818],"ي":[828,829,831,832],"ى":[1114,1115,1117,1118],"ئ":[704,705,707,708],"ج":[737],"ح":[744],"خ":[749],"ع":[778],"غ":[782],"ل":[805],"لله":[2041]}},{"s":3,"t":2337,"m":{"2348":"ً","2349":"ٌ","2350":"ٍ","2351":"َ","2352":"ُ","2353":"ِ","2354":"ّ","2355":"ْ","2419":"ٰ","3682":"ًّ","2664":"ٌّ","2661":"َّ","2662":"ُّ","3685":"ّٰ"},"l":{"2417":"لله","2659":"الله"},"a":{"ل":[3980,3981],"ا":[3941],"س":[3948,3949],"ر":[3992],"ز":[3993],"ي":[4012],"ى":[4011],"ئ":[4007],"ش":[3950,3951],"ص":[3970,3971],"ض":[3972,3973],"أ":[3939],"إ":[3940],"آ":[3938],"ه":[3676]}},{"s":3,"t":2337,"m":{"2348":"ً","2349":"ٌ","2350":"ٍ","2351":"َ","2352":"ُ","2353":"ِ","2354":"ّ","2355":"ْ","2419":"ٰ","3691":"ًّ","2664":"ٌّ","2661":"َّ","2662":"ُّ","3694":"ّٰ"},"l":{"2417":"لله","2659":"الله"},"a":{"ل":[3989,3990],"ا":[3950],"س":[3957,3958],"ر":[4001],"ز":[4002],"ي":[4021],"ى":[4020],"ئ":[4016],"ش":[3959,3960],"ص":[3979,3980],"ض":[3981,3982],"أ":[3948],"إ":[3949],"آ":[3947],"ه":[3685]}},{"s":3,"t":752,"m":{"1050":"ً","1059":"ٌ","755":"ٍ","1049":"َ","1058":"ُ","758":"ِ","1055":"ّ","1054":"ْ","1057":"ٰ","1064":"ًّ","1068":"ٌّ","1063":"َّ","1067":"ُّ","3249":"ّٰ"},"l":{"1019":"لا","1020":"لا","1015":"لأ","1016":"لأ","1017":"لإ","1018":"لإ","1013":"لآ","1014":"لآ","2866":"لله","895":"الله"},"a":{"لله":[3248]}},{"s":3,"t":186,"m":{"197":"ً","198":"ٌ","199":"ٍ","200":"َ","201":"ُ","202":"ِ","203":"ّ","204":"ْ","217":"ٰ","269":"ًّ","270":"ٌّ","267":"َّ","268":"ُّ"},"l":{"455":"لا","456":"لا","451":"لأ","452":"لأ","453":"لإ","454":"لإ","449":"لآ","450":"لآ","317":"لله","543":"الله"},"a":{"ى":[514],"لله":[518]}}];
   const FLIP = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '«': '»', '»': '«' };
+  // Word's own bullets and ticks (fonts Symbol and Wingdings).
+  const SYMBOLS = { 0xB7: '•', 0xA7: '▪', 0xA8: '▫', 0xD8: '➢', 0xFC: '✓', 0xFE: '☑', 0x76: '❖', 0x6C: '●', 0x6E: '■', 0x71: '❑', 0xE0: '→', 0xDF: '←' };
+  const ALL_MARKS = /^[ً-ٰٟۖ-ۭ]+$/;
+
+  /** Every letter drawn on the page: Arabic ones joined with their dots and marks, at the place they are drawn. */
+  function drawnLetters(page, m) {
+    const raw = []; const fonts = new Map(); let meta = null;
+    const about = (font) => {
+      let f = fonts.get(font.pointer);
+      if (!f) {
+        const name = (font.getName && font.getName()) || '';
+        const tab = GLYPH_TABS[GLYPH_NAMES[name.replace(/^[A-Z]{6}\+/, '').toLowerCase().replace(/[\s,_-]/g, '')]];
+        f = { name, tab, dots: new Set(), adv: new Map(), box: new Map(), shape: new Map(), blanks: new Map(),
+          bold: !!((font.isBold && font.isBold()) || /bold|black|heavy/i.test(name)), italic: !!((font.isItalic && font.isItalic()) || /italic|oblique/i.test(name)), fam: wordFont(name) };
+        f.alone = new Map(); if (tab) for (const [c, ids] of Object.entries(tab.a)) for (const id of ids) f.alone.set(id, c);
+        if (tab) for (const v of Object.values(tab.l)) if (typeof v !== 'string') for (const k of Object.keys(v)) k.split('.').forEach((d) => d && f.dots.add(Number(d)));
+        fonts.set(font.pointer, f);
+      }
+      return f;
+    };
+    const once = (map, gid, make) => { let v = map.get(gid); if (v === undefined) { try { v = make(); } catch { v = null; } map.set(gid, v); } return v; };
+    /** Where the ink of a shape is, for a letter size of 1. */
+    const inkOf = (font, gid, uni) => { const t = new m.Text(); t.showGlyph(font, [1, 0, 0, 1, 0, 0], gid, uni); const b = t.getBounds(null, m.Matrix.identity); t.destroy(); return b && b[2] > b[0] ? b : null; };
+    /** Which way a bracket really points: -1 for ( [ {, 1 for ) ] }. */
+    const points = (font, gid, uni) => {
+      const t = new m.Text(); t.showGlyph(font, [60, 0, 0, -60, 30, 70], gid, uni);
+      const px = new m.Pixmap(m.ColorSpace.DeviceGray, [0, 0, 90, 100], false); px.clear(255);
+      const d = new m.DrawDevice(m.Matrix.identity, px); d.fillText(t, m.Matrix.identity, m.ColorSpace.DeviceGray, [0], 1); d.close();
+      const data = px.getPixels(); const w = px.getStride(); const rows = [];
+      for (let y = 0; y < 100; y++) { let n = 0; let sum = 0; for (let x = 0; x < 90; x++) { const v = 255 - data[y * w + x]; if (v > 60) { n += v; sum += v * x; } } if (n) rows.push(sum / n); }
+      t.destroy(); d.destroy(); px.destroy();
+      if (rows.length < 8) return 0;
+      const avg = (a) => a.reduce((p, q) => p + q, 0) / a.length; const k = Math.max(2, Math.round(rows.length * 0.12));
+      const mid = avg(rows.slice(Math.floor(rows.length / 2) - 1, Math.floor(rows.length / 2) + 1)); const ends = avg([...rows.slice(0, k), ...rows.slice(-k)]);
+      return Math.abs(mid - ends) < 0.8 ? 0 : mid < ends ? -1 : 1;
+    };
+    const show = (text, ctm, cs, color) => {
+      const hex = hexOf(color); let last = null;
+      text.walk({ showGlyph(font, trm, gid, uni) {
+        const u = uni > 0 ? String.fromCodePoint(uni) : '';
+        if (gid < 0) { if (last) last.u += u; return; } // the next letter of the same shape
+        const a = trm[0] * ctm[0] + trm[1] * ctm[2]; const b = trm[0] * ctm[1] + trm[1] * ctm[3];
+        const d = trm[2] * ctm[1] + trm[3] * ctm[3];
+        const x = trm[4] * ctm[0] + trm[5] * ctm[2] + ctm[4]; const y = trm[4] * ctm[1] + trm[5] * ctm[3] + ctm[5];
+        if (Math.abs(b) > Math.abs(a) * 0.02 || a <= 0) { last = null; return; } // turned text is read the usual way
+        const f = about(font); const size = Math.abs(d) || a;
+        const w = once(f.adv, gid, () => font.advanceGlyph(gid, 0)) || 0;
+        last = { u, gid, f, x0: x, x1: x + w * a, w, y, size, hex, n: raw.length };
+        if (!w || ALL_MARKS.test(u) || (f.tab && (f.tab.m[gid] || f.dots.has(gid)))) { const k = once(f.box, gid, () => inkOf(font, gid, uni)); if (k) { last.ink = [x + k[0] * a, x + k[2] * a]; } }
+        if (FLIP[u]) last.points = once(f.shape, gid, () => points(font, gid, uni));
+        if (!u.trim() && w) f.blanks.set(gid, (f.blanks.get(gid) || 0) + 1);
+        if (meta) meta.g.push(last);
+        raw.push(last);
+      } });
+    };
+    const dev = new m.Device({
+      fillText(text, ctm, cs, color) { show(text, ctm, cs, color); },
+      strokeText(text, stroke, ctm, cs, color) { show(text, ctm, cs, color); },
+      beginMetatext(kind, s) { meta = /actual/i.test(String(kind)) || kind === 0 ? { s, g: [] } : meta; },
+      endMetatext() {
+        // The PDF says itself what a few joined shapes stand for.
+        if (meta && meta.g.length && AR.test(meta.s || '') && !/\s\S/.test(meta.s)) {
+          const g = meta.g; const at = new Set(g);
+          const one = { ...g[0], u: '', said: meta.s, x0: Math.min(...g.map((q) => q.x0)), x1: Math.max(...g.map((q) => q.x1)) };
+          for (let k = raw.length - 1; k >= 0 && at.size; k--) if (at.delete(raw[k])) raw.splice(k, 1);
+          raw.push(one);
+        }
+        meta = null;
+      },
+    });
+    page.run(dev, m.Matrix.identity);
+    dev.close();
+    const out = []; const loose = []; const seen = new Map();
+    for (const r of raw) {
+      // Bold made by drawing the same letter twice.
+      const key = r.gid + '|' + r.f.name; const was = seen.get(key);
+      if (was && was.some((q) => Math.abs(q.x0 - r.x0) < r.size * 0.06 && Math.abs(q.y - r.y) < r.size * 0.06)) continue;
+      if (was) { was.push(r); if (was.length > 400) was.shift(); } else seen.set(key, [r]);
+      const tab = r.f.tab;
+      let t = r.said != null ? r.said : r.u;
+      if (PRES_FORMS.test(t)) t = t.normalize('NFKC').trim();
+      if (tab && r.said == null) {
+        const mk = tab.m[r.gid];
+        if (mk && (!t.trim() || t === '\uFFFD' || MARKS.test(t) || AR.test(t))) { r.mark = mk; loose.push(r); continue; }
+        if (r.gid === tab.t && (!t.trim() || t === 'ـ')) { r.t = r.x1 - r.x0 > r.size * 0.12 && t === 'ـ' ? 'ـ' : ''; r.soft = ''; out.push(r); continue; }
+      }
+      if (t && ALL_MARKS.test(t)) { r.mark = t; loose.push(r); continue; }
+      if (!r.w && (r.f.dots.has(r.gid) || AR.test(t))) { r.dot = t.trim(); loose.push(r); continue; }
+      if (!t.trim()) {
+        // The same "space" letter code is given to the thin lines that stretch a word; the real space is one shape.
+        const main = tab ? tab.s : [...r.f.blanks].sort((p, q) => (q[0] === 3) - (p[0] === 3) || q[1] - p[1])[0];
+        const sp = tab ? main : main && main[0];
+        if (!t || r.gid === sp || !r.w || r.w >= 0.17) { r.t = t ? ' ' : (r.u ? ' ' : '\uFFFD'); if (!r.w) continue; } else r.t = '';
+        r.soft = ''; out.push(r); continue;
+      }
+      if (/^[\uF020-\uF0FF]$/.test(t)) t = SYMBOLS[t.charCodeAt(0) & 255] || t;
+      r.soft = '';
+      if (t.length > 1 && AR.test(t)) { const ls = [...t].filter((c) => !MARKS.test(c)).join(''); r.full = t; if (ls) { r.soft = t === ls ? '' : t; t = ls; } }
+      if (/^[اأإآ]ل$/.test(t)) t = 'ل' + t[0];
+      r.t = t; out.push(r);
+    }
+    // Marks and dots go to the letter they stand on: nearly always the next or the last one drawn.
+    const order = out.slice().sort((a, b) => a.n - b.n);
+    const at = (n) => { let lo = 0; let hi = order.length; while (lo < hi) { const q = (lo + hi) >> 1; if (order[q].n < n) lo = q + 1; else hi = q; } return lo; };
+    const stands = (l) => l && (AR.test(l.t) || (l.t === '\uFFFD' && l.f.tab && (l.f.tab.l[l.gid] || l.f.alone.has(l.gid))));
+    const away = (l, q) => (!stands(l) || Math.abs(l.y - q.y) > q.size * 1.1 ? 1e9 : Math.max(0, l.x0 - q.c, q.c - l.x1));
+    // Most programs draw the marks of a letter always just before it, or always just after it.
+    let pre = 0; let post = 0;
+    for (const q of loose) {
+      q.c = q.ink ? (q.ink[0] + q.ink[1]) / 2 : (q.x0 + q.x1) / 2; q.k = at(q.n);
+      // A stretch line drawn to carry the mark is not its letter.
+      q.next = order[q.k]; for (let k = q.k; k < q.k + 3; k++) if (order[k] && order[k].t !== '') { q.next = order[k]; break; }
+      const a = away(q.next, q); const b = away(order[q.k - 1], q); const lim = q.size * 0.15;
+      if (a < lim && b >= lim) pre++; else if (b < lim && a >= lim) post++;
+    }
+    const side = pre > post * 4 + 1 ? 0 : post > pre * 4 + 1 ? -1 : null;
+    for (const q of loose) {
+      const c = q.c;
+      const sure = side === 0 ? q.next : side && order[q.k - 1];
+      if (sure && away(sure, q) < q.size * 0.4) { (q.mark ? (sure.marks = sure.marks || []) : (sure.dots = sure.dots || [])).push(q); continue; }
+      const k = at(q.n); let best = null; let cost = 1e9;
+      const weigh = (l, step) => {
+        if (!stands(l) || Math.abs(l.y - q.y) > q.size * 1.1) return;
+        const off = Math.max(0, l.x0 - c, c - l.x1) + Math.abs(l.y - q.y) * 0.1 + step * q.size * 0.004;
+        if (off < cost) { cost = off; best = l; }
+      };
+      for (let d = 0; d < 8; d++) { weigh(order[k + d], d); weigh(order[k - 1 - d], d + 0.5); }
+      if (cost > q.size * 0.25) for (const l of order) weigh(l, 8);
+      if (best && cost < q.size * 0.6) (q.mark ? (best.marks = best.marks || []) : (best.dots = best.dots || [])).push(q);
+      else if (q.dot) { q.t = q.dot; q.soft = ''; out.push(q); }
+    }
+    // In Arabic text (not Persian or Urdu) some fonts name their ي and ه with the Persian letters.
+    const all = raw.map((r) => r.u).join('');
+    const persian = /[پچژگٹڈڑں\uFB56-\uFB59\uFB7A-\uFB7D\uFB8A\uFB8B\uFB92-\uFB95\uFB66-\uFB69\uFB88\uFB89\uFB8C\uFB8D\uFBAE-\uFBB1]/.test(all);
+    for (const r of out) {
+      if (!persian && r.said == null) {
+        if (/[\uFBFE\uFBFF]/.test(r.u)) r.t = r.t.replace(/ی/g, 'ي'); else if (/[یﯼﯽ]/.test(r.u)) r.t = r.t.replace(/ی/g, 'ى');
+        r.t = r.t.replace(/ھ/g, 'ه').replace(/ک/g, 'ك');
+      }
+      const known = r.f.tab && r.said == null && (r.f.tab.l[r.gid] || r.f.alone.get(r.gid));
+      if (known && /^\uFFFD?$/.test(r.t) && r.w) r.t = typeof known === 'string' ? known : known[(r.dots || []).map((d) => d.gid).sort((a, b) => a - b).join('.')] || r.t;
+      if (!AR.test(r.t)) continue;
+      const dots = (r.dots || []).sort((a, b) => b.c - a.c);
+      const e = r.f.tab && r.said == null && r.f.tab.l[r.gid];
+      let whole = null;
+      if (e) whole = typeof e === 'string' ? e : e[dots.map((d) => d.gid).sort((a, b) => a - b).join('.')];
+      // Only when the PDF's own letter is one of them: another edition of the font may number its shapes differently.
+      if (whole && [...r.t].some((c) => (typeof e === 'string' ? e : Object.values(e).join('')).includes(c))) r.t = whole;
+      else for (const d of dots) if (d.dot && !r.t.includes(d.dot)) r.t += d.dot;
+      const ls = [...r.t]; const marks = r.marks || [];
+      if (marks.length) {
+        const put = ls.map(() => '');
+        for (const q of marks.sort((a, b) => (/ّ/.test(b.mark) ? 1 : 0) - (/ّ/.test(a.mark) ? 1 : 0))) {
+          let n = ls.length < 2 ? 0 : Math.max(0, Math.min(ls.length - 1, Math.floor(((r.x1 - q.c) / (r.x1 - r.x0 || 1)) * ls.length)));
+          const same = marks.filter((o) => /ّ/.test(o.mark) === /ّ/.test(q.mark));
+          if (ls.length === 2 && !/^ّ$/.test(q.mark)) { const vs = marks.filter((o) => !/^ّ$/.test(o.mark)).sort((a, b) => b.c - a.c); if (vs.length === 2) n = vs.indexOf(q); } else if (same.length > 1 && put[n]) n = Math.min(ls.length - 1, n + 1);
+          if (/ً/.test(q.mark) && ls.length > 1 && /[اى]/.test(ls[ls.length - 1])) n = ls.length - 1;
+          if (!put[n].includes(q.mark)) put[n] += q.mark;
+        }
+        r.t = ls.map((c, n) => c + put[n]).join('');
+      } else if (r.soft && !whole) r.t = r.soft;
+    }
+    if (!persian) for (const r of out) if (/[یھک]/.test(r.t)) r.t = r.t.replace(/ی(?=.*[\u0621-\u064A])/g, 'ي').replace(/ی/g, /[\uFBFE\uFBFF]/.test(r.u) ? 'ي' : 'ى').replace(/ھ/g, 'ه').replace(/ک/g, 'ك');
+    return out;
+  }
+
+  /** Puts the drawn letters in place of the ones the text layer gives, on lines that have Arabic in them. */
+  function useDrawn(lines, page, m) {
+    const flat = lines.filter((l) => !l.vert);
+    if (!flat.some((l) => l.chars.some((c) => AR.test(c.c)))) return false;
+    let drawn;
+    try { drawn = drawnLetters(page, m); } catch { return false; }
+    if (!drawn.length) return false;
+    const rows = flat.map((l) => { const ys = l.chars.map((c) => c.y).sort((a, b) => a - b); return { l, y: ys[ys.length >> 1], got: [] }; });
+    for (const g of drawn) {
+      const c = (g.x0 + g.x1) / 2; let best = null; let cost = 1e9;
+      for (const r of rows) {
+        const dy = Math.abs(r.y - g.y); const s = r.l.size || g.size;
+        if (dy > s * 0.8) continue;
+        const dx = Math.max(0, r.l.bbox[0] - c, c - r.l.bbox[2]);
+        if (dx > g.size * 1.2) continue;
+        if (dy + dx < cost) { cost = dy + dx; best = r; }
+      }
+      if (best) best.got.push(g);
+    }
+    let i = 0;
+    for (const r of rows) {
+      const { l, got } = r;
+      if (!got.some((g) => AR.test(g.t)) && !l.chars.some((c) => AR.test(c.c))) continue;
+      const before = l.chars.filter((c) => c.c.trim() && !MARKS.test(c.c)).length;
+      const after = got.reduce((n, g) => n + [...g.t].filter((c) => c.trim() && !MARKS.test(c)).length, 0);
+      if (after < before * 0.6) continue; // drawn in a way that cannot be followed: keep the text layer
+      l.chars = got.map((g) => ({ c: g.t, x0: g.x0, x1: Math.max(g.x1, g.x0 + 0.01), y: g.y, i: i++, size: g.size, bold: g.f.bold, italic: g.f.italic, fam: g.f.fam, color: g.hex, points: g.points, drawn: true }));
+      // The order on the page, so a line is never read in the order it happened to be drawn.
+      l.drawn = true;
+      // Word puts a space under a slash or a joined letter; it is not a space between words.
+      const solid = l.chars.filter((c) => c.c.trim());
+      l.chars = l.chars.filter((c) => c.c !== ' ' || !solid.some((q) => Math.min(c.x1, q.x1) - Math.max(c.x0, q.x0) > (c.x1 - c.x0) * 0.6));
+      const ink = l.chars.filter((c) => c.c.trim());
+      const big = Math.max(l.size || 0, ...ink.map((c) => c.size));
+      const low = ink.length ? ink.map((c) => c.y).sort((a, b) => a - b)[ink.length >> 1] : r.y;
+      l.bbox = [Math.min(...l.chars.map((c) => c.x0)), low - big * 0.86, Math.max(...l.chars.map((c) => c.x1)), low + big * 0.22];
+      if (ink.length) { l.bold = ink.every((c) => c.bold); for (const c of l.chars) { delete c.own; delete c.sup; } markSizes(l); }
+    }
+    for (let k = lines.length - 1; k >= 0; k--) if (!lines[k].chars.some((c) => c.c.trim())) lines.splice(k, 1);
+    return true;
+  }
+
+  /** A left-to-right line with Arabic words in it: sorted as drawn, each Arabic stretch turned round. */
+  function ltrOrder(chars) {
+    const ps = chars.map((c) => ({ t: c.c, x0: c.x0, x1: c.x1, c })).sort((a, b) => (a.x0 + a.x1) - (b.x0 + b.x1));
+    const out = [];
+    for (const q of ps) {
+      const r = out[out.length - 1];
+      if (r && r.t.trim() && q.t.trim() && q.x0 - r.x1 > (q.c.size || 10) * 0.22) out.push({ t: ' ', x0: r.x1, x1: q.x0, c: q.c });
+      if (q.c.points) q.t = q.c.points < 0 ? (FLIP[q.t] && /[)\]}>»]/.test(q.t) ? FLIP[q.t] : q.t) : (/[(\[{<«]/.test(q.t) ? FLIP[q.t] : q.t);
+      out.push(q);
+    }
+    for (let i = 0; i < out.length; i++) {
+      if (!AR.test(out[i].t)) continue;
+      let end = i; for (let j = i; j < out.length && !/[A-Za-zÀ-ɏ]/.test(out[j].t); j++) if (AR.test(out[j].t)) end = j;
+      out.splice(i, end - i + 1, ...numbersBack(out.slice(i, end + 1).reverse()));
+      i = end;
+    }
+    return out;
+  }
+  /** Numbers inside a turned stretch go back to left to right. */
+  function numbersBack(a) {
+    const N = (q) => q && /[0-9٠-٩۰-۹]/.test(q.t);
+    for (let i = 0; i < a.length; i++) { if (!N(a[i])) continue; let e = i; while (N(a[e + 1]) || (a[e + 1] && /^[-.,:/٫٬]$/.test(a[e + 1].t) && N(a[e + 2]))) e++; a.splice(i, e - i + 1, ...a.slice(i, e + 1).reverse()); i = e; }
+    return a;
+  }
   /** A right-to-left line in reading order: pieces sorted from right to left by where they are drawn, then
    *  Latin words and numbers turned back left to right (the same rules Word uses to lay the line out). */
   function rtlOrder(chars) {
-    const ps = pieces(chars).sort((a, b) => (b.x0 + b.x1) - (a.x0 + a.x1));
+    const drawn = chars.some((c) => c.drawn);
+    const ps = (drawn ? chars.map((c) => ({ t: c.c, x0: c.x0, x1: c.x1, c })) : pieces(chars)).sort((a, b) => (b.x0 + b.x1) - (a.x0 + a.x1));
     const out = [];
     for (const q of ps) {
       const r = out[out.length - 1];
@@ -142,15 +381,22 @@
         for (let j = end + 1; j < out.length && out[j].t.trim() && !stop(out[j]) && !FLIP[out[j].t]; j++) if (N(out[j])) end = j;
       } else {
         end = i;
-        while (end + 1 < out.length && (N(out[end + 1]) || (/[.,:/٫٬]/.test(out[end + 1].t) && N(out[end + 2])))) end++;
+        while (end + 1 < out.length && (N(out[end + 1]) || (/^[-–.,:/٫٬]$/.test(out[end + 1].t) && N(out[end + 2])))) end++;
       }
       const run = out.slice(i, end + 1).reverse();
       out.splice(i, run.length, ...run);
-      run.forEach((q) => done.add(q));
+      const apart = end > i && (run.some(L) || run.some((q) => /[-–/]/.test(q.t)));
+      run.forEach((q) => { done.add(q); if (apart) q.ltr = true; });
       i = end;
     }
     // Brackets are stored as drawn (mirrored) in many files: ]7[ instead of [7].
-    const br = out.filter((q) => !done.has(q) && FLIP[q.t]);
+    for (const q of out) {
+      if (!q.c.points || !FLIP[q.t]) continue;
+      // The shape on the page says which bracket it is.
+      const opens = /[(\[{<«]/.test(q.t); const want = done.has(q) ? q.c.points < 0 : q.c.points > 0;
+      if (opens !== want) q.t = FLIP[q.t];
+    }
+    const br = out.filter((q) => !done.has(q) && FLIP[q.t] && !q.c.points);
     if (br.length && /[)\]}»>]/.test(br[0].t)) for (const q of br) q.t = FLIP[q.t];
     return out;
   }
@@ -166,8 +412,12 @@
 
   /** Signs that a text layer in any language gives wrong words: fonts without a proper letter map come
    *  out as "?" boxes, private-use codes or strings of symbols instead of words. */
-  function textBroken(text) {
-    if (isRtl(text)) return looksBroken(text);
+  function textBroken(text, drawn) {
+    if (isRtl(text)) {
+      // Read from the drawn letters: the order is right, so only letters with no name at all count (3س and ب)5 are fine).
+      if (drawn) { const n = (text.match(/[\uFFFD\uE000-\uF8FF]/g) || []).length; return n > 5 && n > text.length * 0.02; }
+      return looksBroken(text);
+    }
     // Dot leaders in a table of contents (.....) and blank form lines (____) are not broken text.
     const s = text.replace(/(?:[.\-_·…•] ?){3,}/g, '').replace(/\s/g, '');
     if (s.length < 40) return false;
@@ -219,10 +469,12 @@
   const ordered = (chars) => {
     const raw = chars.map((c) => c.c).join('');
     // Numbers on their own (2019 - 2026) follow the direction of the page.
-    const rtl = /[A-Za-zÀ-ɏ]/.test(raw) || AR.test(raw) ? isRtl(raw) : pageRtl;
-    return rtl ? rtlOrder(chars) : pieces(chars);
+    const rtl = /[A-Za-zÀ-ɏ]/.test(raw) || AR.test(raw) ? lineRtl(raw) : pageRtl;
+    return rtl ? rtlOrder(chars) : chars.some((c) => c.drawn) ? ltrOrder(chars) : pieces(chars);
   };
   let pageRtl = false;
+  /** Direction of a line: a long Latin name inside an Arabic line of an Arabic page does not turn it round. */
+  const lineRtl = (t) => isRtl(t) || (pageRtl && (t.match(RTL_CHARS) || []).length > (t.match(LTR_CHARS) || []).length * 0.2 && AR.test(t));
 
   /** Letters of one line → runs of text with the same look (bold, italic, colour, underline), in reading order. */
   function runsOf(chars) {
@@ -230,8 +482,8 @@
     for (const q of ordered(chars)) {
       const c = q.c; const blank = !q.t.trim();
       const last = runs[runs.length - 1];
-      const st = { bold: !!c.bold, italic: !!c.italic, color: c.color || '', under: !!c.under, sup: !!c.sup, own: c.own || 0, fam: c.fam || '' };
-      if (last && (blank || sameLook(last, st))) last.text += q.t; else runs.push({ text: q.t, ...st });
+      const st = { bold: !!c.bold, italic: !!c.italic, color: c.color || '', under: !!c.under, sup: !!c.sup, own: c.own || 0, fam: c.fam || '', ltr: !!q.ltr };
+      if (last && ((blank && !last.ltr === !st.ltr) || sameLook(last, st))) last.text += q.t; else runs.push({ text: q.t, ...st });
     }
     const out = [];
     for (const r of runs) {
@@ -244,7 +496,7 @@
     while (out.length) { const l = out[out.length - 1]; l.text = l.text.replace(/ $/, ''); if (l.text) break; out.pop(); }
     return out;
   }
-  const sameLook = (a, b) => !!a.bold === !!b.bold && !!a.italic === !!b.italic && (a.color || '') === (b.color || '') && !!a.under === !!b.under && !!a.sup === !!b.sup && (a.own || 0) === (b.own || 0) && (a.fam || '') === (b.fam || '');
+  const sameLook = (a, b) => !!a.bold === !!b.bold && !!a.italic === !!b.italic && (a.color || '') === (b.color || '') && !!a.under === !!b.under && !!a.sup === !!b.sup && (a.own || 0) === (b.own || 0) && (a.fam || '') === (b.fam || '') && !a.ltr === !b.ltr;
   /** Puts runs one after the other, joined with a space (or a tab), merging those that look the same. */
   function addRuns(runs, more, glue = ' ') {
     more.forEach((r, k) => {
@@ -255,7 +507,7 @@
     });
     return runs;
   }
-  const look = (r) => ({ bold: r.bold, italic: r.italic, color: r.color, under: r.under, sup: r.sup, own: r.own, fam: r.fam });
+  const look = (r) => ({ bold: r.bold, italic: r.italic, color: r.color, under: r.under, sup: r.sup, own: r.own, fam: r.fam, ltr: r.ltr });
   /** MuPDF drops the last alef of a line in words like جداً. The mark ً stands on a letter other than ة ء ى only when an
    *  alef follows it, so the missing one is put back. */
   const tanween = (t) => t.replace(/([بتثجحخدذرزسشصضطظعغفقكلمنهوي])ً(?![\u0600-\u06FF])/g, '$1اً');
@@ -276,6 +528,7 @@
         const name = (font && font.getName && font.getName()) || '';
         const bold = !!((font && font.isBold && font.isBold()) || /bold|black|heavy/i.test(name));
         const italic = !!((font && font.isItalic && font.isItalic()) || /italic|oblique/i.test(name));
+        if (/^[\uF020-\uF0FF]$/.test(c)) c = SYMBOLS[c.charCodeAt(0) & 255] || c;
         cur.chars.push({ c, x0, x1, y: origin ? origin[1] : quad[5], i: i++, size, bold, italic, fam: wordFont(name), color: hexOf(color) });
         if (Math.abs(quad[3] - quad[1]) > Math.abs(quad[2] - quad[0]) + 0.01) cur.turned = (cur.turned || 0) + 1;
         if (c.trim()) {
@@ -290,14 +543,17 @@
     });
     if (st.destroy) st.destroy();
     // One line that MuPDF cut in two in the middle of a word (في) is put back together.
-    for (let k = lines.length - 1; k > 0; k--) {
-      const a = lines[k - 1]; const b = lines[k];
-      if (a.vert || b.vert || Math.abs(a.chars[0].y - b.chars[0].y) > 1 || Math.abs(a.size - b.size) > 1) continue;
-      if (Math.min(Math.abs(a.bbox[0] - b.bbox[2]), Math.abs(b.bbox[0] - a.bbox[2])) > Math.max(a.size, b.size) * 0.35) continue;
-      a.chars.push(...b.chars); a.bold = a.bold && b.bold;
-      a.bbox = [Math.min(a.bbox[0], b.bbox[0]), Math.min(a.bbox[1], b.bbox[1]), Math.max(a.bbox[2], b.bbox[2]), Math.max(a.bbox[3], b.bbox[3])];
-      lines.splice(k, 1);
-    }
+    const mend = () => {
+      for (let k = lines.length - 1; k > 0; k--) {
+        const a = lines[k - 1]; const b = lines[k];
+        if (a.vert || b.vert || Math.abs(a.chars[0].y - b.chars[0].y) > Math.max(1, a.size * 0.1) || Math.abs(a.size - b.size) > 1) continue;
+        if (Math.min(Math.abs(a.bbox[0] - b.bbox[2]), Math.abs(b.bbox[0] - a.bbox[2])) > Math.max(a.size, b.size) * 0.35) continue;
+        a.chars.push(...b.chars); a.bold = a.bold && b.bold;
+        a.bbox = [Math.min(a.bbox[0], b.bbox[0]), Math.min(a.bbox[1], b.bbox[1]), Math.max(a.bbox[2], b.bbox[2]), Math.max(a.bbox[3], b.bbox[3])];
+        lines.splice(k, 1);
+      }
+    };
+    mend();
     // The same cut, with the two halves stored far from each other: one ends and the other starts with half a glyph.
     const half = (c) => c && thin(c) && AR.test(c.c) && !MARKS.test(c.c);
     const lastOf = (l) => l.chars.filter((c) => !MARKS.test(c.c)).pop();
@@ -313,11 +569,14 @@
       a.bbox = [Math.min(a.bbox[0], b.bbox[0]), a.bbox[1], Math.max(a.bbox[2], b.bbox[2]), a.bbox[3]];
       lines.splice(lines.indexOf(b), 1);
     }
+    const hidden = !!m && imageCover(page, m) > 0.6 && page.__hiddenText;
+    const drawn = !!m && !hidden && useDrawn(lines, page, m);
+    if (drawn) { mend(); page.__drawn = true; }
     ligBackwards = ligatureOrder(lines);
     pageRtl = isRtl(lines.map((l) => l.chars.map((c) => c.c).join('')).join(' '));
     const grids = m ? findGrids(page, m) : [];
     const art = m ? pageArt(page, m) : { fills: [], rules: [], dots: [] };
-    if (art.tan) {
+    if (art.tan && !drawn) {
       for (const ln of lines) {
         const near = art.tan.filter((q) => Math.abs(q.y - ln.chars[0].y) < ln.size * 0.5);
         // A mark left behind at another word.
@@ -335,7 +594,7 @@
     }
     // On a scan with a hidden OCR layer, sizes and places are rough and text that lines up is usually stamps
     // and specks, not a table.
-    const scan = !!m && imageCover(page, m) > 0.6 && page.__hiddenText;
+    const scan = hidden;
     const real = !!m && !scan;
     const items = [];
     const free = [];
@@ -355,6 +614,17 @@
       if (ln.vert) { const it = lineItem(ln, ln.chars); if (it) turned.push({ text: it.text, runs: it.runs, size: Math.min(8, it.size), bold: it.bold, y: 1e6, real: true }); continue; }
       // A wide gap inside a line usually separates two cells or two columns.
       for (const part of splitAtGaps(ln.chars)) { const it = lineItem(ln, part); if (it) free.push(it); }
+    }
+    // A bullet or a number with a wide gap after it (Word's lists) belongs to the words beside it.
+    if (real) {
+      for (const b of free.slice()) {
+        if (!/^([•●◦▪▫■▸►➢❖❑✓‣⁃∙·]|\(?(\d{1,2}|[a-zA-Z]|[أ-ي])[.)]|[-–—])$/.test(b.text) || b.vert) continue;
+        const near = free.filter((l) => l !== b && Math.abs(l.base - b.base) < b.size * 0.35 && !l.vert).map((l) => ({ l, d: lineRtl(l.text) ? b.x0 - l.x1 : l.x0 - b.x1 })).filter((q) => q.d > -1 && q.d < b.size * 3.6).sort((p, q) => p.d - q.d)[0];
+        if (!near || LIST.test(near.l.text)) continue;
+        const { l } = near;
+        l.runs = [{ ...l.runs[0], text: b.text + ' ', bold: b.bold, under: false }, ...l.runs]; l.text = runsText(l.runs);
+        l.mark = b; free.splice(free.indexOf(b), 1);
+      }
     }
     for (const g of grids) {
       const t = gridTable(g, art.fills);
@@ -377,6 +647,7 @@
 
   /** The page's own size and the edges of what is on it, so Word gets the same page. */
   function finish(items, page) {
+    items.drawn = !!page.__drawn;
     const b = page.getBounds();
     const w = b[2] - b[0]; const h = b[3] - b[1];
     const xs = items.filter((p) => p.x0 != null);
@@ -499,8 +770,8 @@
       if (r && Math.abs(yc(l) - r.yc) < Math.min(lh, l.y1 - l.y0) * 0.45 && r.ls.every((q) => l.x0 > q.x1 - 2 || l.x1 < q.x0 + 2)) r.ls.push(l); else rows.push({ yc: yc(l), ls: [l] });
     }
     const lines = rows.map(({ ls }) => {
-      if (ls.length === 1) return { ...ls[0], rtl: isRtl(ls[0].text), tabs: null };
-      const rtl = isRtl(ls.map((q) => q.text).join(' ')) || (rtlPage && !/[A-Za-z]{3}/.test(ls.map((q) => q.text).join(' ')));
+      if (ls.length === 1) return { ...ls[0], rtl: lineRtl(ls[0].text), tabs: null };
+      const rtl = lineRtl(ls.map((q) => q.text).join(' ')) || (rtlPage && !/[A-Za-z]{3}/.test(ls.map((q) => q.text).join(' ')));
       ls.sort((a, b) => (rtl ? b.x1 - a.x1 : a.x0 - b.x0));
       const runs = []; const tabs = [];
       ls.forEach((q, k) => {
@@ -527,7 +798,10 @@
     }
     const W = edge.R - edge.L || 1;
     const paras = []; let cur = null; let prev = null;
-    for (const l of lines) {
+    // The usual step from line to line on this page: a clearly wider one starts a new paragraph.
+    const hops = lines.slice(1).map((l, k) => (Math.abs(l.size - lines[k].size) < 0.6 ? yc(l) - yc(lines[k]) : 0)).filter((d, k) => d > lines[k + 1].size * 0.9 && d < lines[k + 1].size * 2.2).sort((a, b) => a - b);
+    const pitch = hops.length >= 4 ? hops[Math.floor(hops.length * 0.35)] : 0;
+    for (const [at, l] of lines.entries()) {
       l.fill = fillAt(art.fills, l.x0, l.y0, l.x1, l.y1);
       const rule = art.rules.some((r) => !r.used && prev && r.y > yc(prev) && r.y < yc(l) && r.x1 - r.x0 > W * 0.3);
       const start = (q) => (q.rtl ? edge.R - q.x1 : q.x0 - edge.L);
@@ -540,7 +814,11 @@
         // The first word of this line would have fitted on the line before: the writer pressed Enter there.
         const first = (l.x1 - l.x0) * Math.min(1, (l.text.split(' ')[0].length + 1) / Math.max(1, l.text.length));
         const short = end(prev) - widest > first + l.size * 0.8 || (end(prev) > W * 0.12 && end(prev) > first + l.size * 0.8);
-        split = step > Math.max(lh, l.size) * 2.1 || (usual && step > usual * 1.25) || short || !!prev.tabs || !!l.tabs || l.rtl !== cur.rtl
+        const after = lines[at + 1] ? yc(lines[at + 1]) - yc(l) : 0;
+        const wider = !usual && pitch && step > pitch * 1.3 && Math.abs(after - step) > step * 0.06;
+        // Two lines both pushed to the far side (a date above a number) are two lines, not one paragraph.
+        const aside = start(l) > W * 0.3 && start(prev) > W * 0.3 && end(l) < W * 0.03 && end(prev) < W * 0.03 && l.x1 - l.x0 < W * 0.45 && prev.x1 - prev.x0 < W * 0.45;
+        split = wider || aside || step > Math.max(lh, l.size) * 2.1 || (usual && step > usual * 1.25) || short || !!prev.tabs || !!l.tabs || l.rtl !== cur.rtl
           || Math.abs(l.size - prev.size) > Math.max(0.8, prev.size * 0.12) || l.fill !== prev.fill || LIST.test(l.text) || (l.bold !== prev.bold && cur.ls.length === 1)
           || (!(Math.abs((l.x0 + l.x1) - (prev.x0 + prev.x1)) < 6 && start(l) > W * 0.03) && Math.abs(start(l) - start(prev)) > l.size * 1.2 && !(cur.ls.length === 1 && start(l) < start(prev) + 1) && !LIST.test(prev.text));
         if (!split) cur.steps.push(step);
@@ -548,6 +826,9 @@
       if (split) { cur = { ls: [], steps: [], rtl: l.rtl }; paras.push(cur); }
       cur.ls.push(l); prev = l;
     }
+    // Both edges straight: every line but the last reaches the far side.
+    const straight = ({ ls, rtl }) => ls.length > 1 && ls.slice(0, -1).every((l) => !l.tabs && (rtl ? l.x0 - edge.L : edge.R - l.x1) < 1.6) && ls.slice(1).every((l) => Math.abs(rtl ? l.x1 - ls[1].x1 : l.x0 - ls[1].x0) < 1.6);
+    const just = paras.some((q) => q.ls.length > 3 && straight(q));
     return paras.map(({ ls, steps, rtl }) => {
       const x0 = Math.min(...ls.map((l) => l.x0)); const x1 = Math.max(...ls.map((l) => l.x1));
       const y0 = ls[0].y0; const y1 = ls[ls.length - 1].y1;
@@ -570,6 +851,7 @@
           if (rest.length) { const body = Math.min(...rest); const f = (rtl ? edge.R - ls[0].x1 : ls[0].x0 - edge.L) - body; if (Math.abs(f) > size * 0.4) { out.indent = body > size * 0.3 ? body : 0; out.first = f; } }
         }
       }
+      if (just && !out.center && !out.far && straight({ ls, rtl })) out.both = true;
       if (ls[0].tabs) out.tabs = ls[0].tabs;
       if (ls[0].fill) out.fill = ls[0].fill;
       if (steps.length) out.step = steps.reduce((a, b) => a + b, 0) / steps.length;
@@ -765,10 +1047,10 @@
   }
 
   function findGrids(page, m) {
-    const H = []; const V = [];
-    const add = (ax, ay, bx, by) => {
-      if (Math.abs(ay - by) < 1.5 && Math.abs(ax - bx) > 6) H.push({ y: (ay + by) / 2, x0: Math.min(ax, bx), x1: Math.max(ax, bx) });
-      else if (Math.abs(ax - bx) < 1.5 && Math.abs(ay - by) > 6) V.push({ x: (ax + bx) / 2, y0: Math.min(ay, by), y1: Math.max(ay, by) });
+    let H = []; let V = []; const FH = []; const FV = [];
+    const add = (h, v, ax, ay, bx, by) => {
+      if (Math.abs(ay - by) < 1.5) h.push({ y: (ay + by) / 2, x0: Math.min(ax, bx), x1: Math.max(ax, bx) });
+      else if (Math.abs(ax - bx) < 1.5) v.push({ x: (ax + bx) / 2, y0: Math.min(ay, by), y1: Math.max(ay, by) });
     };
     const segs = (path, ctm) => {
       const tp = (x, y) => [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]];
@@ -781,20 +1063,38 @@
       });
       return out;
     };
+    const pale = (c) => { const h = hexOf(c, true); return !!h && parseInt(h.slice(0, 2), 16) + parseInt(h.slice(2, 4), 16) + parseInt(h.slice(4, 6), 16) > 560; };
     try {
       const dev = new m.Device({
-        fillPath(path, evenOdd, ctm) {
+        fillPath(path, evenOdd, ctm, cs, color) {
           const b = path.getBounds(null, ctm);
           const w = b[2] - b[0]; const h = b[3] - b[1];
-          if (h <= 3 && w > 6) H.push({ y: (b[1] + b[3]) / 2, x0: b[0], x1: b[2] });
-          else if (w <= 3 && h > 6) V.push({ x: (b[0] + b[2]) / 2, y0: b[1], y1: b[3] });
-          else if (w < 2000 && h < 2000) for (const [a, c] of segs(path, ctm)) add(a[0], a[1], c[0], c[1]);
+          // Word fills the edge of a shaded cell with thin pale strips: they are shading, not lines.
+          if (Math.min(w, h) > 1.6 && Math.min(w, h) <= 4 && pale(color)) return;
+          if (h <= 3 && w > 3) H.push({ y: (b[1] + b[3]) / 2, x0: b[0], x1: b[2], ink: hexOf(color, true) });
+          else if (w <= 3 && h > 3) V.push({ x: (b[0] + b[2]) / 2, y0: b[1], y1: b[3] });
+          else if (w <= 3 && h <= 3) { H.push({ y: (b[1] + b[3]) / 2, x0: b[0], x1: b[2] }); V.push({ x: (b[0] + b[2]) / 2, y0: b[1], y1: b[3] }); } else if (w < 2000 && h < 2000) for (const [a, c] of segs(path, ctm)) add(FH, FV, a[0], a[1], c[0], c[1]);
         },
-        strokePath(path, stroke, ctm) { for (const [a, c] of segs(path, ctm)) add(a[0], a[1], c[0], c[1]); },
+        strokePath(path, stroke, ctm, cs, color) { const n = H.length; for (const [a, c] of segs(path, ctm)) add(H, V, a[0], a[1], c[0], c[1]); const ink = hexOf(color, true); for (let k = n; k < H.length; k++) H[k].ink = ink; },
       });
       page.run(dev, m.Matrix.identity);
       dev.close();
     } catch { return []; }
+    // A long line is often drawn in pieces, cell by cell (Word does): pieces that follow each other are one line.
+    const chain = (list, at, from, to) => {
+      const out = [];
+      for (const s of list.sort((a, b) => Math.round(a[at]) - Math.round(b[at]) || a[from] - b[from])) {
+        const long = s[to] - s[from] > 6;
+        let l = null; for (let k = out.length - 1; k >= 0 && k > out.length - 40; k--) if (Math.abs(out[k][at] - s[at]) < 0.8 && s[from] <= out[k][to] + 1.2 && s[to] >= out[k][from] - 1.2) { l = out[k]; break; }
+        if (l) { if (long && l.long && s[from] > l[from] + 6) (l.cuts = l.cuts || []).push(s[from]); l[from] = Math.min(l[from], s[from]); l[to] = Math.max(l[to], s[to]); l.long = l.long || long; } else out.push({ ...s, long });
+      }
+      return out.filter((s) => s.long && s[to] - s[from] > 6);
+    };
+    H = chain(H, 'y', 'x0', 'x1'); V = chain(V, 'x', 'y0', 'y1');
+    // The edge of a coloured box counts only where no line is drawn beside it.
+    const h0 = H.slice(); const v0 = V.slice();
+    for (const s of FH) if (s.x1 - s.x0 > 6 && !h0.some((q) => Math.abs(q.y - s.y) < 6 && q.x0 < s.x1 - 1 && q.x1 > s.x0 + 1)) H.push(s);
+    for (const s of FV) if (s.y1 - s.y0 > 6 && !v0.some((q) => Math.abs(q.x - s.x) < 6 && q.y0 < s.y1 - 1 && q.y1 > s.y0 + 1)) V.push(s);
     if (H.length < 3 || V.length < 3) return [];
     // Lines that touch belong to the same grid.
     const all = [...H.map((s) => ({ ...s, h: true })), ...V.map((s) => ({ ...s, h: false }))];
@@ -825,11 +1125,16 @@
     const area = (pb[2] - pb[0]) * (pb[3] - pb[1]);
     for (const g of groups.values()) {
       const gh = g.filter((s) => s.h); const gv = g.filter((s) => !s.h);
-      if (gh.length < 2 || gv.length < 2) continue;
+      const joints = gv.flatMap((s) => s.cuts || []).filter((y) => !gh.some((q) => Math.abs(q.y - y) < 6));
+      if (gh.length < (joints.length ? 1 : 2) || gv.length < 2) continue;
       const xs = cuts([...gv.map((s) => s.x), ...gh.flatMap((s) => [s.x0, s.x1])]);
-      const ys = cuts([...gh.map((s) => s.y), ...gv.flatMap((s) => [s.y0, s.y1])]);
+      let ys = cuts([...gh.map((s) => s.y), ...gv.flatMap((s) => [s.y0, s.y1])]);
+      // A heading block with no lines between its rows: the rows are where its upright lines were drawn in pieces.
+      if (ys.length < 3) ys = cuts([...ys, ...joints]);
       if (xs.length < 3 || ys.length < 3) continue;
-      grids.push({ xs, ys, gv, area, x0: xs[0], x1: xs[xs.length - 1], y0: ys[0], y1: ys[ys.length - 1], lines: [] });
+      const inks = {}; for (const s of g) if (s.ink) inks[s.ink] = (inks[s.ink] || 0) + 1;
+      const ink = Object.keys(inks).sort((a, b) => inks[b] - inks[a])[0] || '';
+      grids.push({ xs, ys, gv, area, ink: ink === 'FFFFFF' ? '' : ink, x0: xs[0], x1: xs[xs.length - 1], y0: ys[0], y1: ys[ys.length - 1], lines: [] });
     }
     return grids;
   }
@@ -874,7 +1179,7 @@
         if (!chars.every((ch) => !ch.c.trim() || ch.bold)) cell.bold = false;
       }
     }
-    const rows = []; const heights = [];
+    const rows = []; const heights = []; let pad = 5.4;
     for (let r = 0; r < nr; r++) {
       const h = ys[r + 1] - ys[r];
       // Thin empty strips between double lines are not rows; a full empty row (a blank line of a form) is.
@@ -891,6 +1196,7 @@
         const runs = [];
         c.lines.forEach((l) => addRuns(runs, l.runs));
         const padL = c.x0 - xs[a]; const padR = xs[b + 1] - c.x1;
+        pad = Math.min(pad, Math.max(1.5, Math.min(padL, padR) * 0.85));
         const align = Math.abs(padL - padR) < Math.max(3, (xs[b + 1] - xs[a]) * 0.04) && padL > c.size ? 'center' : padR < padL - c.size && padR < c.size * 1.5 ? 'right' : 'left';
         return { ...cell, text: runsText(runs), runs, size: c.size, vert: c.lines.every((l) => l.vert), align, middle: Math.abs((c.y0 + c.y1) - (ys[r] + ys[r + 1])) < Math.max(3, h * 0.2) };
       }));
@@ -900,7 +1206,7 @@
     for (let r = 0; r < nr; r++) for (const [a, b] of spans[r]) if ((xs[b + 1] - xs[a]) * (ys[r + 1] - ys[r]) > g.area * 0.3) return null;
     const words = rows.flat().map((c) => c.text).join(' ');
     const widths = xs.slice(1).map((x, c) => x - xs[c]);
-    return { type: 'table', rows, widths, heights, rtl: isRtl(words), y: g.y0, y1: g.y1, x0: g.x0, x1: g.x1, text: words, size: 10 };
+    return { type: 'table', rows, widths, heights, rtl: isRtl(words), y: g.y0, y1: g.y1, x0: g.x0, x1: g.x1, text: words, size: 10, pad, ink: g.ink };
   }
 
   /** Tables without lines: three or more rows whose text sits in the same columns. Two wide columns of
@@ -1260,8 +1566,8 @@
   }
 
   // A list item starts with a bullet, a number or a letter: 1. 2) a) (iv) أ) ١-
-  const LIST = /^\s*(?:[•●◦▪■▸►‣⁃∙·*]|[-–—](?=\s)|\(?(?:\d{1,3}|[a-zA-Z]|[ivx]{1,4})[.)]|[٠-٩]{1,3}[.)\-]|[أ-ي][.)\-])\s+/;
-  const BULLET = /^\s*(?:[•●◦▪■▸►‣⁃∙·*]|[-–—])\s+/;
+  const LIST = /^\s*(?:[•●◦▪▫■▸►➢❖❑✓‣⁃∙·*]|[-–—](?=\s)|\(?(?:\d{1,3}|[a-zA-Z]|[ivx]{1,4})[.)]|[٠-٩]{1,3}[.)\-]|[أ-ي][.)\-])\s+/;
+  const BULLET = /^\s*(?:[•●◦▪▫■▸►➢❖❑‣⁃∙·*]|[-–—])\s+/;
 
   /** Joins the lines of one paragraph; a hyphen at the end of a Latin line joins the word. */
   function joinLines(lines) {
@@ -2099,7 +2405,7 @@
     const n = String(name || '').replace(/^[A-Z]{6}\+/, '').toLowerCase().replace(/[\s_-]/g, '');
     for (const [re, f] of [[/calibri|carlito/, 'Calibri'], [/cambria|caladea/, 'Cambria'], [/tahoma/, 'Tahoma'], [/verdana/, 'Verdana'], [/georgia/, 'Georgia'],
       [/segoe/, 'Segoe UI'], [/trebuc/, 'Trebuchet MS'], [/garamond/, 'Garamond'], [/comic/, 'Comic Sans MS'], [/traditionalarabic/, 'Traditional Arabic'],
-      [/simplifiedarabic/, 'Simplified Arabic'], [/sakkal/, 'Sakkal Majalla'], [/aptos/, 'Calibri'], [/century/, 'Century Gothic'], [/courier|mono|consol/, 'Courier New'],
+      [/simplifiedarabic/, 'Simplified Arabic'], [/sakkal/, 'Sakkal Majalla'], [/arabictypesetting/, 'Arabic Typesetting'], [/andalus/, 'Andalus'], [/aptos/, 'Calibri'], [/century/, 'Century Gothic'], [/courier|mono|consol/, 'Courier New'],
       [/sans|arial|helvet/, 'Arial'], [/times|serif|roman|minion|palatino|bookman|naskh|amiri|cmr|nimbusrom|scheherazade/, 'Times New Roman']]) if (re.test(n)) return f;
     return 'Arial';
   }
@@ -2118,8 +2424,14 @@
       const color = r.color && !(/^F[0-9A-F]F[0-9A-F]F/.test(r.color) && !p.fill) ? `<w:color w:val="${r.color}"/>` : '';
       const pr = `<w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:cs="${f}"/>${r.bold ? '<w:b/><w:bCs/>' : ''}${r.italic ? '<w:i/><w:iCs/>' : ''}${color}<w:sz w:val="${hs}"/><w:szCs w:val="${cs}"/>${r.under ? '<w:u w:val="single"/>' : ''}${r.sup ? '<w:vertAlign w:val="superscript"/>' : ''}`;
       // In a right-to-left paragraph, words in Latin letters are written as left-to-right runs.
-      const parts = latin ? ['', r.text] : rtl ? r.text.split(/([A-Za-zÀ-ɏ](?:[^\u0600-\u06FF\t]*[A-Za-zÀ-ɏ0-9])?)/) : [r.text];
-      return parts.map((t, k) => (t ? `<w:r>${pr}${rtl && !(k % 2) ? '<w:rtl/>' : ''}</w:rPr>${t.split('\t').map((x) => (x ? `<w:t xml:space="preserve">${esc(x)}</w:t>` : '')).join('<w:tab/>')}</w:r>` : '')).join('');
+      if (rtl && r.ltr) {
+        const [, a, t, z] = r.text.match(/^(\s*)([^]*?)(\s*)$/);
+        const one = (x, dir) => (x ? `<w:r>${pr}${dir}</w:rPr>${x.split('\t').map((w) => (w ? `<w:t xml:space="preserve">${esc(w)}</w:t>` : '')).join('<w:tab/>')}</w:r>` : '');
+        return one(a, '<w:rtl/>') + one(t, '') + one(z, '<w:rtl/>');
+      }
+      const parts = latin ? ['', r.text] : rtl ? r.text.split(/([A-Za-zÀ-ɏ](?:[^\u0600-\u06FF\t]*[A-Za-zÀ-ɏ0-9])?)/) : r.text.split(/([\u0600-\u06FF](?:[^A-Za-zÀ-ɏ\t]*[\u0600-\u06FF])?)/);
+      // Arabic words inside a left-to-right paragraph are written right to left, or Word swaps them.
+      return parts.map((t, k) => (t ? `<w:r>${pr}${(rtl ? !(k % 2) : k % 2) ? '<w:rtl/>' : ''}</w:rPr>${t.split('\t').map((x) => (x ? `<w:t xml:space="preserve">${esc(x)}</w:t>` : '')).join('<w:tab/>')}</w:r>` : '')).join('');
     }).join('');
   }
   const shdXml = (fill) => (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : '');
@@ -2160,7 +2472,9 @@
     const half = Math.round(size.pt * 2);
     // Word's own single line is about 1.17 times the letter size; wider steps on the page become wider lines.
     const line = p.step ? Math.round(Math.max(0.9, Math.min(3, p.step / (p.size * 1.17))) * 240) : 240;
-    const jc = p.center ? 'center' : p.far ? 'right' : '';
+    // These fonts leave a lot of room above and below their letters: the step on the page is kept exactly.
+    const tall = p.real && /^(Traditional Arabic|Simplified Arabic|Sakkal Majalla|Arabic Typesetting|Andalus)$/.test(font || (p.runs && p.runs[0] && p.runs[0].fam) || '');
+    const jc = p.center ? 'center' : p.far ? 'right' : p.both ? 'both' : '';
     const ind = [];
     const side = bullet ? Math.max(18, (p.indent || 0) + 14) : p.indent || 0;
     if (side && !p.center && !p.far) ind.push(`w:left="${tw(side)}"`);
@@ -2171,7 +2485,7 @@
     const bdr = p.rule ? `<w:pBdr><w:bottom w:val="single" w:sz="${Math.max(4, Math.min(48, Math.round(p.rule.h * 8)))}" w:space="${Math.min(12, Math.round(p.rule.gap))}" w:color="${p.rule.color || '000000'}"/></w:pBdr>` : '';
     const pPr = '<w:pPr>' + (size.heading ? '<w:keepNext/>' : '') + (bullet ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : '')
       + bdr + shdXml(p.fill) + tabs + (rtl ? '<w:bidi/>' : '')
-      + `<w:spacing w:before="${tw(Math.max(0, (p.gap || 0) - (line > 240 ? p.step - p.size * 1.17 : 0)))}" w:after="0" w:line="${line}" w:lineRule="auto"/>`
+      + `<w:spacing w:before="${tw(Math.max(0, (p.gap || 0) - (line > 240 ? p.step - p.size * 1.17 : 0)))}" w:after="0" w:line="${tall ? tw(p.step || p.size * 1.35) : line}" w:lineRule="${tall ? 'exact' : 'auto'}"/>`
       + (ind.length ? `<w:ind ${ind.join(' ')}/>` : '') + (jc ? `<w:jc w:val="${jc}"/>` : '') + markSize(half) + '</w:pPr>';
     return `<w:p>${pPr}${runsXml(p, rtl, half, font, !!p.bold)}</w:p>`;
   }
@@ -2210,7 +2524,7 @@
     const sides = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'];
     const borders = t.borders === 'none' ? sides.map(nil).join('')
       : t.borders === 'box' ? sides.map((n, k) => (k < 4 ? line(n, 'BFBFBF') : nil(n))).join('')
-        : sides.map((n) => line(n, '808080')).join('');
+        : sides.map((n) => line(n, t.ink || '808080')).join('');
     const cellXml = (cell, c0, fill) => {
       const w = grid.slice(c0, c0 + cell.span).reduce((a, x) => a + x, 0);
       const rtl = isRtl(cell.text);
@@ -2227,8 +2541,8 @@
       const fill = t.fills && t.fills[r];
       return `<w:tr>${t.real && t.heights && t.heights[r] ? `<w:trPr><w:trHeight w:val="${tw(t.heights[r])}" w:hRule="atLeast"/></w:trPr>` : ''}${row.map((cell) => { const x = cellXml(cell, c0, fill); c0 += cell.span; return x; }).join('')}</w:tr>`;
     }).join('');
-    const pad = t.side ? 0 : t.real ? 30 : 80;
-    return `<w:tbl><w:tblPr>${t.rtl ? '<w:bidiVisual/>' : ''}<w:tblW w:w="${t.real ? TOTAL : 0}" w:type="${t.real ? 'dxa' : 'auto'}"/>${t.real ? `<w:tblInd w:w="${tw(Math.max(0, t.inset || 0))}" w:type="dxa"/>` : ''}<w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${pad}" w:type="dxa"/><w:right w:w="${pad}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${trs}</w:tbl>${t.real ? spacer(1) : '<w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>'}`;
+    const pad = t.side ? 0 : t.real ? tw(t.pad || 1.5) : 80;
+    return `<w:tbl><w:tblPr>${t.rtl ? '<w:bidiVisual/>' : ''}<w:tblW w:w="${t.real ? TOTAL : 0}" w:type="${t.real ? 'dxa' : 'auto'}"/>${t.real ? `<w:tblInd w:w="${tw(Math.max(0, t.inset || 0)) + (pad > 30 ? pad : 0)}" w:type="dxa"/>` : ''}<w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${pad}" w:type="dxa"/><w:right w:w="${pad}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${trs}</w:tbl>${t.real ? spacer(1) : '<w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>'}`;
   }
 
   // ---- One PDF page = one Word page. Word's letters and lines run a little larger than the PDF's, so a full page used
@@ -2674,6 +2988,43 @@
     return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
 
+  // ---------------------------------------------------------------- pages kept while a long scan is read
+  // A phone often closes a page that works for long. Each scanned page is kept on this device as soon as it is read
+  // (never sent anywhere), so choosing the same file again goes on from there. It is deleted once the file is made,
+  // and in any case after two days.
+  const READ_DB = 'fm-read'; let readDb = null;
+  const keepDb = () => (readDb = readDb || new Promise((ok) => {
+    try {
+      const r = indexedDB.open(READ_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('p');
+      r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);
+    } catch { ok(null); }
+  }));
+  const keyRange = (key) => IDBKeyRange.bound(key + '|', key + '|\uffff');
+  async function keepPage(key, i, r) {
+    const db = await keepDb(); if (!db) return;
+    try { db.transaction('p', 'readwrite').objectStore('p').put({ r, at: Date.now() }, key + '|' + String(i).padStart(5, '0')); } catch { /* not kept: it would be read again */ }
+  }
+  async function keptPages(key) {
+    const db = await keepDb(); const got = new Map(); if (!db) return got;
+    return new Promise((ok) => {
+      try {
+        const q = db.transaction('p').objectStore('p').openCursor(keyRange(key));
+        q.onsuccess = () => { const c = q.result; if (!c) { ok(got); return; } got.set(Number(String(c.key).split('|').pop()), c.value.r); c.continue(); };
+        q.onerror = () => ok(got);
+      } catch { ok(got); }
+    });
+  }
+  async function dropPages(key) {
+    const db = await keepDb(); if (!db) return;
+    try {
+      const st = db.transaction('p', 'readwrite').objectStore('p');
+      if (key) { st.delete(keyRange(key)); return; }
+      const old = Date.now() - 2 * 864e5;
+      const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (c) { if (c.value.at < old) c.delete(); c.continue(); } };
+    } catch { /* nothing to delete */ }
+  }
+
   // ---------------------------------------------------------------- run
   async function run(items, ui) {
     const mode = val('read');
@@ -2694,10 +3045,14 @@
     stopBtn.style.marginTop = '14px';
     stopBtn.textContent = 'Stop and keep the pages read so far';
     stopBtn.addEventListener('click', () => { ctx.stop = true; stopBtn.disabled = true; FM.log('pdf2word-stop'); });
-    if (busy) busy.appendChild(stopBtn);
+    const keepNote = document.createElement('p');
+    keepNote.hidden = true; keepNote.className = 'hint'; keepNote.style.marginTop = '10px';
+    keepNote.textContent = 'The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.';
+    if (busy) { busy.appendChild(stopBtn); busy.appendChild(keepNote); }
+    dropPages();
     const t0 = performance.now();
     let scanMs = 0; let scanTotal = 0; let pagesTotal = 0; let fixedTotal = 0; let stopped = false; let scanTables = 0;
-    const out = []; const docs = [];
+    const out = []; const docs = []; const finished = [];
     const sig = { conf: [], fail: '', lost: 0, light: 0, empty: 0, words: 0, n: {} };
     try {
       for (const [k, it] of items.entries()) {
@@ -2730,7 +3085,7 @@
             // A scan whose hidden OCR text falls apart into one-word pieces was read badly by another program.
             const words1 = paras.filter((p) => !p.type).map((p) => p.text.split(/\s+/).length).sort((a, b) => a - b);
             const pieces = cover > 0.6 && page.__hiddenText && words1.length >= 15 && words1[Math.floor(words1.length / 2)] <= 2;
-            if (mode === 'auto' && (pieces || textBroken(paras.map((p) => p.text).join(' ')))) { fixed++; ocr = true; }
+            if (mode === 'auto' && (pieces || textBroken(paras.map((p) => p.text).join(' '), paras.drawn))) { fixed++; ocr = true; }
             else { typed++; words += paras.reduce((s, p) => s + p.text.split(/\s+/).length, 0); paras.pageH = page.getBounds()[3] - page.getBounds()[1]; pages[j] = paras; }
           }
           page.destroy();
@@ -2740,17 +3095,30 @@
         if (ui.kind) ui.kind(`pages=${list.length}${jobs.length ? ` scanned=${jobs.length} ticked=${lang}` : ' typed'}${fixed ? ` reread=${fixed}` : ''}`);
         // Pass 2: OCR, several pages at the same time.
         if (jobs.length) {
-          let next = 0; let done = 0;
+          let next = 0; let done = 0; let before = 0;
+          const keep = jobs.length > 3 ? [it.file.name, it.file.size, it.file.lastModified, dpi, lang, pictures ? 1 : 0].join('|') : '';
+          if (keep) {
+            const got = await keptPages(keep);
+            for (const job of jobs.slice()) {
+              const r = got.get(job.i); if (!r || !r.paras) continue;
+              pages[job.j] = r.paras; words += r.words; scanned++; done++; before++;
+              if (r.conf) sig.conf.push(r.conf);
+              jobs.splice(jobs.indexOf(job), 1);
+            }
+          }
+          const all = jobs.length + before;
+          if (before) { sig.n.kept = before; FM.log('pdf2word-resumed'); }
           const began = performance.now();
           // How long is left, once a few pages show the speed of this device.
           const left = () => {
-            if (done < 2 || done >= jobs.length) return '';
-            const min = ((performance.now() - began) / done) * (jobs.length - done) / 60000;
+            if (done - before < 2 || done >= all) return '';
+            const min = ((performance.now() - began) / (done - before)) * (all - done) / 60000;
             return min > 0.7 ? ` · about ${Math.max(1, Math.round(min))} min left` : ' · less than a minute left';
           };
-          const tick = () => ui.progress(k + 0.1 + (done / jobs.length) * 0.9, items.length,
-            `${it.file.name} · reading scanned pages ${done} / ${jobs.length}${left()}`);
+          const tick = () => ui.progress(k + 0.1 + (done / all) * 0.9, items.length,
+            `${it.file.name} · reading scanned pages ${done} / ${all}${left()}`);
           if (jobs.length > 1) stopBtn.hidden = false;
+          if (keep && jobs.length > 8) keepNote.hidden = false;
           tick();
           // Arabic ticked but the pages are in English: after one page the others are read without Arabic, which is
           // much quicker. A page that then comes out unsure is read again with every ticked language.
@@ -2770,6 +3138,7 @@
               r.paras.land = bd[2] - bd[0] > r.paras.pageH;
               scanMs += performance.now() - ts;
               pages[job.j] = r.paras; words += r.words; scanned++; done++;
+              if (keep && jobs.includes(job)) keepPage(keep, job.i, { paras: r.paras, words: r.words, conf: r.conf });
               if (r.conf) sig.conf.push(r.conf);
               scanTables += r.paras.filter((x) => x.type === 'table').length;
               tick();
@@ -2791,7 +3160,7 @@
             }
           };
           // The first engine loads the language files; the others start once they are cached.
-          await getWorker(lang, ui, null, 0);
+          if (jobs.length) await getWorker(lang, ui, null, 0);
           await Promise.all([...Array(Math.min(S, jobs.length)).keys()].map(runner));
           // Not enough memory (or an engine that died): fresh engine, one page at a time, smaller picture. A page
           // that still fails is left out, and the rest of the file is kept.
@@ -2811,7 +3180,8 @@
             sig.light = rest.length;
             if (!pages.some((x) => x)) throw new Error('This device ran out of memory. Close other tabs, or convert fewer pages at a time.');
           }
-          if (ctx.stop && done < jobs.length) stopped = true;
+          if (ctx.stop && done < all) stopped = true;
+          if (done >= all && keep) finished.push(keep);
         }
         scanTotal += scanned; fixedTotal += fixed;
         const kept = pages.filter((p) => p);
@@ -2837,9 +3207,10 @@
         if (ctx.stop) break;
       }
     } finally {
-      stopBtn.remove();
+      stopBtn.remove(); keepNote.remove();
       for (const d of docs) { try { d.destroy(); } catch { /* already closed */ } }
     }
+    finished.forEach(dropPages);
     ui.progress(1, 1);
     // Counted in the usage sheet, so slow or wrong runs can be traced to scanned files, broken text or size.
     const bucket = (x) => (x <= 1 ? String(x) : x <= 5 ? '2-5' : x <= 20 ? '6-20' : x <= 50 ? '21-50' : '50plus');
@@ -2867,7 +3238,7 @@
       const txt = p.map((x) => x.text || '').join(' ');
       const ar = (txt.match(RTL_CHARS) || []).length; const la = (txt.match(LTR_CHARS) || []).length;
       add('ar', ar); add('la', la); add('chars', txt.replace(/\s/g, '').length); add('pages');
-      add('broken', textBroken(txt) ? 1 : 0);
+      add('broken', textBroken(txt, p.drawn) ? 1 : 0);
       for (const x of p) {
         if (x.type === 'table') { add(x.side ? 'cols' : x.plain ? 'loose' : 'tables'); if (x.widths.length > 9) add('widetables'); }
         else if (x.type === 'image') add('pics'); else if (x.type === 'block') add('cols');
@@ -2882,7 +3253,7 @@
     const L = (n.ar || 0) + (n.la || 0);
     d.push(`text=${!L ? 'none' : n.ar > L * 0.8 ? 'arabic' : n.ar > L * 0.15 ? 'arabic+latin' : 'latin'}`);
     if (r.scanTotal || r.mode === 'ocr') d.push(`ticked=${r.lang}`);
-    for (const k of ['tables', 'loose', 'widetables', 'pics', 'cols', 'land', 'big', 'broken']) if (n[k]) d.push(`${k}=${n[k]}`);
+    for (const k of ['kept', 'tables', 'loose', 'widetables', 'pics', 'cols', 'land', 'big', 'broken']) if (n[k]) d.push(`${k}=${n[k]}`);
     if (sig.conf.length) d.push(`sure=${Math.round(sig.conf.reduce((a, b) => a + b, 0) / sig.conf.length)}%`, `worst=${Math.round(Math.min(...sig.conf))}%`);
     if (sig.empty) d.push(`empty=${sig.empty}`);
     if (r.fixedTotal) d.push(`reread=${r.fixedTotal}`);
