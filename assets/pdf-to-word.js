@@ -1582,21 +1582,37 @@
 
   const workers = {};
   /** One reading engine per language set and slot. Several slots read several pages at the same time. */
-  function getWorker(lang, ui, psm, slot = 0) {
-    const key = lang + (psm || '') + '#' + slot;
+  function getWorker(lang, ui, slot = 0) {
+    const key = lang + '#' + slot;
     if (!workers[key]) {
       workers[key] = (async () => {
         if (!slot) ui.progress(0, 1, 'Loading the reading engine and language files (first time only)…');
         const Tesseract = await FM.tesseract();
         // The small language files read as well as the big ones in our tests and take a third less time.
-        let w;
-        try { w = await Tesseract.createWorker(lang, 1, { langPath: 'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0', gzip: false, cachePath: 'fast' }); } catch { w = await Tesseract.createWorker(lang, 1); }
-        if (psm) await w.setParameters({ tessedit_pageseg_mode: psm });
-        return w;
+        try { return await Tesseract.createWorker(lang, 1, { langPath: 'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0', gzip: false, cachePath: 'fast' }); } catch { return await Tesseract.createWorker(lang, 1); }
       })();
       workers[key].catch(() => { delete workers[key]; });
     }
     return workers[key];
+  }
+  const turns = {};
+  /** Reads one picture. psm says what it shows: 6 a page or a block of text, 7 one line. (Reading pages as 3 is an
+   *  eighth quicker, but it mixed up the order of forms and lost numbers.) Each engine does one picture at a time. */
+  function readImage(lang, ctx, slot, psm, img, opts = {}, want = { text: true, blocks: true }) {
+    const key = lang + '#' + slot;
+    const go = async () => {
+      const w = await getWorker(lang, ctx.ui, slot);
+      if (w.psm !== psm) { await w.setParameters({ tessedit_pageseg_mode: psm }); w.psm = psm; }
+      return (await w.recognize(img, opts, want)).data;
+    };
+    const p = (turns[key] || Promise.resolve()).then(go, go);
+    turns[key] = p.catch(() => {});
+    return p;
+  }
+  /** Runs the small jobs of one page on all the engines that page may use. */
+  async function shareOut(list, ctx, fn) {
+    let k = 0;
+    await Promise.all((ctx.team || [ctx.slot || 0]).map(async (slot) => { while (k < list.length) { const x = list[k++]; await fn(x, slot); } }));
   }
   /** Closes one engine (a page language no longer needed). */
   async function closeWorker(lang, slot) {
@@ -1608,12 +1624,19 @@
     const all = Object.keys(workers).map((k) => { const w = workers[k]; delete workers[k]; return w; });
     for (const w of all) { try { await (await w).terminate(); } catch { /* already gone */ } }
   }
+  // Marked while several engines work on a phone; cleared when they are done and when the visitor looks away or
+  // leaves. A mark that is still there means the phone closed the page itself: the next read is lighter.
+  const BUSY = 'fm-read-busy';
+  const crashed = () => { try { return Date.now() - Number(localStorage.getItem(BUSY) || 0) < 2 * 864e5; } catch { return false; } };
+  const markBusy = (on) => { try { if (on) localStorage.setItem(BUSY, Date.now()); else localStorage.removeItem(BUSY); } catch { /* private mode */ } };
   /** How many pages to read at once: each engine needs its own memory, so phones get fewer. */
+  const phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
   function slots() {
     const cores = navigator.hardwareConcurrency || 2;
     const mem = navigator.deviceMemory || 4;
-    const phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
-    if (phone) return cores >= 8 && mem >= 6 ? 2 : 1;
+    // An engine needs about 100 MB. Safari does not say how much memory there is; its phones have 6 cores.
+    // A phone that closed the page during a long read gets one engine the next time.
+    if (phone) return mem <= 2 || crashed() ? 1 : cores >= 8 ? (mem >= 8 ? 4 : 3) : cores >= 4 ? 2 : 1;
     if (mem <= 2) return 1;
     return Math.max(1, Math.min(cores >= 12 ? 6 : 4, cores - 1, Math.floor(mem / 1.3)));
   }
@@ -1934,7 +1957,7 @@
   /** Cells that came out empty or unsure are cut out and read on their own: a page-wide read often
    *  skips short cells (a lone number, a one-letter heading) or mixes them with the rules nearby. */
   async function rereadCells(grids, g, W, H, lang, ctx) {
-    let budget = 160;
+    let budget = 160; const jobs = [];
     for (const t of grids) {
       // In an Arabic table a cell read as a few Latin letters is usually an Arabic word misread.
       const arTable = lang.includes('ara') && isRtl(t.bands.flatMap((b) => b.cells.flatMap((c) => c.words.map((x) => x.text))).join(' '));
@@ -1954,20 +1977,22 @@
           const P = 12; const cw = x1 - x0 + 1 + 2 * P; const ch = y1 - y0 + 1 + 2 * P;
           const cg = new Uint8ClampedArray(cw * ch).fill(255);
           for (let y = y0; y <= y1; y++) cg.set(g.subarray(y * W + x0, y * W + x1 + 1), (y - y0 + P) * cw + P);
-          const img = await grayImage(cg, cw, ch);
-          const tidy = (r) => ({ text: clean((r.data.text || '').replace(/\s+/g, ' ')).replace(/^[|\[\]_~]+|[|\[\]_~]+$/g, '').trim(), conf: r.data.confidence || 0 });
-          let best = tidy(await (await getWorker(lang, ctx.ui, '6', ctx.slot)).recognize(img));
+          jobs.push({ c, ws, conf, arTable, img: grayImage(cg, cw, ch) });
+        }
+      }
+    }
+    await shareOut(jobs, ctx, async ({ c, ws, conf, arTable, img }, slot) => {
+          const tidy = (r) => ({ text: clean((r.text || '').replace(/\s+/g, ' ')).replace(/^[|\[\]_~]+|[|\[\]_~]+$/g, '').trim(), conf: r.confidence || 0 });
+          let best = tidy(await readImage(lang, ctx, slot, '6', img, {}, { text: true }));
           if (arTable && /[A-Za-z]/.test(best.text)) {
-            const ar = tidy(await (await getWorker('ara', ctx.ui, '6', ctx.slot)).recognize(img));
+            const ar = tidy(await readImage('ara', ctx, slot, '6', img, {}, { text: true }));
             if (ar.text && ar.conf >= best.conf - 10) best = ar;
           }
           const old = ws.map((x) => x.text).join(' ');
           // Keep the first reading when the second one only swaps Arabic for Latin letters.
-          if (arTable && isRtl(old) && !isRtl(best.text) && /[A-Za-z]/.test(best.text)) continue;
+          if (arTable && isRtl(old) && !isRtl(best.text) && /[A-Za-z]/.test(best.text)) return;
           if (best.text && best.conf >= Math.max(40, Math.min(conf, 85))) c.text = best.text;
-        }
-      }
-    }
+    });
   }
 
   /** A found table → the same table item the typed-PDF reader makes. */
@@ -2123,7 +2148,7 @@
     });
   }
 
-  async function readScan(m, page, ctx, w) {
+  async function readScan(m, page, ctx) {
     const { dpi, lang } = ctx;
     const pix = P.render(m, page, dpi, 'gray');
     const first = pixGray(pix);
@@ -2140,9 +2165,8 @@
     let grids = ctx.tables === false ? [] : findGrid(g, W, H, dpi);
     const hrules = grids.hrules || [];
     for (const t of grids) eraseGrid(g, W, t);
-    const png = await grayImage(g, W, H);
     // rotateAuto straightens what is still crooked (not when tables were found: their cells need these exact positions).
-    const { data } = await w.recognize(png, { rotateAuto: !deg && !grids.length }, { text: true, blocks: true });
+    const data = await readImage(lang, ctx, ctx.slot || 0, '6', grayImage(g, W, H), { rotateAuto: !deg && !grids.length });
     if (grids.some((t) => t.open)) {
       const all = [];
       for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const x of l.words || []) all.push({ text: clean(x.text), conf: x.confidence, bbox: x.bbox });
@@ -2167,20 +2191,18 @@
           }
           const lineText = words.map((x) => x.text).join(' ');
           if (recheck && isRtl(lineText)) {
-            for (const wd of words) {
-              if (!/[A-Za-z]/.test(wd.text) || wd.conf >= 75 || /@|\d/.test(wd.text)) continue;
+            const unsure = words.filter((wd) => /[A-Za-z]/.test(wd.text) && !(wd.conf >= 75) && !/@|\d/.test(wd.text));
+            await shareOut(unsure, ctx, async (wd, slot) => {
               const pad = Math.round((l.bbox.y1 - l.bbox.y0) * 0.25);
               const x0 = Math.max(0, wd.bbox.x0 - pad); const y0 = Math.max(0, l.bbox.y0 - pad);
               const cw = Math.min(W, wd.bbox.x1 + pad) - x0; const ch = Math.min(H, l.bbox.y1 + pad) - y0;
-              if (cw < 3 || ch < 3) continue;
+              if (cw < 3 || ch < 3) return;
               const cg = new Uint8ClampedArray(cw * ch);
               for (let y = 0; y < ch; y++) cg.set(g.subarray((y0 + y) * W + x0, (y0 + y) * W + x0 + cw), y * cw);
-              const aw = await getWorker('ara', ctx.ui, '7', ctx.slot);
-              const r = await aw.recognize(grayImage(cg, cw, ch));
-              const t = clean(r.data.text || '');
+              const t = clean((await readImage('ara', ctx, slot, '7', grayImage(cg, cw, ch), {}, { text: true })).text || '');
               wd.text = t && isRtl(t) ? t : '';
               wd.reread = true;
-            }
+            });
             // Re-read words that sat next to each other were an LTR run: put them back right to left.
             for (let a = 0; a < words.length; a++) {
               if (!words[a].reread) continue;
@@ -2344,7 +2366,7 @@
     }
     const strong = recs.filter((r) => !r.weak);
     const out = strong.slice();
-    let budget = 8;
+    let budget = 8; const jobs = [];
     for (const s of spots) {
       if (budget-- <= 0 || (s.x1 - s.x0) * (s.y1 - s.y0) > W * H * 0.25) continue;
       s.got = 0;
@@ -2358,10 +2380,12 @@
       for (const v of cg) sum += v;
       // White letters on a dark box: turned round to dark on white.
       if (sum / cg.length < 120) for (let i = 0; i < cg.length; i++) cg[i] = 255 - cg[i];
-      const img = await grayImage(cg, cw, ch);
-      const res = await (await getWorker(lang, ctx.ui, '6', ctx.slot)).recognize(img, {}, { text: true, blocks: true });
+      jobs.push({ s, x0, y0, img: grayImage(cg, cw, ch) });
+    }
+    await shareOut(jobs, ctx, async (q, slot) => { q.res = await readImage(lang, ctx, slot, '6', q.img); });
+    for (const { s, x0, y0, res } of jobs) {
       const inStrong = (x) => { const cx = (x.bbox.x0 + x.bbox.x1) / 2; const cy = (x.bbox.y0 + x.bbox.y1) / 2; return strong.some((r) => cx > r.bb.x0 && cx < r.bb.x1 && cy > r.bb.y0 && cy < r.bb.y1); };
-      for (const b of res.data.blocks || []) {
+      for (const b of res.blocks || []) {
         for (const p of b.paragraphs || []) {
           const pi = nextPi();
           for (const l of p.lines || []) {
@@ -3038,6 +3062,7 @@
     const excel = val('out') === 'excel';
     const ctx = { dpi, lang, ui, stop: false };
     const S = mode === 'text' ? 0 : slots();
+    const seen = () => markBusy(!document.hidden); const away = () => markBusy(false);
     // A long scanned file can take many minutes on a slow computer: the visitor can stop and keep what is read.
     const busy = $('kitBusy');
     const stopBtn = document.createElement('button');
@@ -3124,14 +3149,14 @@
           // much quicker. A page that then comes out unsure is read again with every ticked language.
           const less = lang.split('+').filter((x) => x !== 'ara').join('+');
           const file = { lang, sure: !less || less === lang };
-          const readPage = async (job, w, c) => {
+          const readPage = async (job, c) => {
             const ts = performance.now();
             const pg = doc.loadPage(job.i);
             try {
-              let r = await readScan(m, pg, c, w);
+              let r = await readScan(m, pg, c);
               if (c.lang !== lang && (r.conf < 78 || r.latin < 60)) {
                 file.lang = lang; file.sure = true;
-                r = await readScan(m, pg, { ...c, lang }, await getWorker(lang, ui, null, c.slot));
+                r = await readScan(m, pg, { ...c, lang });
               } else if (!file.sure && r.latin > 300 && r.latin > r.arabic * 30) { file.lang = less; file.sure = true; }
               const bd = pg.getBounds();
               r.paras.pageH = bd[3] - bd[1];
@@ -3145,6 +3170,9 @@
             } finally { pg.destroy(); }
           };
           const again = [];
+          const crew = Math.min(S, jobs.length);
+          // Engines without a page of their own help with the pages being read.
+          const teamOf = (slot) => [...Array(S).keys()].filter((x) => x % crew === slot).slice(0, 4);
           const runner = async (slot) => {
             let mine = '';
             while (next < jobs.length && !ctx.stop) {
@@ -3153,15 +3181,16 @@
               const job = jobs[next++];
               try {
                 const use = file.lang;
-                if (mine && mine !== use) await closeWorker(mine, slot);
+                if (mine && mine !== use) for (const x of teamOf(slot)) await closeWorker(mine, x);
                 mine = use;
-                await readPage(job, await getWorker(use, ui, null, slot), { ...ctx, lang: use, slot });
+                await readPage(job, { ...ctx, lang: use, slot, team: teamOf(slot) });
               } catch (e) { console.warn('page failed', job.i + 1, e); sig.fail = String((e && e.message) || e); again.push(job); return; }
             }
           };
           // The first engine loads the language files; the others start once they are cached.
-          if (jobs.length) await getWorker(lang, ui, null, 0);
-          await Promise.all([...Array(Math.min(S, jobs.length)).keys()].map(runner));
+          if (jobs.length) await getWorker(lang, ui, 0);
+          if (phone && S > 1 && jobs.length) { markBusy(true); document.addEventListener('visibilitychange', seen); window.addEventListener('pagehide', away); }
+          await Promise.all([...Array(crew).keys()].map(runner));
           // Not enough memory (or an engine that died): fresh engine, one page at a time, smaller picture. A page
           // that still fails is left out, and the rest of the file is kept.
           if (again.length) {
@@ -3172,7 +3201,7 @@
             await closeWorkers();
             for (const job of rest) {
               if (ctx.stop || bad >= 3) { if (bad >= 3) sig.lost++; continue; }
-              try { await readPage(job, await getWorker(lang, ui, null, 0), light); bad = 0; } catch (e) {
+              try { await readPage(job, light); bad = 0; } catch (e) {
                 console.warn('page left out', job.i + 1, e); sig.fail = String((e && e.message) || e); sig.lost++; bad++;
                 await closeWorkers();
               }
@@ -3208,6 +3237,7 @@
       }
     } finally {
       stopBtn.remove(); keepNote.remove();
+      if (phone && S > 1) { document.removeEventListener('visibilitychange', seen); window.removeEventListener('pagehide', away); markBusy(false); }
       for (const d of docs) { try { d.destroy(); } catch { /* already closed */ } }
     }
     finished.forEach(dropPages);
@@ -3226,7 +3256,7 @@
     if (stopped) FM.log('pdf2word-stopped');
     const total = (performance.now() - t0) / 1000;
     FM.log('pdf2word-total-' + (total < 30 ? 'under30s' : total < 120 ? '30s-2m' : total < 600 ? '2-10m' : 'over10m'));
-    if (window.FMsignal) window.FMsignal(describe(sig, { pagesTotal, scanTotal, scanMs, fixedTotal, total, excel, stopped, lang, mode }));
+    if (window.FMsignal) window.FMsignal(describe(sig, { pagesTotal, scanTotal, scanMs, fixedTotal, total, excel, stopped, lang, mode, engines: S }));
     return out;
   }
 
@@ -3258,6 +3288,7 @@
     if (sig.empty) d.push(`empty=${sig.empty}`);
     if (r.fixedTotal) d.push(`reread=${r.fixedTotal}`);
     if (n.pages) d.push(`letters/page=${Math.round(n.chars / n.pages)}`);
+    if (r.scanTotal) d.push(`engines=${r.engines}`);
     if (sig.light) d.push(`lowmemory=${sig.light}`);
     if (sig.lost) d.push(`lostpages=${sig.lost}`);
     if (r.scanTotal) d.push(`s/page=${Math.round(r.scanMs / r.scanTotal / 1000)}`);
