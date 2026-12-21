@@ -44,6 +44,7 @@ const CORE = new Set(['index.html', 'merge.html', 'compress.html', 'pdf-to-word.
 const LOCALE = { en: 'en_US', ar: 'ar_AR', ...LANGS };
 const FONTS = { ar: 'Noto+Sans+Arabic', hi: 'Noto+Sans+Devanagari' };
 const langsOf = (file) => ['en', 'ar', ...(CORE.has(file) ? Object.keys(LANGS) : [])];
+const INDEXED_LANGS = ['en', 'ar'];
 
 // cat = colour of the share image: files (blue), pdf (red), qa (green).
 const PAGES = [
@@ -803,6 +804,9 @@ function seoBlock(page, lang, desc, jsonLd) {
   };
   const lines = [
     `<link rel="canonical" href="${urlOf(page.file, lang)}">`,
+    // Only English and Arabic are offered to search engines (decided 2026-12-21: the 6 other languages
+    // brought almost no visitors and slowed Google down). Those pages still work for people who pick them.
+    ...(INDEXED_LANGS.includes(lang) ? [] : [`<meta name="robots" content="noindex, follow">`]),
     ...langsOf(page.file).map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(page.file, l)}" data-switch="${rel(l)}">`),
     `<link rel="alternate" hreflang="x-default" href="${urlOf(page.file, 'en')}">`,
     `<meta property="og:type" content="website">`,
@@ -1003,7 +1007,7 @@ const lastmodOf = (file, lang) => {
 const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'];
 for (const page of PAGES) {
-  const langs = langsOf(page.file);
+  const langs = langsOf(page.file).filter((l) => INDEXED_LANGS.includes(l));
   for (const lang of langs) {
     sitemap.push('  <url>', `    <loc>${urlOf(page.file, lang)}</loc>`, `    <lastmod>${lastmodOf(page.file, lang)}</lastmod>`,
       ...langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${urlOf(page.file, l)}"/>`),
