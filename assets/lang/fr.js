@@ -1575,7 +1575,8 @@
    "As in the PDF": "Comme dans le PDF",
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Cet appareil n'a plus assez de mémoire. Fermez d'autres onglets ou convertissez moins de pages à la fois.",
    "250 DPI": "250 DPI",
-   "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Les pages déjà lues sont conservées sur cet appareil. Si cette page se ferme, choisissez à nouveau le même fichier et la lecture reprendra là où elle s’est arrêtée."
+   "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Les pages déjà lues sont conservées sur cet appareil. Si cette page se ferme, choisissez à nouveau le même fichier et la lecture reprendra là où elle s’est arrêtée.",
+   "Add a picture of each scanned page": "Ajouter une image de chaque page numérisée"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],

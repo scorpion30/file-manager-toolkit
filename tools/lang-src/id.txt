@@ -1573,3 +1573,4 @@
 1572|Memori perangkat ini habis. Tutup tab lain, atau konversi lebih sedikit halaman sekaligus.
 1573|=
 1574|Halaman yang sudah dibaca disimpan di perangkat ini. Jika halaman ini tertutup, pilih lagi file yang sama dan prosesnya akan berlanjut dari sana.
+1575|Tambahkan gambar setiap halaman pindaian

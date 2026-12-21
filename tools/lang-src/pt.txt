@@ -1573,3 +1573,4 @@
 1572|Este dispositivo ficou sem memória. Feche outras abas ou converta menos páginas de cada vez.
 1573|=
 1574|As páginas já lidas ficam guardadas neste dispositivo. Se esta página fechar, escolha o mesmo arquivo novamente e a leitura continua de onde parou.
+1575|Adicionar uma imagem de cada página digitalizada

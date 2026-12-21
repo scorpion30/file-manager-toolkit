@@ -1573,3 +1573,4 @@
 1572|Bu cihazın belleği doldu. Diğer sekmeleri kapatın veya bir seferde daha az sayfa dönüştürün.
 1573|=
 1574|Okunan sayfalar bu cihazda saklanır. Bu sayfa kapanırsa aynı dosyayı yeniden seçin; kaldığı yerden devam eder.
+1575|Taranan her sayfanın resmini ekle

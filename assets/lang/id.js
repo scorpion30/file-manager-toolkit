@@ -1575,7 +1575,8 @@
    "As in the PDF": "Seperti di PDF",
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Memori perangkat ini habis. Tutup tab lain, atau konversi lebih sedikit halaman sekaligus.",
    "250 DPI": "250 DPI",
-   "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Halaman yang sudah dibaca disimpan di perangkat ini. Jika halaman ini tertutup, pilih lagi file yang sama dan prosesnya akan berlanjut dari sana."
+   "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Halaman yang sudah dibaca disimpan di perangkat ini. Jika halaman ini tertutup, pilih lagi file yang sama dan prosesnya akan berlanjut dari sana.",
+   "Add a picture of each scanned page": "Tambahkan gambar setiap halaman pindaian"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

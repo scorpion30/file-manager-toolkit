@@ -1575,7 +1575,8 @@
    "As in the PDF": "जैसा PDF में है",
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "इस डिवाइस की मेमोरी कम पड़ गई। दूसरे टैब बंद करें, या एक बार में कम पेज बदलें।",
    "250 DPI": "250 DPI",
-   "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "पढ़े जा चुके पेज इसी डिवाइस पर रखे जाते हैं। अगर यह पेज बंद हो जाए, तो वही फ़ाइल फिर से चुनें और काम वहीं से आगे बढ़ेगा।"
+   "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "पढ़े जा चुके पेज इसी डिवाइस पर रखे जाते हैं। अगर यह पेज बंद हो जाए, तो वही फ़ाइल फिर से चुनें और काम वहीं से आगे बढ़ेगा।",
+   "Add a picture of each scanned page": "हर स्कैन किए गए पेज की तस्वीर जोड़ें"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

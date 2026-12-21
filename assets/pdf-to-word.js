@@ -1520,7 +1520,7 @@
   /** Lines repeated at the top or bottom of most pages (running titles, page numbers) are taken out of
    *  the text. A fixed title goes into the Word header; page numbers become Word's own page numbers. */
   function pullRepeats(pages) {
-    const real = pages.filter((p) => p && p.pageH);
+    const real = pages.filter((p) => p && p.pageH && !p.isPic);
     if (real.length < 3) return {};
     const key = (t) => t.replace(/[0-9٠-٩]+/g, '#').replace(/\s+/g, ' ').trim().toLowerCase();
     const bands = { top: new Map(), bottom: new Map() };
@@ -1589,6 +1589,8 @@
         if (!slot) ui.progress(0, 1, 'Loading the reading engine and language files (first time only)…');
         const Tesseract = await FM.tesseract();
         // The small language files read as well as the big ones in our tests and take a third less time.
+        // Arabic is read with the bigger, more careful model: the light one misses more Arabic words.
+        if (/ara/.test(lang) && !window.__ocrFast) { try { return await Tesseract.createWorker(lang, 1); } catch { /* the light one below */ } }
         try { return await Tesseract.createWorker(lang, 1, { langPath: 'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0', gzip: false, cachePath: 'fast' }); } catch { return await Tesseract.createWorker(lang, 1); }
       })();
       workers[key].catch(() => { delete workers[key]; });
@@ -2602,7 +2604,10 @@
     if (ext) return gaps + Number(ext.getAttribute('cy')) / 12700 + 4;
     let x = num(ind, 'firstLine') / 20; let h = 0; let total = 0; let space = 0;
     for (const r of kids(p, 'r')) {
-      const pr = kid(r, 'rPr'); const size = (num(kid(pr, 'sz'), 'val') || 24) / 2; const bold = !!kid(pr, 'b');
+      const pr = kid(r, 'rPr');
+      // Arabic letters take the complex-script size (szCs), which can differ from the Latin one.
+      const cs = !!kid(pr, 'rtl') || /[\u0590-\u08FF\uFB1D-\uFEFC]/.test(r.textContent);
+      const size = (num(kid(pr, cs && kid(pr, 'szCs') ? 'szCs' : 'sz'), 'val') || 24) / 2; const bold = !!kid(pr, 'b');
       const f = kid(pr, 'rFonts'); const font = (f && f.getAttribute('w:ascii')) || 'Arial'; const lh = size * (LINE[font] || 1.2);
       for (const c of r.children) {
         if (c.localName === 'tab') { x += size * 2; continue; }
@@ -2802,6 +2807,19 @@
   const mainTable = (items) => items.filter((x) => x.type === 'table' && x.borders !== 'none')
     .sort((a, b) => b.rows.length * b.widths.length - a.rows.length * a.widths.length)[0];
   const rowText = (row) => row.map((c) => (c.text || '').trim()).join('|');
+
+  /** The scanned page as a JPEG picture, as big as the text area allows, on a Word page of its own. */
+  function pagePicture(m, page, paras) {
+    const b = page.getBounds(); const w = b[2] - b[0]; const h = b[3] - b[1];
+    const scale = Math.min(130 / 72, 1700 / Math.max(w, h));
+    const pix = page.toPixmap(m.Matrix.scale(scale, scale), m.ColorSpace.DeviceRGB, false, true);
+    const data = pix.asJPEG(75, false).slice(); pix.destroy();
+    // Word puts a picture taller than the text area on a page of its own anyway: keep it inside the margins.
+    const k = Math.min(1, (h - 90) / h);
+    const pic = [{ type: 'image', data, ext: 'jpeg', w: w * k, h: h * k, x0: 0, x1: w * k, y0: 0, y1: h * k, y: 0, real: true, text: '' }];
+    pic.pageH = paras.pageH; pic.land = paras.land; pic.isPic = true;
+    return pic;
+  }
 
   async function buildXlsx(pages, { font, title, header, footer, pageNum, pictures }) {
     font = font || 'Arial';
@@ -3058,6 +3076,7 @@
     const dpi = Number(val('dpi'));
     const breaks = $('pageBreaks').checked;
     const pictures = !$('pictures') || $('pictures').checked;
+    const scanPics = !!($('scanPics') && $('scanPics').checked);
     const font = $('font').value;
     const excel = val('out') === 'excel';
     const ctx = { dpi, lang, ui, stop: false };
@@ -3087,6 +3106,7 @@
         const list = pagesIn($('optPages').value, n);
         pagesTotal += list.length;
         const pages = new Array(list.length).fill(null);
+        const picOf = {}; const confs = [];
         const jobs = [];
         let scanned = 0; let typed = 0; let words = 0; let empty = 0; let fixed = 0; let tables = 0; let images = 0;
         // Pass 1: pages with good text are read straight away (fast); pages that need OCR wait for pass 2.
@@ -3127,6 +3147,8 @@
             for (const job of jobs.slice()) {
               const r = got.get(job.i); if (!r || !r.paras) continue;
               pages[job.j] = r.paras; words += r.words; scanned++; done++; before++;
+              if (r.conf) confs.push(r.conf);
+              if (scanPics && !excel) { const pg = doc.loadPage(job.i); try { picOf[job.j] = pagePicture(m, pg, r.paras); } finally { pg.destroy(); } }
               if (r.conf) sig.conf.push(r.conf);
               jobs.splice(jobs.indexOf(job), 1);
             }
@@ -3162,6 +3184,8 @@
               r.paras.pageH = bd[3] - bd[1];
               r.paras.land = bd[2] - bd[0] > r.paras.pageH;
               scanMs += performance.now() - ts;
+              if (scanPics && !excel) picOf[job.j] = pagePicture(m, pg, r.paras);
+              if (r.conf) confs.push(r.conf);
               pages[job.j] = r.paras; words += r.words; scanned++; done++;
               if (keep && jobs.includes(job)) keepPage(keep, job.i, { paras: r.paras, words: r.words, conf: r.conf });
               if (r.conf) sig.conf.push(r.conf);
@@ -3213,7 +3237,8 @@
           if (done >= all && keep) finished.push(keep);
         }
         scanTotal += scanned; fixedTotal += fixed;
-        const kept = pages.filter((p) => p);
+        // A picture of a scanned page goes on its own Word page, after the text read from it.
+        const kept = pages.flatMap((p, j) => (!p ? [] : picOf[j] ? [p, picOf[j]] : [p]));
         const hf = pullRepeats(kept);
         for (const p of kept) {
           p.sort((a, b) => a.y - b.y);
@@ -3221,6 +3246,7 @@
           images += p.filter((x) => x.type === 'image').length;
           if (!p.length) empty++;
         }
+        if (Object.keys(picOf).length) FM.log('pdf2word-scan-pictures');
         const base = FMKit.baseOf(it.file.name);
         const blob = excel ? await buildXlsx(kept, { font, title: base, pictures, ...hf }) : await buildDocx(kept, { breaks, font, title: base, ...hf });
         const bits = [];
@@ -3230,9 +3256,11 @@
         if (images) bits.push(`${images} picture(s)`);
         if (fixed) bits.push(`${fixed} page(s) re-read for clean text`);
         if (empty) bits.push(`${empty} with nothing to read`);
-        if (kept.length < list.length) bits.push(`${ctx.stop ? 'stopped' : 'not enough memory'}: ${list.length - kept.length} page(s) not read`);
+        const hard = confs.length && !scanPics && (confs.reduce((a, b) => a + b, 0) / confs.length < 85 || Math.min(...confs) < 72);
+        if (hard) { bits.push('the scan was hard to read in places: tick “Add a picture of each scanned page” (More options) and convert again, to check the text against the page'); FM.log('pdf2word-hard-scan'); }
+        if (kept.length - Object.keys(picOf).length < list.length) bits.push(`${ctx.stop ? 'stopped' : 'not enough memory'}: ${list.length - kept.length} page(s) not read`);
         profile(sig, kept); sig.empty += empty; sig.words += words;
-        out.push({ name: FMKit.safeName(base + (excel ? '.xlsx' : '.docx')), blob, folder: it.folder, note: bits.join(', '), noteKind: words && kept.length === list.length ? 'good' : 'warn', words });
+        out.push({ name: FMKit.safeName(base + (excel ? '.xlsx' : '.docx')), blob, folder: it.folder, note: bits.join(', '), noteKind: words && kept.length >= list.length && !hard ? 'good' : 'warn', words });
         if (ctx.stop) break;
       }
     } finally {

@@ -1573,3 +1573,4 @@
 1572|Cet appareil n'a plus assez de mémoire. Fermez d'autres onglets ou convertissez moins de pages à la fois.
 1573|=
 1574|Les pages déjà lues sont conservées sur cet appareil. Si cette page se ferme, choisissez à nouveau le même fichier et la lecture reprendra là où elle s’est arrêtée.
+1575|Ajouter une image de chaque page numérisée

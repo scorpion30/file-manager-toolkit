@@ -1573,3 +1573,4 @@
 1572|Este dispositivo se quedó sin memoria. Cierra otras pestañas o convierte menos páginas a la vez.
 1573|=
 1574|Las páginas ya leídas se guardan en este dispositivo. Si esta página se cierra, elija de nuevo el mismo archivo y continuará desde ahí.
+1575|Añadir una imagen de cada página escaneada

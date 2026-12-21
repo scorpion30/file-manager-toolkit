@@ -301,6 +301,7 @@ const PAGES = [
         ${opt('Font', '<select id="font" aria-label="Font"><option value="">As in the PDF</option><option>Arial</option><option>Calibri</option><option>Times New Roman</option><option>Tahoma</option><option>Simplified Arabic</option><option>Traditional Arabic</option></select>')}
         <label class="check"><input type="checkbox" id="pageBreaks" checked> Start each PDF page on a new Word page</label>
         <label class="check"><input type="checkbox" id="pictures" checked> Copy pictures and drawings</label>
+        <label class="check"><input type="checkbox" id="scanPics"> Add a picture of each scanned page</label>
       </div></details>`,
       '<p class="hint">Scanned pages: the first run downloads the reading engine and language files (a few MB), then it works offline.</p>',
     ],
