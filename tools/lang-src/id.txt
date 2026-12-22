@@ -1574,3 +1574,10 @@
 1573|=
 1574|Halaman yang sudah dibaca disimpan di perangkat ini. Jika halaman ini tertutup, pilih lagi file yang sama dan prosesnya akan berlanjut dari sana.
 1575|Tambahkan gambar setiap halaman pindaian
+1576|Mesin pembaca tidak bisa berjalan di browser ini. Tutup tab dan aplikasi lain lalu coba lagi, atau buka halaman ini di Chrome atau di komputer.
+1577|Mesin pembaca berhenti merespons.
+1578|Tidak perlu email: balasan kami akan muncul di situs ini saat Anda membukanya lagi di perangkat dan browser ini.
+1579|Balasan untuk pesan Anda
+1580|Pesan Anda:
+1581|Oke, terima kasih
+1582|Tulis lagi kepada kami

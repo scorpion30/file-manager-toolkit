@@ -716,6 +716,8 @@ tr.has-problem td { background: var(--danger-soft); }
 .fb-panel .fb-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .fb-panel .fb-privacy { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .fb-panel .fb-note { margin: 4px 0 0; font-size: 13px; color: var(--danger); min-height: 1em; }
+.fb-panel .fb-reply { margin: 4px 0; white-space: pre-wrap; font-size: 15px; line-height: 1.6; border-inline-start: 4px solid var(--accent); padding: 4px 12px; }
+.fb-panel .fb-reply-yours { margin: 0; white-space: pre-wrap; font-size: 13px; color: var(--muted); max-height: 7em; overflow: auto; }
 .fb-panel .fb-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
 @media print { .fb-open, .fb-overlay { display: none !important; } }
 

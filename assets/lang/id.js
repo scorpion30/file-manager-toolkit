@@ -1576,7 +1576,14 @@
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Memori perangkat ini habis. Tutup tab lain, atau konversi lebih sedikit halaman sekaligus.",
    "250 DPI": "250 DPI",
    "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Halaman yang sudah dibaca disimpan di perangkat ini. Jika halaman ini tertutup, pilih lagi file yang sama dan prosesnya akan berlanjut dari sana.",
-   "Add a picture of each scanned page": "Tambahkan gambar setiap halaman pindaian"
+   "Add a picture of each scanned page": "Tambahkan gambar setiap halaman pindaian",
+   "The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.": "Mesin pembaca tidak bisa berjalan di browser ini. Tutup tab dan aplikasi lain lalu coba lagi, atau buka halaman ini di Chrome atau di komputer.",
+   "The reading engine stopped responding.": "Mesin pembaca berhenti merespons.",
+   "No e-mail needed: our reply will show here on the site when you open it again on this device and browser.": "Tidak perlu email: balasan kami akan muncul di situs ini saat Anda membukanya lagi di perangkat dan browser ini.",
+   "A reply to your message": "Balasan untuk pesan Anda",
+   "Your message:": "Pesan Anda:",
+   "OK, thanks": "Oke, terima kasih",
+   "Write to us again": "Tulis lagi kepada kami"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

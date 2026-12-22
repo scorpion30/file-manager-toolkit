@@ -1576,7 +1576,14 @@
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Bu cihazın belleği doldu. Diğer sekmeleri kapatın veya bir seferde daha az sayfa dönüştürün.",
    "250 DPI": "250 DPI",
    "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Okunan sayfalar bu cihazda saklanır. Bu sayfa kapanırsa aynı dosyayı yeniden seçin; kaldığı yerden devam eder.",
-   "Add a picture of each scanned page": "Taranan her sayfanın resmini ekle"
+   "Add a picture of each scanned page": "Taranan her sayfanın resmini ekle",
+   "The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.": "Okuma motoru bu tarayıcıda başlatılamadı. Diğer sekmeleri ve uygulamaları kapatıp tekrar deneyin ya da bu sayfayı Chrome’da veya bir bilgisayarda açın.",
+   "The reading engine stopped responding.": "Okuma motoru yanıt vermiyor.",
+   "No e-mail needed: our reply will show here on the site when you open it again on this device and browser.": "E-posta gerekmez: yanıtımız, siteyi bu cihaz ve tarayıcıda yeniden açtığınızda burada görünecek.",
+   "A reply to your message": "Mesajınıza bir yanıt",
+   "Your message:": "Mesajınız:",
+   "OK, thanks": "Tamam, teşekkürler",
+   "Write to us again": "Bize tekrar yazın"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

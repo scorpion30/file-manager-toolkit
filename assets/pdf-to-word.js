@@ -1587,11 +1587,11 @@
     if (!workers[key]) {
       workers[key] = (async () => {
         if (!slot) ui.progress(0, 1, 'Loading the reading engine and language files (first time only)…');
-        const Tesseract = await FM.tesseract();
         // The small language files read as well as the big ones in our tests and take a third less time.
         // Arabic is read with the bigger, more careful model: the light one misses more Arabic words.
-        if (/ara/.test(lang) && !window.__ocrFast) { try { return await Tesseract.createWorker(lang, 1); } catch { /* the light one below */ } }
-        try { return await Tesseract.createWorker(lang, 1, { langPath: 'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0', gzip: false, cachePath: 'fast' }); } catch { return await Tesseract.createWorker(lang, 1); }
+        // If one kind does not start (a phone short of memory, a dropped download), the other is tried.
+        const fast = { langPath: 'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0', gzip: false, cachePath: 'fast' };
+        return FM.ocrEngine(lang, /ara/.test(lang) && !window.__ocrFast ? [{}, fast] : [fast, {}]);
       })();
       workers[key].catch(() => { delete workers[key]; });
     }
@@ -1605,7 +1605,14 @@
     const go = async () => {
       const w = await getWorker(lang, ctx.ui, slot);
       if (w.psm !== psm) { await w.setParameters({ tessedit_pageseg_mode: psm }); w.psm = psm; }
-      return (await w.recognize(img, opts, want)).data;
+      // An engine the phone stopped (no memory) never answers: after 5 minutes it is closed and the page is read
+      // again more lightly, instead of the visitor waiting for ever.
+      let timer;
+      const stuck = new Promise((ok, no) => { timer = setTimeout(() => no(new Error('The reading engine stopped responding.')), 300000); });
+      try { return (await Promise.race([w.recognize(img, opts, want), stuck])).data; } catch (e) {
+        if (/stopped responding/.test(e.message)) { delete workers[key]; try { w.terminate(); } catch { /* gone */ } }
+        throw e;
+      } finally { clearTimeout(timer); }
     };
     const p = (turns[key] || Promise.resolve()).then(go, go);
     turns[key] = p.catch(() => {});

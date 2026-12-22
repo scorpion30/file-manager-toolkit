@@ -1574,3 +1574,10 @@
 1573|=
 1574|Las páginas ya leídas se guardan en este dispositivo. Si esta página se cierra, elija de nuevo el mismo archivo y continuará desde ahí.
 1575|Añadir una imagen de cada página escaneada
+1576|El motor de lectura no pudo iniciarse en este navegador. Cierra otras pestañas y apps y vuelve a intentarlo, o abre esta página en Chrome o en un ordenador.
+1577|El motor de lectura dejó de responder.
+1578|No hace falta correo: nuestra respuesta aparecerá aquí en el sitio cuando lo vuelvas a abrir en este dispositivo y navegador.
+1579|Una respuesta a tu mensaje
+1580|Tu mensaje:
+1581|Vale, gracias
+1582|Escríbenos de nuevo

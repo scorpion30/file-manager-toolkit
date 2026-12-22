@@ -107,6 +107,26 @@
   async function excel() { await loadScript(LIBS.excel); return window.ExcelJS; }
   async function jszip() { await loadScript(LIBS.zip); return window.JSZip; }
   async function tesseract() { await loadScript(LIBS.tesseract); return window.Tesseract; }
+  /** Starts a reading engine (Tesseract). On phones the first try often fails (a download that dropped, or no memory
+   *  free for a moment), so each way is tried twice. If none starts, the error says in plain words what to do, and
+   *  err.log says where it stopped (for the usage sheet). */
+  async function ocrEngine(lang, ways = [{}]) {
+    const T = await tesseract();
+    let stage = 'start'; let why = '';
+    for (const opts of ways) {
+      for (let k = 0; k < 2; k++) {
+        try {
+          return await T.createWorker(lang, 1, { ...opts, logger: (m) => { if (m && m.status) stage = m.status; }, errorHandler: () => {} });
+        } catch (e) {
+          why = (e && e.message) || (typeof e === 'string' ? e : '') || 'no-message';
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+      }
+    }
+    const err = new Error('The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.');
+    err.log = ('engine-' + stage + '-' + why).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60);
+    throw err;
+  }
   let mupdfPromise = null;
   function mupdf() {
     if (!mupdfPromise) {
@@ -657,7 +677,7 @@
     wizard,
     openPdf, wireDropzone, choosePdfFiles, choosePdfFolder,
     $, esc, collator, canDirectAccess, splitName, formatBytes,
-    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, downloadBlob,
+    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, ocrEngine, downloadBlob,
     scanDirectory, scanFileList, pickFolder, ensurePermission, fileOf,
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,

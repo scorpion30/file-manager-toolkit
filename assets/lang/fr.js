@@ -1576,7 +1576,14 @@
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "Cet appareil n'a plus assez de mémoire. Fermez d'autres onglets ou convertissez moins de pages à la fois.",
    "250 DPI": "250 DPI",
    "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "Les pages déjà lues sont conservées sur cet appareil. Si cette page se ferme, choisissez à nouveau le même fichier et la lecture reprendra là où elle s’est arrêtée.",
-   "Add a picture of each scanned page": "Ajouter une image de chaque page numérisée"
+   "Add a picture of each scanned page": "Ajouter une image de chaque page numérisée",
+   "The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.": "Le moteur de lecture n’a pas pu démarrer dans ce navigateur. Fermez les autres onglets et applications puis réessayez, ou ouvrez cette page dans Chrome ou sur un ordinateur.",
+   "The reading engine stopped responding.": "Le moteur de lecture ne répond plus.",
+   "No e-mail needed: our reply will show here on the site when you open it again on this device and browser.": "Pas besoin d’e-mail : notre réponse s’affichera ici sur le site quand vous l’ouvrirez à nouveau sur cet appareil et ce navigateur.",
+   "A reply to your message": "Une réponse à votre message",
+   "Your message:": "Votre message :",
+   "OK, thanks": "D’accord, merci",
+   "Write to us again": "Nous écrire à nouveau"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],

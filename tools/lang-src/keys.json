@@ -1574,5 +1574,12 @@
  "This device ran out of memory. Close other tabs, or convert fewer pages at a time.",
  "250 DPI",
  "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.",
- "Add a picture of each scanned page"
+ "Add a picture of each scanned page",
+ "The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.",
+ "The reading engine stopped responding.",
+ "No e-mail needed: our reply will show here on the site when you open it again on this device and browser.",
+ "A reply to your message",
+ "Your message:",
+ "OK, thanks",
+ "Write to us again"
 ]

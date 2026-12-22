@@ -551,7 +551,7 @@
         setBusy(false);
         toast((e && e.message) || String(e), 'error');
         // Shows in the usage sheet as e.g. "pdf2word-error-password-protected", so failed runs can be counted.
-        log('error-' + String((e && e.message) || e).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40));
+        log('error-' + String((e && (e.log || e.message)) || e || 'unknown').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40));
       }
     });
     // A visitor who leaves or switches tabs while a run is still working (noted once per run).

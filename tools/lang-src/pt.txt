@@ -1574,3 +1574,10 @@
 1573|=
 1574|As páginas já lidas ficam guardadas neste dispositivo. Se esta página fechar, escolha o mesmo arquivo novamente e a leitura continua de onde parou.
 1575|Adicionar uma imagem de cada página digitalizada
+1576|O motor de leitura não conseguiu iniciar neste navegador. Feche outras abas e apps e tente de novo, ou abra esta página no Chrome ou num computador.
+1577|O motor de leitura parou de responder.
+1578|Não precisa de e-mail: nossa resposta aparecerá aqui no site quando você abri-lo de novo neste aparelho e navegador.
+1579|Uma resposta à sua mensagem
+1580|Sua mensagem:
+1581|Ok, obrigado
+1582|Escreva-nos de novo

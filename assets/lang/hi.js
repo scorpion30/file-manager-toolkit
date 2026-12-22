@@ -1576,7 +1576,14 @@
    "This device ran out of memory. Close other tabs, or convert fewer pages at a time.": "इस डिवाइस की मेमोरी कम पड़ गई। दूसरे टैब बंद करें, या एक बार में कम पेज बदलें।",
    "250 DPI": "250 DPI",
    "The pages already read are kept on this device. If this page closes, choose the same file again and it goes on from there.": "पढ़े जा चुके पेज इसी डिवाइस पर रखे जाते हैं। अगर यह पेज बंद हो जाए, तो वही फ़ाइल फिर से चुनें और काम वहीं से आगे बढ़ेगा।",
-   "Add a picture of each scanned page": "हर स्कैन किए गए पेज की तस्वीर जोड़ें"
+   "Add a picture of each scanned page": "हर स्कैन किए गए पेज की तस्वीर जोड़ें",
+   "The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.": "इस ब्राउज़र में पढ़ने वाला इंजन शुरू नहीं हो सका। दूसरे टैब और ऐप बंद करके फिर कोशिश करें, या यह पेज Chrome में या कंप्यूटर पर खोलें।",
+   "The reading engine stopped responding.": "पढ़ने वाला इंजन जवाब नहीं दे रहा।",
+   "No e-mail needed: our reply will show here on the site when you open it again on this device and browser.": "ई-मेल ज़रूरी नहीं: जब आप इसी डिवाइस और ब्राउज़र पर साइट दोबारा खोलेंगे, हमारा जवाब यहीं दिखेगा।",
+   "A reply to your message": "आपके संदेश का जवाब",
+   "Your message:": "आपका संदेश:",
+   "OK, thanks": "ठीक है, धन्यवाद",
+   "Write to us again": "हमें फिर से लिखें"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

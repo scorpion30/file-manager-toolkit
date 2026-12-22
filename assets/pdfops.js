@@ -17,7 +17,9 @@
     if (!text || (!/\d|last/.test(text) && /(?:^|\s)(?:all|every|everything|whole|entire|tout|tous|toutes|todo|todos|todas|tudo|semua|hepsi|tüm|tümü|tamamı|सभी|सब)(?:\s|$)|كل|جميع/.test(text))) return Array.from({ length: count }, (_, i) => i);
     const out = [];
     const seen = new Set();
-    for (let part of text.split(/[,،;]/)) {
+    // "11-12-13-14" and "3 5 9" are lists of single pages, not one range.
+    const parts = text.split(/[,،;]/).flatMap((x) => (/^\s*\d+(?:\s*[-–]\s*\d+){2,}\s*$|^\s*\d+(?:\s+\d+)+\s*$/.test(x) ? x.trim().split(/\s*[-–\s]\s*/) : [x]));
+    for (let part of parts) {
       part = part.trim().toLowerCase();
       if (!part) continue;
       let a; let b;

@@ -149,6 +149,8 @@
     privacy: 'الإيميل بيُستخدم للرد عليك بس. ملفاتك عمرها ما بتتبعت.',
     send: 'إرسال', cancel: 'إلغاء', sending: 'جاري الإرسال…',
     thanks: 'وصلتنا رسالتك، شكراً!', thanksReply: 'هنرد عليك على إيميلك قريب.',
+    thanksSite: 'من غير إيميل كمان هيوصلك ردنا: هيظهر لك هنا على الموقع لما تفتحه تاني من نفس الجهاز والمتصفح.',
+    replyTitle: 'رد على رسالتك', replyYours: 'رسالتك:', replyOk: 'تمام، شكراً', replyMore: 'اكتب لنا تاني',
     empty: 'اكتب رسالتك الأول.', badEmail: 'الإيميل مش مكتوب صح.', failed: 'ماقدرناش نبعت. جرّب تاني.',
     off: 'الإرسال مش شغال لسه.',
   } : {
@@ -159,6 +161,8 @@
     privacy: 'Your e-mail is only used to reply to you. Your files are never sent.',
     send: 'Send', cancel: 'Cancel', sending: 'Sending…',
     thanks: 'Got it, thank you!', thanksReply: "We'll reply to your e-mail soon.",
+    thanksSite: 'No e-mail needed: our reply will show here on the site when you open it again on this device and browser.',
+    replyTitle: 'A reply to your message', replyYours: 'Your message:', replyOk: 'OK, thanks', replyMore: 'Write to us again',
     empty: 'Please write a message first.', badEmail: 'That e-mail does not look right.', failed: 'Could not send. Please try again.',
     off: 'Sending is not switched on yet.',
   };
@@ -213,9 +217,10 @@
       const ok = await send({ kind: 'feedback', type: select.value, message: text, name: name.value.trim(), email: mail, page, lang, visitor });
       sendBtn.disabled = false;
       if (!ok) { note.textContent = T.failed; return; }
+      try { localStorage.setItem('fm-wrote', Date.now()); } catch { /* ignore */ }
       form.replaceChildren(
         el('h3', { text: T.thanks }),
-        el('p', { class: 'fb-lead', text: mail ? T.thanksReply : '' }),
+        el('p', { class: 'fb-lead', text: mail ? T.thanksReply : T.thanksSite }),
         el('div', { class: 'fb-actions' }, [Object.assign(el('button', { type: 'button', class: 'btn primary', text: 'OK' }), { onclick: close })]),
       );
     });
@@ -408,7 +413,7 @@
       const message = `${vote === 'no' ? '👎' : vote === 'some' ? '🙂' : vote ? '👍' : '💬'} Saved time: ${saved} | ${tool} | about: ${topic.value}`
         + (vote !== 'yes' && missing.size ? ` | missing: ${[...missing].join(', ')}` : '') + (text ? `\n${text}` : '');
       if (!local && !noLog) send({ kind: 'feedback', type: vote === 'no' ? 'problem' : topic.value === 'idea' ? 'idea' : 'rating', message, name: '', email: quiet ? '' : mail, page, lang, visitor });
-      if (text) window.FMlog('rate-comment');
+      if (text) { window.FMlog('rate-comment'); try { localStorage.setItem('fm-wrote', Date.now()); } catch { /* ignore */ } }
       if (vote !== 'yes') missing.forEach((k) => window.FMlog('rate-missing-' + k));
       later(14);
       if (quiet) { close(); return; }
@@ -517,4 +522,44 @@
     if (header) header.after(bar); else document.body.prepend(bar);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', phoneNote); else phoneNote();
+
+  // ---------- replies shown on the site ----------
+  // Most people write without an e-mail. The owner's answer (column "Your reply" in the sheet) is shown here the next
+  // time they open any page in the same browser, found by their random visitor number. Asked at most every 6 hours,
+  // and on every visit for a month after writing to us. The sheet is told when it was seen.
+  async function showReplies() {
+    const test = /[?&]replytest\b/.test(location.search);
+    if (!ENDPOINT || !visitor || (local && !test)) return;
+    let seen = []; let wrote = 0; let last = 0;
+    try {
+      seen = JSON.parse(localStorage.getItem('fm-replies-seen') || '[]');
+      wrote = Number(localStorage.getItem('fm-wrote') || 0); last = Number(localStorage.getItem('fm-reply-check') || 0);
+    } catch { return; }
+    if (!test && Date.now() - wrote > 30 * 864e5 && Date.now() - last < 6 * 36e5) return;
+    try { localStorage.setItem('fm-reply-check', Date.now()); } catch { /* ignore */ }
+    let list = [];
+    try { list = await (await fetch(`${ENDPOINT}?action=reply&v=${encodeURIComponent(visitor)}`, { credentials: 'omit' })).json(); } catch { return; }
+    const fresh = (Array.isArray(list) ? list : []).filter((r) => r && r.id && r.reply && (test || !seen.includes(r.id)));
+    if (!fresh.length) return;
+    const box = el('div', { class: 'fb-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'fbReplyTitle', translate: 'no' });
+    box.append(el('h3', { id: 'fbReplyTitle', text: T.replyTitle }));
+    for (const r of fresh) {
+      box.append(el('p', { class: 'fb-reply', dir: 'auto', text: r.reply }));
+      if (r.message) box.append(el('p', { class: 'fb-privacy', text: T.replyYours }), el('p', { class: 'fb-reply-yours', dir: 'auto', text: r.message }));
+    }
+    const ok = el('button', { type: 'button', class: 'btn primary', text: T.replyOk });
+    const more = el('button', { type: 'button', class: 'btn', text: T.replyMore });
+    box.append(el('div', { class: 'fb-actions' }, [more, ok]));
+    const overlay = el('div', { class: 'fb-overlay' }, [box]);
+    const done = () => {
+      overlay.remove();
+      try { localStorage.setItem('fm-replies-seen', JSON.stringify(seen.concat(fresh.map((r) => r.id)).slice(-50))); } catch { /* ignore */ }
+      if (!noLog || test) send({ kind: 'reply-seen', visitor, ids: fresh.map((r) => r.id), page });
+    };
+    ok.addEventListener('click', done);
+    more.addEventListener('click', () => { done(); open('problem'); });
+    document.body.append(overlay);
+    ok.focus();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(showReplies, 1500)); else setTimeout(showReplies, 1500);
 })();

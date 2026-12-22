@@ -1574,3 +1574,10 @@
 1573|=
 1574|Okunan sayfalar bu cihazda saklanır. Bu sayfa kapanırsa aynı dosyayı yeniden seçin; kaldığı yerden devam eder.
 1575|Taranan her sayfanın resmini ekle
+1576|Okuma motoru bu tarayıcıda başlatılamadı. Diğer sekmeleri ve uygulamaları kapatıp tekrar deneyin ya da bu sayfayı Chrome’da veya bir bilgisayarda açın.
+1577|Okuma motoru yanıt vermiyor.
+1578|E-posta gerekmez: yanıtımız, siteyi bu cihaz ve tarayıcıda yeniden açtığınızda burada görünecek.
+1579|Mesajınıza bir yanıt
+1580|Mesajınız:
+1581|Tamam, teşekkürler
+1582|Bize tekrar yazın

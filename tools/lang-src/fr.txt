@@ -1574,3 +1574,10 @@
 1573|=
 1574|Les pages déjà lues sont conservées sur cet appareil. Si cette page se ferme, choisissez à nouveau le même fichier et la lecture reprendra là où elle s’est arrêtée.
 1575|Ajouter une image de chaque page numérisée
+1576|Le moteur de lecture n’a pas pu démarrer dans ce navigateur. Fermez les autres onglets et applications puis réessayez, ou ouvrez cette page dans Chrome ou sur un ordinateur.
+1577|Le moteur de lecture ne répond plus.
+1578|Pas besoin d’e-mail : notre réponse s’affichera ici sur le site quand vous l’ouvrirez à nouveau sur cet appareil et ce navigateur.
+1579|Une réponse à votre message
+1580|Votre message :
+1581|D’accord, merci
+1582|Nous écrire à nouveau

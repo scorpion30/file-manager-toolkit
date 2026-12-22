@@ -20,9 +20,7 @@
     if (worker && workerLang === lang) return worker;
     if (worker) { await worker.terminate(); worker = null; }
     ui.progress(0, 1, 'Loading the reading engine and language files (first time only)…');
-    const Tesseract = await FM.tesseract();
-    // A phone connection often drops while the language files load: try once more before giving up.
-    try { worker = await Tesseract.createWorker(lang, 1); } catch { await new Promise((r) => setTimeout(r, 1500)); worker = await Tesseract.createWorker(lang, 1); }
+    worker = await FM.ocrEngine(lang);
     workerLang = lang;
     return worker;
   }

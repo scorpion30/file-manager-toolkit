@@ -144,6 +144,8 @@
     'This folder has no subfolders.': 'هذا الفولدر لا يحتوي على فولدرات فرعية.',
     'Drop PDF files here.': 'اسحب ملفات PDF هنا.',
     'Could not load a required library. Check your internet connection.': 'تعذر تحميل مكتبة مطلوبة. تأكد من اتصالك بالإنترنت.',
+    'The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.': 'محرك القراءة ما اشتغلش في المتصفح ده. اقفل التابات والتطبيقات التانية وجرّب تاني، أو افتح الصفحة في Chrome أو من كمبيوتر.',
+    'The reading engine stopped responding.': 'محرك القراءة وقف عن الاستجابة.',
     'Not a valid PDF file': 'ملف PDF غير صالح',
     'This PDF is password-protected': 'ملف PDF هذا محمي بكلمة مرور',
     'Permission to edit the folder was not given.': 'لم يتم منح الإذن بتعديل الفولدر.',

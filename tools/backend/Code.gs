@@ -5,7 +5,9 @@
  *   feedback -> sheet "Feedback": what the visitor wrote, optional name and e-mail
  *   usage    -> sheet "Usage": one row per page visit, anonymous
  * Replying: write your answer in the "Your reply" column. Within 5 minutes it is e-mailed to the person
- * with their original message (or right away with menu Feedback > Send replies).
+ * with their original message (or right away with menu Feedback > Send replies). People who left no e-mail
+ * see the reply on the site the next time they open it in the same browser (found by their visitor number);
+ * "Replied at" and "Notes" then say when it was seen.
  */
 
 const SITE = 'https://filemanagertoolkit.com/';
@@ -40,6 +42,9 @@ function doGet(e) {
   const action = e && e.parameter && e.parameter.action;
   if (action === 'top') {
     return ContentService.createTextOutput(JSON.stringify(topTools())).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (action === 'reply') {
+    return ContentService.createTextOutput(JSON.stringify(repliesFor(String(e.parameter.v || '')))).setMimeType(ContentService.MimeType.JSON);
   }
   if (action === 'refresh') {
     // Rebuilds the report tabs now (at most once every 5 minutes). Only says "ok": no data leaves the sheet.
@@ -103,6 +108,8 @@ function doPost(e) {
         clip(data.page, 100), clip(data.lang, 5), clip(data.visitor, 20), '', '', ''];
       sheet(ss, FEEDBACK, FEEDBACK_HEADERS).appendRow(row.map(safe));
       notifyOwner(row);
+    } else if (data.kind === 'reply-seen') {
+      replySeen(data);
     } else if (data.kind === 'usage') {
       const page = clip(data.page, 100);
       const name = pageName(page);
@@ -145,6 +152,37 @@ function doPost(e) {
   return ContentService.createTextOutput('ok');
 }
 
+/** Replies typed for one visitor number: only what that person wrote and our answer to it. */
+function repliesFor(visitor) {
+  if (!/^[a-z0-9]{6,20}$/.test(visitor)) return [];
+  const rows = sheet(SpreadsheetApp.getActive(), FEEDBACK, FEEDBACK_HEADERS).getDataRange().getValues();
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const reply = String(r[COL.reply - 1] || '').trim();
+    if (!reply || String(r[7]) !== visitor) continue;
+    const at = r[0] instanceof Date ? r[0].getTime() : i;
+    out.push({ id: String(at), reply: reply.slice(0, 3000), message: String(r[COL.message - 1] || '').slice(0, 400) });
+  }
+  return out;
+}
+
+/** The site showed the replies to that visitor: note it next to each one. */
+function replySeen(data) {
+  const visitor = String(data.visitor || '');
+  const ids = (Array.isArray(data.ids) ? data.ids : []).map(String);
+  if (!/^[a-z0-9]{6,20}$/.test(visitor) || !ids.length) return;
+  const sh = sheet(SpreadsheetApp.getActive(), FEEDBACK, FEEDBACK_HEADERS);
+  const rows = sh.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const at = r[0] instanceof Date ? String(r[0].getTime()) : String(i);
+    if (String(r[7]) !== visitor || !ids.includes(at) || !String(r[COL.reply - 1] || '').trim()) continue;
+    if (!r[COL.repliedAt - 1]) sh.getRange(i + 1, COL.repliedAt).setValue(new Date());
+    sh.getRange(i + 1, COL.notes).setValue('Seen on the site ' + Utilities.formatDate(new Date(), 'Asia/Dubai', 'yyyy-MM-dd HH:mm'));
+  }
+}
+
 /** Sends every reply typed in "Your reply" that has not gone out yet. */
 function sendReplies() {
   const sh = sheet(SpreadsheetApp.getActive(), FEEDBACK, FEEDBACK_HEADERS);
@@ -158,7 +196,7 @@ function sendReplies() {
     const email = String(r[COL.email - 1] || '').trim();
     if (!email) {
       noEmail++;
-      if (!r[COL.notes - 1]) sh.getRange(i + 1, COL.notes).setValue('No e-mail: this person cannot get a reply');
+      if (!r[COL.notes - 1]) sh.getRange(i + 1, COL.notes).setValue('No e-mail: shown on the site when this visitor comes back');
       continue;
     }
     const ar = r[COL.lang - 1] === 'ar';
