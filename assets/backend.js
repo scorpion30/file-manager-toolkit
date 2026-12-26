@@ -474,8 +474,9 @@
     const phone = matchMedia('(pointer: coarse) and (max-width: 820px)').matches;
     let closed = false;
     try { closed = sessionStorage.getItem('fm-phone-note') === 'closed'; } catch { /* ignore */ }
-    // Everyday tools (text, converters, Hijri, QR) work on a phone, so no note there.
-    if (!phone || closed || document.querySelector('.phone-note, main.util')) return;
+    // Everyday tools (text, converters, Hijri, QR) and the PDF tools that take single files (PDF to Word, OCR, Merge...)
+    // work on a phone, so no note there: it told a third of the phone visitors to leave a tool that would have worked.
+    if (!phone || closed || document.querySelector('.phone-note, main.util, main.kit')) return;
 
     const url = location.origin + location.pathname;
     const title = document.title;

@@ -1582,3 +1582,5 @@
 1581|Ok, obrigado
 1582|Escreva-nos de novo
 1583|Este arquivo é grande demais para a memória deste navegador. Feche outras abas ou use menos arquivos por vez.
+1584|Mover para cima
+1585|Mover para baixo

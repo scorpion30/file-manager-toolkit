@@ -1584,7 +1584,9 @@
    "Your message:": "Mesajınız:",
    "OK, thanks": "Tamam, teşekkürler",
    "Write to us again": "Bize tekrar yazın",
-   "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "Bu dosya bu tarayıcının belleği için çok büyük. Diğer sekmeleri kapatın veya bir seferde daha az dosya kullanın."
+   "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "Bu dosya bu tarayıcının belleği için çok büyük. Diğer sekmeleri kapatın veya bir seferde daha az dosya kullanın.",
+   "Move up": "Yukarı taşı",
+   "Move down": "Aşağı taşı"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

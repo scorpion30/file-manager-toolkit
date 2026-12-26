@@ -2889,3 +2889,26 @@ label.mp-ck { display: inline-flex; align-items: center; gap: 5px; font-size: 12
 .mp-more .pp-var input:not([type=checkbox]), .mp-more .pp-var select { height: 32px; }
 .mp-ctl label.mp-rate { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 14px; }
 .mp-ctl .btn.ghost { border: 1px solid var(--border); }
+
+/* ---------- tool pages on a phone ---------- */
+.opt .row2 label.check, .opt .row3 label.check { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; color: inherit; font-weight: 500; }
+.opt .row2 label.check input, .opt .row3 label.check input { margin-top: 0; flex: none; }
+@media (pointer: coarse) and (max-width: 820px) { .kit-drop-note { display: none; } }
+@media (max-width: 700px) {
+  /* The main button stays in reach: it was more than a screen below the chosen file. */
+  .kit-side .kit-run-box { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; background: var(--surface); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(10, 14, 25, .12); }
+  .kit-side .kit-est { margin-top: 4px; }
+  .kit-work { padding-bottom: 110px; }
+  body:has(#kitWork:not([hidden])) .fb-open { display: none; }
+  .kit-toolbar .btn, .opt .check { min-height: 40px; }
+  /* Result: the file name has its own line (beside a long note it was one letter wide). */
+  .kit-out { max-height: none; }
+  .kit-out li { flex-wrap: wrap; row-gap: 6px; }
+  .kit-out .o-name { flex: 1 1 100%; }
+  .kit-out li:has(img) .o-name { flex-basis: calc(100% - 60px); }
+  .kit-out .o-good, .kit-out .o-warn { white-space: normal; flex: 1 1 60%; }
+  .kit-out .o-dl { min-height: 40px; margin-inline-start: auto; }
+}
+/* Arrows to put files in order, where there is no mouse to drag them. */
+.kf-move { display: none !important; }
+@media (pointer: coarse) { .kf-move { display: inline-flex !important; align-items: center; justify-content: center; } .kf-move[disabled] { opacity: .35; } .kit-file .kf-btns { opacity: 1; } .kit-file .kf-btns button { width: 36px; height: 36px; } }

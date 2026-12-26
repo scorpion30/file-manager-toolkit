@@ -1582,5 +1582,7 @@
  "Your message:",
  "OK, thanks",
  "Write to us again",
- "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time."
+ "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.",
+ "Move up",
+ "Move down"
 ]

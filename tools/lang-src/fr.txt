@@ -1582,3 +1582,5 @@
 1581|D’accord, merci
 1582|Nous écrire à nouveau
 1583|Ce fichier est trop gros pour la mémoire de ce navigateur. Fermez d’autres onglets ou utilisez moins de fichiers à la fois.
+1584|Monter
+1585|Descendre

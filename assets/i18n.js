@@ -2648,6 +2648,18 @@
     [/^(\d+) page\(s\)$/, '$1 صفحة'],
     [/^(\d+) page\(s\) cropped$/, 'اتقص $1 صفحة'],
     [/^(\d+) page\(s\) cropped, (\d+) left as they were$/, 'اتقص $1 صفحة، و $2 اتسابوا زي ما هم'],
+    [/^About ([\d,]+) words\. Open the file in Word, Google Docs or LibreOffice and edit it\.$/, 'حوالي $1 كلمة. افتح الملف في Word أو Google Docs أو LibreOffice وعدّل فيه.'],
+    [/^About ([\d,]+) words\. Open the file in Excel, Google Sheets or LibreOffice: tables are in real cells\.$/, 'حوالي $1 كلمة. افتح الملف في Excel أو Google Sheets أو LibreOffice: الجداول في خلايا حقيقية.'],
+    [/^(\d+) page\(s\) · up to (\d+) seconds if they are scanned$/, '$1 صفحة · لحد $2 ثانية لو ممسوحة ضوئياً'],
+    [/^(\d+) page\(s\) · up to (\d+) minutes if they are scanned$/, '$1 صفحة · لحد $2 دقيقة لو ممسوحة ضوئياً'],
+    [/^(\d+) page\(s\) · a few seconds$/, '$1 صفحة · كام ثانية'],
+    // PDF to Word result note: several short parts joined by commas.
+    [/^(\d+ (?:page\(s\) with text|scanned page\(s\) read|table\(s\)|picture\(s\)|page\(s\) re-read|with nothing to read)[^]*)$/, (x) => x
+      .replace(/(\d+) page\(s\) with text/, '$1 صفحة فيها نص').replace(/(\d+) scanned page\(s\) read/, '$1 صفحة ممسوحة اتقرت')
+      .replace(/(\d+) table\(s\)/, '$1 جدول').replace(/(\d+) picture\(s\)/, '$1 صورة')
+      .replace(/(\d+) page\(s\) re-read for clean text/, '$1 صفحة اتقرت تاني عشان النص يطلع سليم').replace(/(\d+) with nothing to read/, '$1 مفيهاش حاجة تتقري')
+      .replace(/the scan was hard to read in places: tick “Add a picture of each scanned page” \(More options\) and convert again, to check the text against the page/, 'المسح كان صعب يتقري في أماكن: علّم على إضافة صورة كل صفحة ممسوحة (من خيارات أكتر) وحوّل تاني، عشان تراجع النص على الصفحة')
+      .replace(/stopped: (\d+) page\(s\) not read/, 'وقفت: $1 صفحة ماتقرتش').replace(/not enough memory: (\d+) page\(s\) not read/, 'الذاكرة ماكفتش: $1 صفحة ماتقرتش').replace(/, /g, '، ')],
     [/^(\d+) page\(s\) made searchable$/, '$1 صفحة بقت قابلة للبحث'],
     [/^(\d+) page\(s\) made searchable, stopped: (\d+) page\(s\) not read$/, '$1 صفحة بقت قابلة للبحث، وقفت: $2 صفحة ماتقرتش'],
     [/^(\d+) page\(s\) made searchable, (\d+) already had text, stopped: (\d+) page\(s\) not read$/, '$1 صفحة بقت قابلة للبحث، و $2 كان فيها نص أصلًا، وقفت: $3 صفحة ماتقرتش'],

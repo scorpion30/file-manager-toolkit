@@ -1584,7 +1584,9 @@
    "Your message:": "Tu mensaje:",
    "OK, thanks": "Vale, gracias",
    "Write to us again": "Escríbenos de nuevo",
-   "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "Este archivo es demasiado grande para la memoria de este navegador. Cierra otras pestañas o usa menos archivos a la vez."
+   "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "Este archivo es demasiado grande para la memoria de este navegador. Cierra otras pestañas o usa menos archivos a la vez.",
+   "Move up": "Mover arriba",
+   "Move down": "Mover abajo"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],

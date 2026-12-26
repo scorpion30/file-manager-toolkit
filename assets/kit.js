@@ -401,7 +401,7 @@
           <div class="meta">${it.pages != null ? `${it.pages} p · ` : ''}${formatBytes(it.file.size)}${it.locked ? ' · 🔒' : ''}</div>
           ${it.error ? `<div class="err">${esc(it.error)}</div>` : ''}
         </div>
-        <div class="kf-btns">${o.itemButtons ? o.itemButtons(it) : ''}<button type="button" data-act="remove" title="Remove" aria-label="Remove">✕</button></div>
+        <div class="kf-btns">${o.sortable && items.length > 1 ? `<button type="button" class="kf-move" data-act="up" title="Move up" aria-label="Move up"${i ? '' : ' disabled'}>↑</button><button type="button" class="kf-move" data-act="down" title="Move down" aria-label="Move down"${i < items.length - 1 ? '' : ' disabled'}>↓</button>` : ''}${o.itemButtons ? o.itemButtons(it) : ''}<button type="button" data-act="remove" title="Remove" aria-label="Remove">✕</button></div>
       </li>`).join('');
       if (o.onItems) o.onItems(items);
     }
@@ -411,7 +411,11 @@
       if (!b) return;
       const id = Number(b.closest('.kit-file').dataset.id);
       const it = items.find((x) => x.id === id);
-      if (b.dataset.act === 'remove') {
+      if (b.dataset.act === 'up' || b.dataset.act === 'down') { // touch screens cannot drag a file to a new place
+        const from = items.indexOf(it); const to = from + (b.dataset.act === 'up' ? -1 : 1);
+        if (to < 0 || to >= items.length) return;
+        items.splice(from, 1); items.splice(to, 0, it);
+      } else if (b.dataset.act === 'remove') {
         drop(it);
         items = items.filter((x) => x.id !== id);
         if (!items.length) { showWork(); return; }
@@ -656,7 +660,7 @@
       } catch (e) { toast(e.message, 'error'); }
     }
     root.querySelectorAll('[data-kit="files"]').forEach((b) => b.addEventListener('click', chooseFiles));
-    root.querySelectorAll('[data-kit="folder"]').forEach((b) => { if (!o.multiple) b.hidden = true; else b.addEventListener('click', chooseFolder); });
+    root.querySelectorAll('[data-kit="folder"]').forEach((b) => { if (!o.multiple || (!FM.canDirectAccess && FM.isPhone())) b.hidden = true; /* phones cannot open a folder */ else b.addEventListener('click', chooseFolder); });
     root.querySelectorAll('[data-kit="clear"]').forEach((b) => b.addEventListener('click', () => { items.forEach(drop); items = []; showWork(); }));
 
     // Drop files or folders anywhere on the page.
