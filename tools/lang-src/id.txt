@@ -1581,3 +1581,4 @@
 1580|Pesan Anda:
 1581|Oke, terima kasih
 1582|Tulis lagi kepada kami
+1583|File ini terlalu besar untuk memori browser ini. Tutup tab lain, atau gunakan lebih sedikit file sekaligus.

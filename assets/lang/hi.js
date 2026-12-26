@@ -1583,7 +1583,8 @@
    "A reply to your message": "आपके संदेश का जवाब",
    "Your message:": "आपका संदेश:",
    "OK, thanks": "ठीक है, धन्यवाद",
-   "Write to us again": "हमें फिर से लिखें"
+   "Write to us again": "हमें फिर से लिखें",
+   "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "यह फ़ाइल इस ब्राउज़र की मेमोरी के लिए बहुत बड़ी है। दूसरे टैब बंद करें, या एक बार में कम फ़ाइलें लें।"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

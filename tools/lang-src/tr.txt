@@ -1581,3 +1581,4 @@
 1580|Mesajınız:
 1581|Tamam, teşekkürler
 1582|Bize tekrar yazın
+1583|Bu dosya bu tarayıcının belleği için çok büyük. Diğer sekmeleri kapatın veya bir seferde daha az dosya kullanın.

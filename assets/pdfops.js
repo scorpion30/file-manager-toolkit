@@ -39,6 +39,91 @@
     return out;
   };
 
+  // ---------- saving big files ----------
+  /**
+   * The PDF engine has 2 GB of memory in a browser, and saving needs room for the whole file about twice, so
+   * folders of drawings over ~400 MB failed ("realloc (551620174 bytes) failed"). Here the big streams (pictures,
+   * drawings) are taken out of the engine into Blobs as soon as they arrive, each leaving a 16-letter mark; the
+   * small file that is left is saved, and the Blobs are put back at the marks with the file's index corrected.
+   *   const big = P.bigSaver(m, doc); await big.take(); ... const blob = await big.save('garbage=2,compress');
+   * take() can be called after each file is added. Not for a document that will be saved encrypted.
+   */
+  P.bigSaver = function (m, doc, { min = 100000 } = {}) {
+    const blobs = [];
+    let seen = 1;
+    const deflate = async (bytes) => new Blob([await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()]);
+    return {
+      async take() {
+        const n = doc.countObjects();
+        for (; seen < n; seen++) {
+          const o = doc.newIndirect(seen);
+          try {
+            if (!o.isStream()) continue;
+            const len = o.get('Length');
+            if (!len || !len.isNumber() || len.asNumber() < min) continue;
+            const raw = o.readRawStream();
+            const bytes = raw.asUint8Array().slice();
+            raw.destroy();
+            const filter = o.get('Filter');
+            const plain = !filter || filter.isNull() || (filter.isArray() && !filter.length);
+            const blob = plain ? await deflate(bytes) : new Blob([bytes]);
+            if (plain) { o.delete('DecodeParms'); o.put('Filter', doc.newName('FlateDecode')); }
+            const mark = new m.Buffer('FMTBIG' + String(blobs.length).padStart(10, '0'));
+            o.writeRawStream(mark);
+            mark.destroy();
+            blobs.push(blob);
+          } finally { o.destroy(); }
+        }
+      },
+      async save(options) {
+        const buf = doc.saveToBuffer(options);
+        const b = buf.asUint8Array().slice();
+        buf.destroy();
+        const text = (from, to) => { let t = ''; for (let i = from; i < to; i++) t += String.fromCharCode(b[i]); return t; };
+        const tail = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(text(Math.max(0, b.length - 200), b.length));
+        const at = tail ? Number(tail[1]) : -1;
+        if (at < 0 || text(at, at + 4) !== 'xref') throw new Error('The PDF could not be saved.');
+        // The index: one 20-letter line for each object.
+        const rows = [];
+        let p = at + 4;
+        for (;;) {
+          while (b[p] <= 32) p++;
+          const head = /^(\d+) (\d+)\s*?\n/.exec(text(p, p + 40));
+          if (!head) break;
+          p += head[0].length;
+          for (let i = 0; i < Number(head[2]); i++, p += 20) if (b[p + 17] === 110) rows.push({ p, off: Number(text(p, p + 10)) });
+        }
+        rows.sort((x, y) => x.off - y.off);
+        // Each mark: the length written before it is corrected, and the Blob takes its place.
+        const edits = [];
+        let r = 0;
+        for (let i = b.indexOf(70); i >= 0 && i < at; i = b.indexOf(70, i + 1)) {
+          if (b[i + 1] !== 77 || b[i + 2] !== 84 || b[i + 3] !== 66) continue;
+          const mark = /^FMTBIG(\d{10})\s*endstream/.exec(text(i, i + 30));
+          if (!mark) continue;
+          while (r + 1 < rows.length && rows[r + 1].off < i) r++;
+          const dict = text(rows[r].off, i);
+          const len = /\/Length 16(?!\d)/.exec(dict);
+          const blob = blobs[Number(mark[1])];
+          if (!len || !blob) throw new Error('The PDF could not be saved.');
+          edits.push({ at: rows[r].off + len.index + 8, cut: 2, put: String(blob.size), size: String(blob.size).length });
+          edits.push({ at: i, cut: 16, put: blob, size: blob.size });
+        }
+        let by = 0; let e = 0;
+        for (const row of rows) {
+          while (e < edits.length && edits[e].at < row.off) { by += edits[e].size - edits[e].cut; e++; }
+          const t = String(row.off + by).padStart(10, '0');
+          for (let i = 0; i < 10; i++) b[row.p + i] = t.charCodeAt(i);
+        }
+        const parts = []; let from = 0; let grown = 0;
+        for (const x of edits) { parts.push(b.subarray(from, x.at), x.put); from = x.at + x.cut; grown += x.size - x.cut; }
+        const end = b.length - tail[0].length;
+        parts.push(b.subarray(from, end), `startxref\n${at + grown}\n%%EOF\n`);
+        return new Blob(parts, { type: 'application/pdf' });
+      },
+    };
+  };
+
   // ---------- drawing on top of (or under) a page ----------
   /**
    * The page as people see it: W x H, origin bottom-left, y up, rotation already applied.

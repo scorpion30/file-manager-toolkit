@@ -28,6 +28,9 @@
     const s = { bm: val('bm'), keep: $('keepBm').checked, toc: $('toc').checked, footer: $('footer').checked, blank: $('blank').checked };
     const out = new m.PDFDocument();
     const parts = []; // { title, folder, start, inner }
+    const total = items.reduce((t, it) => t + it.file.size, 0);
+    // Big sets are kept outside the engine's memory while they are merged (see P.bigSaver).
+    const big = total > 50e6 ? P.bigSaver(m, out) : null;
     for (const [k, it] of items.entries()) {
       ui.progress(k * 0.9, items.length, `File ${k + 1} of ${items.length} · ${it.file.name}`);
       await ui.yield();
@@ -47,12 +50,15 @@
           const page = out.loadPage(start + p);
           const { W } = P.pageSpace(m, page);
           await write(m, out, page, it.file.name, { x: W / 2, y: 12, size: 7, color: '#555555', align: 'center' });
+          page.destroy();
         }
       }
       if (s.blank && n % 2 === 1 && k < items.length - 1) {
         const b = out.loadPage(out.countPages() - 1).getBounds();
         out.insertPage(-1, out.addPage([0, 0, b[2] - b[0], b[3] - b[1]], 0, {}, ''));
       }
+      map.destroy(); src.destroy(); // everything needed is copied: its memory is free for the next file
+      if (big) await big.take();
     }
 
     // ----- table of contents at the front -----
@@ -98,18 +104,23 @@
     if (s.toc) outline.unshift({ title: 'Contents', page: 0, children: [] });
     if (outline.length) P.writeOutline(m, out, outline);
 
-    const total = items.reduce((t, it) => t + it.file.size, 0);
     ui.progress(0.92, 1, total > 50e6 ? 'Saving the merged PDF… big files take a minute' : 'Saving the merged PDF…');
     await ui.yield();
     let name = $('outName').value.trim() || 'merged.pdf';
     if (!/\.pdf$/i.test(name)) name += '.pdf';
     // Looking for repeated objects (garbage=4) compares every stream with every other one: on a folder of
     // big drawings that held the page for minutes. Big merges only drop unused objects.
-    const buf = out.saveToBuffer(total > 50e6 ? 'garbage=2,compress' : 'garbage=4,compress');
-    const blob = new Blob([buf.asUint8Array()], { type: 'application/pdf' });
-    buf.destroy();
+    let blob;
+    if (big) blob = await big.save('garbage=2,compress');
+    else {
+      const buf = out.saveToBuffer('garbage=4,compress');
+      blob = new Blob([buf.asUint8Array()], { type: 'application/pdf' });
+      buf.destroy();
+    }
+    const pages = out.countPages();
+    out.destroy();
     ui.progress(1, 1);
-    return [{ name: FMKit.safeName(name), blob, type: 'application/pdf', note: `${items.length} files · ${out.countPages()} pages` }];
+    return [{ name: FMKit.safeName(name), blob, type: 'application/pdf', note: `${items.length} files · ${pages} pages` }];
   }
 
   FMKit.init({

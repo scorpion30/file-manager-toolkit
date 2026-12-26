@@ -1583,7 +1583,8 @@
    "A reply to your message": "Balasan untuk pesan Anda",
    "Your message:": "Pesan Anda:",
    "OK, thanks": "Oke, terima kasih",
-   "Write to us again": "Tulis lagi kepada kami"
+   "Write to us again": "Tulis lagi kepada kami",
+   "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "File ini terlalu besar untuk memori browser ini. Tutup tab lain, atau gunakan lebih sedikit file sekaligus."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

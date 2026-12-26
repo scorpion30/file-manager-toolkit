@@ -199,18 +199,18 @@
     // ----- loading files -----
     async function loadItem(it) {
       if (o.accept === 'pdf') {
+        let doc = null; let page = null;
         try {
           const m = await FM.mupdf();
           const bytes = new Uint8Array(await it.file.arrayBuffer());
-          let doc;
-          try { doc = m.Document.openDocument(bytes, 'application/pdf'); } catch { throw new Error('Not a valid PDF file'); }
+          try { doc = m.Document.openDocument(bytes, 'application/pdf'); } catch (e) { throw FM.openError(e); }
           if (doc.needsPassword()) {
             it.locked = true;
             if (!o.allowLocked) throw new Error('Password-protected. Unlock it first with Unlock PDF.');
             it.pages = null;
           } else {
             it.pages = doc.countPages();
-            const page = doc.loadPage(0);
+            page = doc.loadPage(0);
             const b = page.getBounds();
             it.size0 = [b[2] - b[0], b[3] - b[1]];
             // The small picture is drawn later (makeThumbs), so a folder of big drawings is counted at once.
@@ -218,7 +218,11 @@
             it.heavy = it.file.size / Math.max(1, it.pages) > 6e6;
             if (doc.getMetaData('encryption') && doc.getMetaData('encryption') !== 'None') it.restricted = true;
           }
-        } catch (e) { it.error = e.message; }
+        } catch (e) { it.error = e.message; } finally {
+          // Closed at once: every file left open here took its whole size from the engine's 2 GB.
+          if (page) page.destroy();
+          if (doc) doc.destroy();
+        }
       } else {
         it.thumb = URL.createObjectURL(it.file);
       }
@@ -318,14 +322,15 @@
         if (it.thumb || it.error || it.locked || !items.includes(it)) continue;
         while (busy) await new Promise((r) => setTimeout(r, 500)); // a run has the page: pictures wait
         await yieldUI();
+        let doc = null; let page = null; let pix = null;
         try {
           const m = await FM.mupdf();
-          const doc = m.Document.openDocument(new Uint8Array(await it.file.arrayBuffer()), 'application/pdf');
-          const page = doc.loadPage(0);
+          doc = m.Document.openDocument(new Uint8Array(await it.file.arrayBuffer()), 'application/pdf');
+          page = doc.loadPage(0);
           const s = 300 / Math.max(it.size0[0], it.size0[1]);
-          const pix = page.toPixmap(m.Matrix.scale(s, s), m.ColorSpace.DeviceRGB, false, true);
+          pix = page.toPixmap(m.Matrix.scale(s, s), m.ColorSpace.DeviceRGB, false, true);
           it.thumb = URL.createObjectURL(new Blob([pix.asPNG().slice()], { type: 'image/png' }));
-        } catch { /* the name is enough */ }
+        } catch { /* the name is enough */ } finally { for (const x of [pix, page, doc]) if (x) x.destroy(); }
         if (!busy) render();
       }
       await heavy;

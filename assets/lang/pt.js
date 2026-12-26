@@ -1583,7 +1583,8 @@
    "A reply to your message": "Uma resposta à sua mensagem",
    "Your message:": "Sua mensagem:",
    "OK, thanks": "Ok, obrigado",
-   "Write to us again": "Escreva-nos de novo"
+   "Write to us again": "Escreva-nos de novo",
+   "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "Este arquivo é grande demais para a memória deste navegador. Feche outras abas ou use menos arquivos por vez."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 arquivos prontos"],

@@ -1581,3 +1581,4 @@
 1580|Tu mensaje:
 1581|Vale, gracias
 1582|Escríbenos de nuevo
+1583|Este archivo es demasiado grande para la memoria de este navegador. Cierra otras pestañas o usa menos archivos a la vez.

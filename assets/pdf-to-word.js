@@ -1633,22 +1633,7 @@
     const all = Object.keys(workers).map((k) => { const w = workers[k]; delete workers[k]; return w; });
     for (const w of all) { try { await (await w).terminate(); } catch { /* already gone */ } }
   }
-  // Marked while several engines work on a phone; cleared when they are done and when the visitor looks away or
-  // leaves. A mark that is still there means the phone closed the page itself: the next read is lighter.
-  const BUSY = 'fm-read-busy';
-  const crashed = () => { try { return Date.now() - Number(localStorage.getItem(BUSY) || 0) < 2 * 864e5; } catch { return false; } };
-  const markBusy = (on) => { try { if (on) localStorage.setItem(BUSY, Date.now()); else localStorage.removeItem(BUSY); } catch { /* private mode */ } };
-  /** How many pages to read at once: each engine needs its own memory, so phones get fewer. */
-  const phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
-  function slots() {
-    const cores = navigator.hardwareConcurrency || 2;
-    const mem = navigator.deviceMemory || 4;
-    // An engine needs about 100 MB. Safari does not say how much memory there is; its phones have 6 cores.
-    // A phone that closed the page during a long read gets one engine the next time.
-    if (phone) return mem <= 2 || crashed() ? 1 : cores >= 8 ? (mem >= 8 ? 4 : 3) : cores >= 4 ? 2 : 1;
-    if (mem <= 2) return 1;
-    return Math.max(1, Math.min(cores >= 12 ? 6 : 4, cores - 1, Math.floor(mem / 1.3)));
-  }
+  const { phone, slots, markBusy } = FM.readers;
 
   /** Scanned pages: lines from Tesseract, grouped into paragraphs. Sizes are in points.
    *  In Arabic lines, a Latin "word" read with low confidence is almost always a misread Arabic
@@ -3038,41 +3023,7 @@
   }
 
   // ---------------------------------------------------------------- pages kept while a long scan is read
-  // A phone often closes a page that works for long. Each scanned page is kept on this device as soon as it is read
-  // (never sent anywhere), so choosing the same file again goes on from there. It is deleted once the file is made,
-  // and in any case after two days.
-  const READ_DB = 'fm-read'; let readDb = null;
-  const keepDb = () => (readDb = readDb || new Promise((ok) => {
-    try {
-      const r = indexedDB.open(READ_DB, 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('p');
-      r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);
-    } catch { ok(null); }
-  }));
-  const keyRange = (key) => IDBKeyRange.bound(key + '|', key + '|\uffff');
-  async function keepPage(key, i, r) {
-    const db = await keepDb(); if (!db) return;
-    try { db.transaction('p', 'readwrite').objectStore('p').put({ r, at: Date.now() }, key + '|' + String(i).padStart(5, '0')); } catch { /* not kept: it would be read again */ }
-  }
-  async function keptPages(key) {
-    const db = await keepDb(); const got = new Map(); if (!db) return got;
-    return new Promise((ok) => {
-      try {
-        const q = db.transaction('p').objectStore('p').openCursor(keyRange(key));
-        q.onsuccess = () => { const c = q.result; if (!c) { ok(got); return; } got.set(Number(String(c.key).split('|').pop()), c.value.r); c.continue(); };
-        q.onerror = () => ok(got);
-      } catch { ok(got); }
-    });
-  }
-  async function dropPages(key) {
-    const db = await keepDb(); if (!db) return;
-    try {
-      const st = db.transaction('p', 'readwrite').objectStore('p');
-      if (key) { st.delete(keyRange(key)); return; }
-      const old = Date.now() - 2 * 864e5;
-      const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (c) { if (c.value.at < old) c.delete(); c.continue(); } };
-    } catch { /* nothing to delete */ }
-  }
+  const { keepPage, keptPages, dropPages } = FM.kept;
 
   // ---------------------------------------------------------------- run
   async function run(items, ui) {

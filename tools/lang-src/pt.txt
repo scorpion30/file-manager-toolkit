@@ -1581,3 +1581,4 @@
 1580|Sua mensagem:
 1581|Ok, obrigado
 1582|Escreva-nos de novo
+1583|Este arquivo é grande demais para a memória deste navegador. Feche outras abas ou use menos arquivos por vez.
