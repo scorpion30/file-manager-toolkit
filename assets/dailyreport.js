@@ -5,6 +5,8 @@
  *  - weather is logged every day with the hours it cost, so the rainy days are believable next to the normal ones;
  *  - a check warns about entries too vague to help in a dispute ("work continued as planned", no location,
  *    a delay with no cause or no hours);
+ *  - a crew that did two jobs in one day is split into tasks (6 h framing + 2 h blocking): the hours add up and
+ *    the people are counted once;
  *  - the Excel keeps every day in one file: a Daily log, every crew on a Manpower sheet, and a Summary of
  *    man-hours per company, weather days and lost hours. Photos stay in IndexedDB. Nothing is uploaded. */
 (() => {
@@ -59,15 +61,29 @@
   const SKY = ['Clear sky', 'Partly cloudy', 'Cloudy', 'Light rain', 'Heavy rain', 'Storm', 'Windy', 'Snow', 'Extreme heat', 'Fog'];
   const BAD_SKY = ['Light rain', 'Heavy rain', 'Storm', 'Snow', 'Extreme heat', 'Windy'];
   const SAFE = { none: 'No incidents', near: 'Near miss', incident: 'Incident' };
-  const crew = () => ({ co: '', trade: '', n: '', h: '8' });
+  // same: true = the same people as the crew row above, on another task that day. Their hours count, their heads do not.
+  const crew = () => ({ co: '', trade: '', n: '', h: '8', task: '' });
   const blank = () => ({ id: Date.now() + Math.random(), date: today(), sky: 'Clear sky', hi: '', lo: '', wHrs: '', wNote: '', crews: [crew()], work: '', delay: '', dHrs: '', deliv: '', visit: '', equip: '', safe: 'none', safeNote: '', notes: '', photos: [] });
   let S = { proj: '', projNo: '', by: '', unit: '°F', days: [] };
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, days: Array.isArray(saved.days) ? saved.days : [] }; } catch { /* ignore */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { FM.toast(T('This browser is out of space for the reports. Download the Excel now.')); } };
   let cur = null;
 
-  const workers = (d) => d.crews.reduce((s, c) => s + num(c.n), 0);
+  const workers = (d) => d.crews.reduce((s, c) => s + (c.same ? 0 : num(c.n)), 0);
   const manHrs = (d) => d.crews.reduce((s, c) => s + num(c.n) * num(c.h), 0);
+  const used = (c) => c.co.trim() || c.trade.trim() || num(c.n) || (c.task || '').trim();
+  // Crews with more than one task: the row they start on and the hours each person worked on all of them.
+  function splits(d) {
+    const out = [];
+    d.crews.forEach((c, i) => {
+      if (c.same || !d.crews[i + 1]?.same) return;
+      const rows = [c];
+      for (let j = i + 1; d.crews[j]?.same; j++) rows.push(d.crews[j]);
+      const whole = rows.every((r) => num(r.n) === num(c.n)); // everyone moved to the next task together
+      out.push({ i, rows, whole, each: rows.reduce((s, r) => s + num(r.h), 0), hrs: rows.reduce((s, r) => s + num(r.n) * num(r.h), 0) });
+    });
+    return out;
+  }
   const sorted = () => [...S.days].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const lastDay = () => sorted().find((d) => d !== cur);
 
@@ -103,32 +119,52 @@
 
   // Crews table
   function drawCrew() {
-    $('drCrew').innerHTML = cur.crews.map((c, i) => `<tr data-i="${i}">
-      <td><input type="text" data-k="co" value="${esc(c.co)}" dir="auto" aria-label="${esc(T('Company'))}" placeholder="${esc(T('Company'))}"></td>
-      <td><input type="text" data-k="trade" value="${esc(c.trade)}" dir="auto" list="drTradeList" aria-label="${esc(T('Trade'))}" placeholder="${esc(T('Trade'))}"></td>
-      <td><input type="text" data-k="n" value="${esc(c.n)}" inputmode="numeric" dir="ltr" aria-label="${esc(T('Workers'))}" placeholder="${esc(T('Workers'))}"></td>
-      <td><input type="text" data-k="h" value="${esc(c.h)}" inputmode="decimal" dir="ltr" aria-label="${esc(T('Hours each'))}" title="${esc(T('Hours each'))}"></td>
-      <td><button type="button" class="pl-x dr-x" data-rm="${i}" aria-label="${esc(T('Remove'))}">×</button></td></tr>`).join('');
+    $('drCrew').innerHTML = cur.crews.map((c, i) => `<tr data-i="${i}"${c.same ? ' class="dr-same"' : ''}>
+      ${c.same ? `<td colspan="2"><span class="dr-samelbl">↳ ${esc(T('Same crew, next task'))}</span></td>` : `<td><input type="text" data-k="co" value="${esc(c.co)}" dir="auto" aria-label="${esc(T('Company'))}" placeholder="${esc(T('Company'))}"></td>
+      <td><input type="text" data-k="trade" value="${esc(c.trade)}" dir="auto" list="drTradeList" aria-label="${esc(T('Trade'))}" placeholder="${esc(T('Trade'))}"></td>`}
+      <td><input type="text" data-k="task" value="${esc(c.task)}" dir="auto" aria-label="${esc(T('Task'))}" placeholder="${esc(T(c.same ? 'Second task, like blocking' : 'Task (optional)'))}"></td>
+      <td data-l="${esc(T('Workers'))}"><input type="text" data-k="n" value="${esc(c.n)}" inputmode="numeric" dir="ltr" aria-label="${esc(T('Workers'))}" placeholder="${esc(T('Workers'))}"></td>
+      <td data-l="${esc(T('Hours each'))}"><input type="text" data-k="h" value="${esc(c.h)}" inputmode="decimal" dir="ltr" aria-label="${esc(T('Hours each'))}" title="${esc(T('Hours each'))}"></td>
+      <td><button type="button" class="dr-split" data-split="${i}" title="${esc(T('Same crew did another task: split the hours'))}" aria-label="${esc(T('Same crew did another task: split the hours'))}">+ ${esc(T('Task'))}</button><button type="button" class="pl-x dr-x" data-rm="${i}" aria-label="${esc(T('Remove'))}">×</button></td></tr>`).join('');
     totals();
   }
   function totals() {
     $('drWorkers').textContent = `${fmt(workers(cur))} ${T('workers')}`;
     $('drManHrs').textContent = `${fmt(manHrs(cur))} ${T('man-hours')}`;
+    $('drSplit').innerHTML = splits(cur).filter((g) => num(g.rows[0].n)).map((g) => `<p class="hint"><b>${esc(g.rows[0].co || g.rows[0].trade || T('Crew'))}</b>: <bdi dir="ltr">${g.rows.map((r) => fmt(num(r.n) * num(r.h))).join(' + ')} = ${fmt(g.hrs)}</bdi> ${esc(T('man-hours'))}${g.whole ? ` · <bdi dir="ltr">${g.rows.map((r) => fmt(num(r.h))).join(' + ')} = ${fmt(g.each)}</bdi> ${esc(T('hours each'))}` : ''} · ${esc(T('workers counted once'))}: <bdi dir="ltr">${fmt(num(g.rows[0].n))}</bdi></p>`).join('');
   }
   $('drCrew').addEventListener('input', (e) => {
     const k = e.target.dataset.k, i = +e.target.closest('tr')?.dataset.i;
     if (!k || !cur.crews[i]) return;
+    const old = cur.crews[i][k];
     cur.crews[i][k] = e.target.value;
+    // The next tasks of the same crew follow its company, trade and number of workers.
+    if (k !== 'h' && k !== 'task' && !cur.crews[i].same) for (let j = i + 1; cur.crews[j]?.same; j++) {
+      if (k === 'n' && cur.crews[j].n !== old) continue;
+      cur.crews[j][k] = e.target.value;
+      if (k === 'n') $('drCrew').querySelector(`tr[data-i="${j}"] [data-k="n"]`).value = e.target.value;
+    }
     totals();
     if (S.days.includes(cur)) { save(); drawList(); }
     check();
   });
   $('drCrew').addEventListener('click', (e) => {
+    const sp = e.target.closest('[data-split]')?.dataset.split;
+    if (sp != null) {
+      const c = cur.crews[+sp];
+      cur.crews.splice(+sp + 1, 0, { co: c.co, trade: c.trade, n: c.n, h: '', task: '', same: true });
+      drawCrew(); check();
+      if (S.days.includes(cur)) { save(); drawList(); }
+      $('drCrew').querySelector(`tr[data-i="${c.task ? +sp + 1 : +sp}"] [data-k="task"]`)?.focus();
+      log('daily-split');
+      return;
+    }
     const i = e.target.closest('[data-rm]')?.dataset.rm;
     if (i == null) return;
-    cur.crews.splice(+i, 1);
+    const [gone] = cur.crews.splice(+i, 1);
+    if (!gone.same && cur.crews[+i]?.same) delete cur.crews[+i].same;
     if (!cur.crews.length) cur.crews.push(crew());
-    drawCrew();
+    drawCrew(); check();
     if (S.days.includes(cur)) { save(); drawList(); }
   });
   $('drAddCrew').addEventListener('click', () => { cur.crews.push(crew()); drawCrew(); $('drCrew').querySelector('tr:last-child input')?.focus(); });
@@ -142,6 +178,10 @@
     if (dup) tips.push(['warn', T('There is already a report for this date. Open it from the log below instead.')]);
     if (toMs(cur.date) > toMs(today())) tips.push(['warn', T('This date is in the future.')]);
     if (!workers(cur)) tips.push(['', T('Add the crews on site. The manpower record is what shows later how long the work really took.')]);
+    for (const g of splits(cur)) {
+      if (g.rows.some((r) => !num(r.h))) tips.push(['', T('Same crew on two tasks: type the hours each person spent on each task.')]);
+      else if (g.whole && g.each > 8) tips.push(['', `${T('Same crew, all tasks together')}: ${fmt(g.each)} ${T('hours each')}. ${T('If that is longer than the shift, some hours are in twice. Waiting time goes in the delay note, not as extra hours.')}`]);
+    }
     if (!w) tips.push(['', T('Type the work done today: where, what and how much.')]);
     else {
       if (w.length < 70 && /as planned|as scheduled|on schedule|continued|ongoing|same as yesterday|general work|no change/i.test(w)) tips.push(['warn', T('“As planned” alone will not help if something is disputed later. Say where, what and how much, like “Level 3 drywall, gridlines A–D boarded”.')]);
@@ -194,7 +234,9 @@
   $('drCopy').addEventListener('click', () => {
     const last = lastDay();
     if (!last) return;
-    cur.crews = last.crews.map((c) => ({ ...c }));
+    // A split day goes back to one line per crew with the whole shift: today's tasks are different.
+    cur.crews = last.crews.filter((c) => !c.same).map((c) => ({ ...c }));
+    for (const g of splits(last)) if (g.whole) { const c = cur.crews[last.crews.slice(0, g.i).filter((x) => !x.same).length]; c.h = String(g.each); c.task = ''; }
     cur.equip = last.equip;
     for (const [id, k] of Object.entries(EF)) $(id).value = cur[k] ?? '';
     drawCrew(); check();
@@ -204,7 +246,7 @@
   $('drSave').addEventListener('click', () => {
     if (!isFinite(toMs(cur.date))) { $('drDate').focus(); FM.toast(T('Pick the report date first.')); return; }
     if (S.days.find((d) => d !== cur && d.date === cur.date)) { FM.toast(T('There is already a report for this date. Open it from the log below instead.')); return; }
-    cur.crews = cur.crews.filter((c, i) => c.co.trim() || c.trade.trim() || num(c.n) || i === 0);
+    cur.crews = cur.crews.filter((c, i) => (c.same ? (c.task || '').trim() || num(c.h) : used(c)) || i === 0);
     const isNew = !S.days.includes(cur);
     if (isNew) S.days.push(cur);
     save(); drawList(); head(); drawCrew();
@@ -248,7 +290,7 @@
   $('drPrint').addEventListener('click', async () => {
     const d = cur;
     const sec = (l, v) => (String(v || '').trim() ? `<div class="rp-f wide"><small>${esc(T(l))}</small><div>${lines(v)}</div></div>` : '');
-    const crews = d.crews.filter((c) => c.co.trim() || c.trade.trim() || num(c.n));
+    const crews = d.crews.filter(used), tasks = crews.some((c) => (c.task || '').trim() || c.same);
     const pics = [];
     for (const id of d.photos.slice(0, 8)) { const src = await photo(id); if (src) pics.push(`<img src="${src}" alt="">`); }
     const html = `<div class="rp">
@@ -259,9 +301,10 @@
       </div>
       ${sec('Weather impact', d.wNote)}
       <h2>${esc(T('Manpower'))}</h2>
-      <table class="pp-table"><thead><tr><th>${esc(T('Company'))}</th><th>${esc(T('Trade'))}</th><th>${esc(T('Workers'))}</th><th>${esc(T('Hours each'))}</th><th>${esc(T('Man-hours'))}</th></tr></thead>
-      <tbody>${crews.map((c) => `<tr><td>${esc(c.co)}</td><td>${esc(c.trade)}</td><td dir="ltr">${esc(c.n)}</td><td dir="ltr">${esc(c.h)}</td><td dir="ltr">${fmt(num(c.n) * num(c.h))}</td></tr>`).join('')}
-      <tr class="dr-tot"><td colspan="2"><b>${esc(T('Total'))}</b></td><td dir="ltr"><b>${fmt(workers(d))}</b></td><td></td><td dir="ltr"><b>${fmt(manHrs(d))}</b></td></tr></tbody></table>
+      <table class="pp-table"><thead><tr><th>${esc(T('Company'))}</th><th>${esc(T('Trade'))}</th>${tasks ? `<th>${esc(T('Task'))}</th>` : ''}<th>${esc(T('Workers'))}</th><th>${esc(T('Hours each'))}</th><th>${esc(T('Man-hours'))}</th></tr></thead>
+      <tbody>${crews.map((c) => `<tr>${c.same ? `<td colspan="2">↳ ${esc(T('Same crew, next task'))}</td>` : `<td>${esc(c.co)}</td><td>${esc(c.trade)}</td>`}${tasks ? `<td>${esc(c.task)}</td>` : ''}<td dir="ltr">${c.same ? `(${esc(c.n)})` : esc(c.n)}</td><td dir="ltr">${esc(c.h)}</td><td dir="ltr">${fmt(num(c.n) * num(c.h))}</td></tr>`).join('')}
+      <tr class="dr-tot"><td colspan="${tasks ? 3 : 2}"><b>${esc(T('Total'))}</b></td><td dir="ltr"><b>${fmt(workers(d))}</b></td><td></td><td dir="ltr"><b>${fmt(manHrs(d))}</b></td></tr></tbody></table>
+      ${crews.some((c) => c.same) ? `<p class="dr-note">${esc(T('A crew that did more than one task is counted once. Its hours are split between the tasks. Delay time is in the delay note and is not added to the man-hours.'))}</p>` : ''}
       <h2>${esc(T('Work and site'))}</h2>
       ${sec('Work done today', d.work)}
       ${sec('Delays and problems', d.delay ? `${d.delay}${d.dHrs ? `\n${T('Crew-hours lost')}: ${d.dHrs}` : ''}` : '')}
@@ -302,26 +345,29 @@
     const sh = wb.addWorksheet(nm('Summary'));
     const Lm = `'${mp.name.replace(/'/g, "''")}'!`, Ll = `'${ws.name.replace(/'/g, "''")}'!`;
     ws.columns = LOG.map(([h, w]) => ({ header: h === 'High temp' || h === 'Low temp' ? `${T(h)} (${S.unit})` : T(h), width: w }));
-    mp.columns = [['Date', 13], ['Company', 24], ['Trade', 18], ['Workers', 9], ['Hours each', 9], ['Man-hours', 10]].map(([h, w]) => ({ header: T(h), width: w }));
+    mp.columns = [['Date', 13], ['Company', 24], ['Trade', 18], ['Workers', 9], ['Hours each', 9], ['Man-hours', 10], ['Task', 26], ['Same crew as above', 12]].map(([h, w]) => ({ header: T(h), width: w }));
     for (const s of [ws, mp]) { FM.styleHeaderRow(s); s.getRow(1).alignment = { vertical: 'middle', wrapText: true }; s.getRow(1).height = 30; }
+    mp.getCell('H1').note = T('Yes = the same people as the row above, on another task that day. Example: 3 carpenters, 6 hours framing and 2 hours blocking = 18 + 6 = 24 man-hours, 3 workers. A late delivery in between goes in the Daily log as a delay. It does not add hours here.');
     // Manpower first: one line per crew per day.
     let m = 2;
-    for (const d of days) for (const c of d.crews.filter((x) => x.co.trim() || x.trade.trim() || num(x.n))) {
-      mp.getRow(m).values = [dateCell(d.date), c.co, c.trade, num(c.n), num(c.h)];
+    for (const d of days) for (const c of d.crews.filter(used)) {
+      mp.getRow(m).values = [dateCell(d.date), c.co, c.trade, num(c.n), num(c.h), null, c.task || null, c.same ? T('Yes') : null];
       mp.getCell(`F${m}`).value = { formula: `IF(D${m}="","",D${m}*E${m})`, result: num(c.n) * num(c.h) };
       mp.getCell(`A${m}`).numFmt = 'dd-mmm-yyyy';
       m++;
     }
     const mLast = Math.max(m + 400, 1000);
     for (let i = m; i <= mLast; i++) { mp.getCell(`F${i}`).value = { formula: `IF(D${i}="","",D${i}*E${i})`, result: '' }; mp.getCell(`A${i}`).numFmt = 'dd-mmm-yyyy'; }
-    mp.autoFilter = { from: 'A1', to: `F${Math.max(m - 1, 1)}` };
+    for (let i = 2; i <= mLast; i++) mp.getCell(`H${i}`).dataValidation = { type: 'list', allowBlank: true, formulae: [`"${T('Yes')}"`] };
+    mp.autoFilter = { from: 'A1', to: `H${Math.max(m - 1, 1)}` };
     const mr = (c) => `${Lm}$${c}$2:$${c}$${mLast}`;
+    const once = `${mr('H')},"<>${T('Yes')}"`; // people on their second task of the day are not counted again
     const lLast = Math.max(days.length + 1, 60) + 300;
     for (let i = 2; i <= lLast; i++) {
       const d = days[i - 2];
       if (d) ws.getRow(i).values = [dateCell(d.date), null, T(d.sky), d.hi === '' ? null : num(d.hi), d.lo === '' ? null : num(d.lo), d.wHrs === '' ? null : num(d.wHrs), d.wNote, null, null, d.work, d.delay, d.dHrs === '' ? null : num(d.dHrs), d.deliv, d.visit, d.equip, T(SAFE[d.safe]), d.safeNote, d.notes, d.photos.length || null];
       ws.getCell(`B${i}`).value = { formula: `IF(A${i}="","",TEXT(A${i},"dddd"))`, result: d ? WD[new Date(toMs(d.date)).getUTCDay()] : '' };
-      ws.getCell(`H${i}`).value = { formula: `IF(A${i}="","",SUMIFS(${mr('D')},${mr('A')},A${i}))`, result: d ? workers(d) : '' };
+      ws.getCell(`H${i}`).value = { formula: `IF(A${i}="","",SUMIFS(${mr('D')},${mr('A')},A${i},${once}))`, result: d ? workers(d) : '' };
       ws.getCell(`I${i}`).value = { formula: `IF(A${i}="","",SUMIFS(${mr('F')},${mr('A')},A${i}))`, result: d ? manHrs(d) : '' };
       ws.getCell(`A${i}`).numFmt = 'dd-mmm-yyyy';
       ws.getCell(`C${i}`).dataValidation = { type: 'list', allowBlank: true, formulae: [`"${SKY.map((x) => T(x)).join(',')}"`] };
@@ -349,7 +395,7 @@
     hr.eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F81BD' } }; });
     for (const co of [...new Set(days.flatMap((d) => d.crews.map((c) => c.co.trim())).filter(Boolean))].sort((a, b) => a.localeCompare(b))) {
       const q = co.replace(/"/g, '""');
-      sh.addRow([co, { formula: `COUNTIFS(${mr('B')},"${q}")` }, { formula: `SUMIFS(${mr('D')},${mr('B')},"${q}")` }, { formula: `SUMIFS(${mr('F')},${mr('B')},"${q}")` }]);
+      sh.addRow([co, { formula: `COUNTIFS(${mr('B')},"${q}",${once})` }, { formula: `SUMIFS(${mr('D')},${mr('B')},"${q}",${once})` }, { formula: `SUMIFS(${mr('F')},${mr('B')},"${q}")` }]);
     }
     const name = (S.projNo || S.proj || 'project').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 60);
     await FM.downloadWorkbook(wb, `Daily-log-${name}.xlsx`);
@@ -396,7 +442,7 @@
           const row = mpWs.getRow(i);
           const gg = (k) => { const c = H(mm, k); return c ? cellText(row.getCell(c).value) : ''; };
           const d = out.get(gg('Date'));
-          if (d && (gg('Company') || gg('Trade') || gg('Workers'))) d.crews.push({ co: gg('Company'), trade: gg('Trade'), n: gg('Workers'), h: gg('Hours each') });
+          if (d && (gg('Company') || gg('Trade') || gg('Workers'))) d.crews.push({ co: gg('Company'), trade: gg('Trade'), n: gg('Workers'), h: gg('Hours each'), task: gg('Task'), ...(back(gg('Same crew as above'), ['Yes']) && d.crews.length ? { same: true } : {}) });
         }
       }
       const days = [...out.values()];
@@ -430,6 +476,21 @@
     save(); drawList(); edit(blank());
     log('daily-example');
   });
+  // The worked example lower on the page: one crew, two tasks, a late delivery. It opens as a new day and is
+  // not saved until the visitor presses Save.
+  $('drSplitExample')?.addEventListener('click', () => {
+    const typed = cur && !S.days.includes(cur) && (cur.work.trim() || cur.delay.trim() || cur.crews.some(used));
+    if (typed && !confirm(T('Replace what you typed for this day with the example?'))) return;
+    const d = { ...blank(), hi: S.unit === '°C' ? '21' : '70', lo: S.unit === '°C' ? '12' : '54', wHrs: '0',
+      crews: [{ co: 'Main contractor', trade: 'Carpentry', n: '3', h: '6', task: 'Framing' }, { co: 'Main contractor', trade: 'Carpentry', n: '3', h: '2', task: 'Blocking', same: true }],
+      work: 'Level 2 north: wall framing gridlines 1–4 finished. Blocking installed in the bedroom walls.',
+      delay: 'Roof trusses due 13:30, not on site by 15:30 (supplier). The crew moved to blocking, so no hours were lost.', dHrs: '0' };
+    const taken = new Set(S.days.map((x) => x.date));
+    while (taken.has(d.date)) d.date = addDays(d.date, -1);
+    edit(d); drawList();
+    $('drCrew').closest('.table-wrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    log('daily-split-example');
+  });
   $('drExampleLink').addEventListener('click', (e) => { e.preventDefault(); $('drExample').click(); });
   $('drReset').addEventListener('click', async () => {
     if (S.days.length && !confirm(T('Clear every report, the photos and the project details? Download the Excel first if you need it.'))) return;
@@ -442,5 +503,5 @@
   // Open today's report if it was started, otherwise a new day.
   edit(S.days.find((d) => d.date === today()) || blank());
   drawList();
-  window.__daily = { get state() { return S; }, workers, manHrs };
+  window.__daily = { get state() { return S; }, workers, manHrs, get cur() { return cur; } };
 })();

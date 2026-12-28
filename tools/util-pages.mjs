@@ -672,8 +672,10 @@ function dailyBody() {
         </div>
         ${inp('drWNote', 'Weather impact (which work stopped, ground conditions)')}
         <h3 class="dr-h">Manpower</h3>
-        <div class="table-wrap"><table class="dr-crew"><thead><tr><th>Company</th><th>Trade</th><th>Workers</th><th>Hours each</th><th></th></tr></thead><tbody id="drCrew"></tbody>
-          <tfoot><tr><td colspan="2"><button type="button" class="btn ghost sm" id="drAddCrew">+ Add a crew</button></td><td id="drWorkers" dir="ltr"></td><td id="drManHrs" dir="ltr"></td><td></td></tr></tfoot></table></div>
+        <div class="table-wrap"><table class="dr-crew"><thead><tr><th>Company</th><th>Trade</th><th>Task</th><th>Workers</th><th>Hours each</th><th></th></tr></thead><tbody id="drCrew"></tbody>
+          <tfoot><tr><td colspan="3"><button type="button" class="btn ghost sm" id="drAddCrew">+ Add a crew</button></td><td id="drWorkers" dir="ltr"></td><td id="drManHrs" dir="ltr"></td><td></td></tr></tfoot></table></div>
+        <div id="drSplit" aria-live="polite"></div>
+        <p class="hint">Same people, two jobs in one day? Press “+ Task” on their row. <a href="#split-shift">See the worked example</a>.</p>
         <h3 class="dr-h">Work and site</h3>
         ${area('drWork', 'Work done today (where, what, how much)', 'Level 3: drywall boarding gridlines A–D finished; started taping C–D', 3)}
         <div class="rf-grid">
@@ -713,6 +715,20 @@ function dailyBody() {
 }
 
 const rfiLinks = linkRow('More tools for project documents', [['daily-report-template.html', 'Daily Report'], ['punch-list-template.html', 'Punch List'], ['rfi-log-template.html', 'RFI Log'], ['submittal-log-template.html', 'Submittal Register'], ['guides/document-transmittal-template-excel.html', 'Transmittal template'], ['guides/drawing-register-template-excel.html', 'Drawing register template'], ['comments.html', 'PDF Comments to Excel'], ['preflight.html', 'Pre-flight Check'], ['list.html', 'Files to Excel']]);
+
+// Asked for by a visitor (Certo Studio, 28 Dec 2026): one crew, two tasks and a late delivery in one shift.
+const splitExample = `<section class="kit-about dr-ex" id="split-shift"><div>
+        <h2>Worked example: one crew, two tasks, a late delivery</h2>
+        <p>Three carpenters frame walls for six hours. The roof trusses are due at 1:30 PM and do not come, so the same three people install blocking for the last two hours of the shift.</p>
+        <div class="table-wrap"><table class="rf-table"><thead><tr><th>Task</th><th>Workers</th><th>Hours each</th><th>Man-hours</th></tr></thead>
+        <tbody><tr><td>Framing the walls</td><td>3</td><td>6</td><td>18</td></tr><tr><td>Blocking (same crew)</td><td>3</td><td>2</td><td>6</td></tr></tbody>
+        <tfoot><tr><td><b>Total for the day</b></td><td><b>3</b></td><td><b>8</b></td><td><b>24</b></td></tr></tfoot></table></div>
+        <p><b>Why the delay does not add another 6 hours.</b> The two hours of waiting for the trusses are the same two hours the crew spent on blocking. They are already in the 24. Adding 3 × 2 = 6 for the delay would give 30 man-hours, more than three people can work in an eight-hour shift. Write the late delivery in the delay note, with 0 crew-hours lost.</p>
+        <p><b>If the crew had only waited:</b> log 6 hours of framing (18 man-hours) and put 6 crew-hours lost in the delay field.</p>
+        <div class="bc-actions"><button type="button" class="btn" id="drSplitExample">Open this example in the form</button></div>
+        <p class="hint">Certo Studio suggested this example. Their guide checks the same numbers in an Excel sheet: <a href="https://certo.studio/guides/construction-daily-report-template" target="_blank" rel="noopener">construction daily report guide</a>.</p>
+      </div></section>
+    `;
 
 const PAGES = [
   {
@@ -1098,10 +1114,11 @@ const PAGES = [
     title: 'Free Construction Daily Report Template: Manpower, Weather Delays, Excel Log',
     desc: 'Fill in the construction daily report in two minutes: start from yesterday’s crews, log weather and lost hours every day, add photos. Print the report as PDF and keep one Excel log of every day with man-hours and delay totals. Free, no sign-up.',
     h1: 'Construction Daily Report', sub: 'Start from yesterday, change what is different, add a photo. Every day goes into one Excel log with man-hours and lost hours added up.',
-    body: dailyBody(), extra: rfiLinks,
+    body: dailyBody(), extra: splitExample + rfiLinks,
     howto: ['<b>Press “Start from the last report”</b>: the crews and equipment from the last day are filled in. Change the numbers that are different today.', '<b>Log the weather every day</b>, also on good days, and the hours it cost. Type the work done with where and how much, and any delay with its cause. The check under the form warns when an entry is too vague to use later.', '<b>Print today’s report</b> as PDF for the client, or <b>download the Excel log</b>: one line per day, every crew, and totals of man-hours, weather days and lost hours.'],
     faq: [
       ['What goes in a construction daily report?', 'The date and weather, the crews on site (company, trade, number of workers, hours), the work done and where, deliveries, visitors and inspections, equipment, safety (toolbox talks, near misses, incidents), delays and problems with their cause, instructions received, and photos. This page has a field for each.'],
+      ['The same crew did two jobs in one day. How do I log it?', 'Press “+ Task” on the crew’s row. A second row opens for the same people: type the next task and its hours. The man-hours of both rows are added, and the workers are counted once, on the page, in the printed report and in the Excel.'],
       ['Why log the weather on good days too?', 'Because a delay claim is judged against the normal days. “Clear, 68°F, no impact” every ordinary day is what makes the rainy days believable. Logging only bad days looks selective. The Excel log counts the days with weather impact and the hours lost.'],
       ['How does “Start from the last report” save time?', 'Most crews are the same as yesterday. It copies the crews, equipment and weather unit from your last saved day into a new day, so you only change what is different instead of typing the whole list again.'],
       ['Why does the page warn about my entries?', 'Daily reports are often too vague to help when something is disputed weeks later. The check warns when the work done has no location, when “as planned” stands alone, when a delay has no cause or no hours, and when the weather is missing.'],

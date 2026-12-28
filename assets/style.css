@@ -2356,8 +2356,14 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
 .dr-crew th { text-align: start; font-weight: 600; font-size: .85rem; color: var(--muted); padding: 4px; }
 .dr-crew td { padding: 3px 4px; }
 .dr .dr-crew input[data-k] { width: 100%; box-sizing: border-box; padding: 7px 9px; font-size: .9rem; line-height: 1.55; }
-.dr-crew th:nth-child(3), .dr-crew th:nth-child(4) { width: 90px; }
-.dr-crew th:last-child { width: 30px; }
+.dr-crew th:nth-child(4), .dr-crew th:nth-child(5) { width: 90px; }
+.dr-crew th:last-child { width: 98px; }
+.dr-crew td:last-child { white-space: nowrap; }
+.dr-samelbl { color: var(--muted); padding-inline-start: 10px; }
+.dr-crew .dr-split { font: inherit; font-size: .8rem; font-weight: 600; padding: 3px 8px; margin-inline-end: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text); cursor: pointer; }
+.dr-ex { display: block; }
+.dr-ex .rf-table td, .dr-ex .rf-table th { cursor: default; }
+.dr-note { font-size: .8rem; margin: 6px 0 0; }
 .dr-crew tfoot td { font-weight: 600; padding-top: 6px; white-space: nowrap; }
 .dr-x { position: static; background: var(--surface-2); color: var(--text); }
 .dr .opt textarea#drSafeNote { margin-top: 6px; }
@@ -2366,13 +2372,21 @@ a.tool-card.unique:hover { border-color: transparent; box-shadow: 0 10px 28px rg
   .dr-crew thead { display: none; }
   .dr .table-wrap:has(> .dr-crew) { overflow: visible; }
   .dr-crew, .dr-crew tbody, .dr-crew tfoot { display: block; }
-  .dr-crew tbody tr { display: grid; grid-template-columns: 1fr 64px 64px 34px; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .dr-crew tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .dr-crew tbody td { padding: 0; border: 0; }
-  .dr-crew tbody td:nth-child(1) { grid-column: 1 / 4; grid-row: 1; }
-  .dr-crew tbody td:nth-child(5) { grid-column: 4; grid-row: 1; }
-  .dr-crew tbody td:nth-child(2) { grid-column: 1; grid-row: 2; }
-  .dr-crew tbody td:nth-child(3) { grid-column: 2; grid-row: 2; }
-  .dr-crew tbody td:nth-child(4) { grid-column: 3; grid-row: 2; }
+  .dr-crew tbody td:has(> [data-k=co]), .dr-crew tbody td:has(> .dr-samelbl) { grid-column: 1; grid-row: 1; align-self: center; }
+  .dr-crew tbody td:last-child { grid-column: 2; grid-row: 1; align-self: center; text-align: end; }
+  .dr-crew .dr-split { padding: 8px 14px; font-size: .88rem; }
+  .dr-crew .dr-x { width: 36px; height: 36px; line-height: 36px; font-size: 18px; }
+  .dr-crew tbody td:has(> [data-k=trade]) { grid-column: 1; grid-row: 2; }
+  .dr-crew tbody td:has(> [data-k=task]) { grid-column: 2; grid-row: 2; }
+  .dr-crew .dr-same td:has(> [data-k=task]) { grid-column: 1 / 3; }
+  .dr-crew tbody td[data-l] { display: flex; align-items: center; gap: 8px; }
+  .dr-crew tbody td[data-l]::before { content: attr(data-l); font-size: .82rem; color: var(--muted); flex: 1; }
+  .dr .dr-crew td[data-l] input { width: 64px; flex: none; }
+  .dr-ex .rf-table th:nth-child(n), .dr-ex .rf-table td:nth-child(n) { display: table-cell; }
+  .dr-crew tbody td:has(> [data-k=n]) { grid-column: 1; grid-row: 3; }
+  .dr-crew tbody td:has(> [data-k=h]) { grid-column: 2; grid-row: 3; }
   .dr-crew tfoot tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
   .dr-crew tfoot td:empty { display: none; }
   .dr .rf-table th:nth-child(4), .dr .rf-table td:nth-child(4) { display: none; }
