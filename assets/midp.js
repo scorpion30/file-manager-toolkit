@@ -20,13 +20,20 @@
     if (typeof v === 'object') {
       if (v.richText) return v.richText.map((t) => t.text).join('');
       if ('result' in v) return cellText(v.result);
-      if ('text' in v) return String(v.text);
+      if ('text' in v) return cellText(v.text);
       if (v instanceof Date) return Number.isNaN(v.getTime()) ? '' : v.toISOString().slice(0, 10);
+      return ''; // a formula with no stored result, an error cell
     }
     return String(v);
   };
   const key = (s) => String(s || '').toUpperCase().replace(/\s+/g, '').trim();
   const SEP = /[\s_.\-()[\]]/;
+
+  /** A document number has a digit: section titles ("MODELS", "DRAWINGS") in the same column are not deliverables. */
+  const isNo = (t) => /\d/.test(t);
+  /** Long numbers in parts, like PRJ-ORG-ZZ-01-DR-A-10001 (not a date). */
+  const isCode = (t) => t.length <= 80 && /[A-Z]/i.test(t) && /^[A-Z0-9]+(\s*[-_.]\s*[A-Z0-9]+){2,}$/i.test(t);
+  const deliverables = (l) => (l.noCol ? l.rows.map((row) => cellText(row[l.noCol]).trim()).filter(isNo) : []);
 
   function guessColumn(headers, patterns) {
     for (const re of patterns) {
@@ -37,29 +44,123 @@
   }
 
   /** Reads one worksheet: finds the header row (the top row with the most text cells) and the data rows. */
-  function readSheet(ws) {
+  function readSheet(ws, firstRow) {
     const rows = [];
     ws.eachRow({ includeEmpty: false }, (row, n) => { rows[n] = row.values; });
     let headerRow = 1;
     let best = -1;
-    for (let n = 1; n <= Math.min(20, rows.length - 1); n++) {
+    for (let n = 1; n <= Math.min(20, firstRow ? firstRow - 1 : 20, rows.length - 1); n++) {
       const count = (rows[n] || []).filter((v) => cellText(v).trim() && Number.isNaN(Number(cellText(v)))).length;
       if (count > best) { best = count; headerRow = n; }
     }
     const headers = [];
     (rows[headerRow] || []).forEach((v, col) => { const t = cellText(v).trim(); if (t) headers.push({ col, name: t }); });
-    const data = rows.slice(headerRow + 1).filter(Boolean);
+    const data = rows.slice(firstRow && firstRow <= headerRow ? firstRow : headerRow + 1).filter(Boolean);
     return { headers, data, headerRow };
   }
 
-  function pickSheet(list, name) {
+  /** Every column of a sheet with its different long document numbers: [{col, row, keys:Set, chars}]. */
+  function codeColumns(ws) {
+    const cols = new Map();
+    ws.eachRow((row, n) => row.values.forEach((v, col) => {
+      const t = cellText(v).trim();
+      if (!t || !isNo(t) || t.length > 120) return;
+      let c = cols.get(col);
+      if (!c) cols.set(col, (c = { col, row: n, firstCode: 0, keys: new Set(), codes: 0, chars: 0 }));
+      const k = key(t);
+      if (c.keys.has(k)) return;
+      c.keys.add(k);
+      if (isCode(t)) { c.codes++; c.chars += k.length; if (!c.firstCode) c.firstCode = n; }
+    }));
+    return [...cols.values()];
+  }
+  function sheetsOf(wb) {
+    if (!wb.__cols) wb.__cols = wb.worksheets.map((ws) => ({ name: ws.name, cols: codeColumns(ws) }));
+    return wb.__cols;
+  }
+  /** The column with the most long document numbers (the shorter ones on a tie: without the revision), or null. */
+  function codeColumn(sheet) {
+    return sheet.cols.filter((c) => c.codes >= 3)
+      .sort((a, b) => b.codes - a.codes || a.chars / a.codes - b.chars / b.codes)[0] || null;
+  }
+
+  function pickSheet(list, name, col) {
     const ws = list.wb.getWorksheet(name);
-    const { headers, data, headerRow } = readSheet(ws);
+    const found = col || codeColumn(sheetsOf(list.wb).find((x) => x.name === name));
+    const { headers, data, headerRow } = readSheet(ws, found && (found.firstCode || found.row));
+    if (found && !headers.some((h) => h.col === found.col)) headers.push({ col: found.col, name: L(`Column ${found.col}`, `عمود ${found.col}`) });
     Object.assign(list, { sheet: name, headers, rows: data, headerRow });
-    list.noCol = guessColumn(headers, [/file\s*name/i, /container|document\s*(no|number|id|code)/i, /doc\.?\s*(no|number)/i, /drawing\s*(no|number)/i, /^(no\.?|number|ref)/i, /رقم|اسم الملف/]);
-    list.revCol = guessColumn(headers, [/^rev/i, /revision/i, /الإصدار|المراجعة/]);
-    list.titleCol = guessColumn(headers, [/title/i, /description/i, /name$/i, /العنوان|الوصف/]);
-    list.discCol = guessColumn(headers, [/discipline/i, /role/i, /originator/i, /التخصص|القسم/]);
+    list.noCol = found ? found.col : guessColumn(headers, [/file\s*name/i, /container|document\s*(no|number|id|code)/i, /doc\.?\s*(no|number)/i, /(drawing|dwg|sheet)\s*(no|number)/i, /^(no\.?|number|ref)/i, /رقم|اسم الملف/]);
+    const rest = headers.filter((h) => h.col !== list.noCol);
+    list.revCol = guessColumn(rest.filter((h) => !/date/i.test(h.name)), [/^rev/i, /revision/i, /^ver(sion)?\.?$/i, /الإصدار|المراجعة/]);
+    list.titleCol = guessColumn(rest, [/title/i, /description/i, /name$/i, /العنوان|الوصف/]);
+    list.discCol = guessColumn(rest, [/discipline/i, /role/i, /originator/i, /التخصص|القسم/]);
+  }
+
+  /**
+   * A MIDP often has one sheet per discipline. Once the received files are known, each Excel file is
+   * shown with the sheets those files belong to, unless the visitor changed its sheet or columns.
+   */
+  function matchSheets() {
+    const names = new Map(); // start of a file name, up to a separator → files
+    let id = 0;
+    for (const f of state.folders.flatMap((x) => x.files)) {
+      let head = '';
+      for (const part of f.base.split(/([\s_.\-()[\]]+)/)) {
+        head += part;
+        const k = key(head);
+        if (k.length < 3 || !isNo(k)) continue;
+        if (!names.has(k)) names.set(k, new Set());
+        names.get(k).add(id);
+      }
+      id++;
+    }
+    if (!names.size) return;
+    for (const wb of new Set(state.lists.map((l) => l.wb))) {
+      const cards = state.lists.filter((l) => l.wb === wb);
+      if (cards.some((l) => l.manual)) continue;
+      const sheets = sheetsOf(wb).map((sh) => {
+        let best = null;
+        for (const c of sh.cols) {
+          const files = new Set();
+          let hits = 0;
+          for (const k of c.keys) if (names.has(k)) { hits++; names.get(k).forEach((i) => files.add(i)); }
+          // one number that starts many names is a project code, not a document number
+          if (!hits || files.size > hits * 8) continue;
+          const chars = [...c.keys].reduce((t, k) => t + k.length, 0) / c.keys.size;
+          if (!best || files.size > best.files.size || (files.size === best.files.size && (hits > best.hits || (hits === best.hits && chars < best.chars)))) best = { ...c, files, hits, chars };
+        }
+        return best && { name: sh.name, col: best, files: best.files };
+      }).filter(Boolean);
+      // A master sheet repeats the discipline sheets: leave it out when the others are there.
+      const pool = sheets.filter((a) => {
+        const others = sheets.filter((b) => b !== a && b.col.keys.size < a.col.keys.size);
+        const union = new Set(others.flatMap((b) => [...b.files]));
+        return !others.length || [...a.files].some((i) => !union.has(i));
+      });
+      const covered = new Set();
+      const used = [];
+      for (;;) {
+        const next = pool.filter((x) => !used.includes(x)).map((x) => ({ x, add: [...x.files].filter((i) => !covered.has(i)).length }))
+          .sort((a, b) => b.add - a.add || a.x.col.keys.size - b.x.col.keys.size)[0];
+        if (!next || !next.add) break;
+        used.push(next.x);
+        next.x.files.forEach((i) => covered.add(i));
+      }
+      if (!used.length) continue;
+      const order = wb.worksheets.map((w) => w.name);
+      used.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+      const base = cards[0].fileLabel;
+      const fresh = used.map((u) => {
+        const l = { id: nextId++, fileName: cards[0].fileName, fileLabel: base, label: used.length > 1 ? u.name.trim() : cards[0].label, wb };
+        pickSheet(l, u.name, u.col);
+        return l;
+      });
+      const at = state.lists.indexOf(cards[0]);
+      state.lists = state.lists.filter((l) => l.wb !== wb);
+      state.lists.splice(at, 0, ...fresh);
+    }
+    renderLists();
   }
 
   // ---------- step 1: lists ----------
@@ -68,7 +169,8 @@
     host.innerHTML = state.lists.map((l) => {
       const opts = (sel) => ['<option value="">—</option>', ...l.headers.map((h) => `<option value="${h.col}"${String(h.col) === String(sel) ? ' selected' : ''}>${esc(h.name)}</option>`)].join('');
       const sheets = l.wb.worksheets.map((w) => `<option translate="no" value="${esc(w.name)}"${w.name === l.sheet ? ' selected' : ''}>${esc(w.name)}</option>`).join('');
-      const count = l.noCol ? l.rows.filter((r) => cellText(r[l.noCol]).trim()).length : 0;
+      const count = deliverables(l).length;
+      const more = l.manual || state.folders.length ? 0 : sheetsOf(l.wb).filter((x) => x.name !== l.sheet && codeColumn(x)).length;
       return `<div class="midp-list" data-id="${l.id}">
         <div class="midp-list-head"><b>${esc(l.fileName)}</b><span class="spacer"></span><button class="icon-btn danger" data-remove="${l.id}" title="${L('Remove', 'إزالة')}">✕</button></div>
         <div class="midp-grid">
@@ -79,11 +181,11 @@
           <div class="field"><label>${L('Title column', 'عمود العنوان')}</label><select data-k="titleCol">${opts(l.titleCol)}</select></div>
           <div class="field"><label>${L('Discipline column (optional)', 'عمود القسم (اختياري)')}</label><select data-k="discCol">${opts(l.discCol)}</select></div>
         </div>
-        <p class="hint">${L(`${count} deliverables found`, `${count} مستند في القائمة`)}</p>
+        <p class="hint">${L(`${count} deliverables found`, `${count} مستند في القائمة`)}${more ? ` · ${L(`${more} more sheet(s) with document numbers: the ones that match your files are chosen after you add the folders`, `فيه ${more} شيت كمان فيهم أرقام مستندات: اللي يطابق ملفاتك هيتختار لوحده بعد ما تضيف الفولدرات`)}` : ''}</p>
       </div>`;
     }).join('');
-    const total = state.lists.reduce((s, l) => s + (l.noCol ? l.rows.filter((r) => cellText(r[l.noCol]).trim()).length : 0), 0);
-    $('listsSummary').textContent = state.lists.length ? L(`${state.lists.length} file(s), ${total} deliverables`, `${state.lists.length} ملف، ${total} مستند`) : '';
+    const total = state.lists.reduce((s, l) => s + deliverables(l).length, 0);
+    $('listsSummary').textContent = state.lists.length ? L(`${state.lists.length} list(s), ${total} deliverables`, `${state.lists.length} قائمة، ${total} مستند`) : '';
   }
 
   $('lists').addEventListener('change', (e) => {
@@ -91,9 +193,10 @@
     if (!box) return;
     const l = state.lists.find((x) => x.id === Number(box.dataset.id));
     const k = e.target.dataset.k;
+    if (k !== 'label') l.manual = true;
     if (k === 'sheet') pickSheet(l, e.target.value);
     else if (k === 'label') l.label = e.target.value;
-    else l[k] = e.target.value;
+    else l[k] = e.target.value ? Number(e.target.value) : '';
     renderLists();
   });
   $('lists').addEventListener('click', (e) => {
@@ -114,15 +217,19 @@
         try {
           const wb = new ExcelJS.Workbook();
           await wb.xlsx.load(await file.arrayBuffer());
-          const list = { id: nextId++, fileName: file.name, label: file.name.replace(/\.[^.]+$/, ''), wb };
-          // Prefer a sheet whose name mentions MIDP/TIDP/register, else the first one.
-          const ws = wb.worksheets.find((w) => /midp|tidp|register|deliverable|list/i.test(w.name)) || wb.worksheets[0];
+          const list = { id: nextId++, fileName: file.name, label: file.name.replace(/\.[^.]+$/, ''), fileLabel: file.name, wb };
+          // Start with the sheet that has the most document numbers; without any, a sheet whose name
+          // mentions MIDP/TIDP/register, else the one with the most rows.
+          const byCodes = sheetsOf(wb).map((x) => ({ name: x.name, n: (codeColumn(x) || { codes: 0 }).codes })).sort((a, b) => b.n - a.n)[0];
+          const ws = (byCodes.n && byCodes) || wb.worksheets.find((w) => /midp|tidp|register|deliverable|list/i.test(w.name))
+            || wb.worksheets.reduce((a, b) => (b.rowCount > a.rowCount ? b : a), wb.worksheets[0]);
           pickSheet(list, ws.name);
           state.lists.push(list);
         } catch (err) {
           FM.toast(L(`Could not read ${file.name}`, `ماقدرناش نقرأ ${file.name}`), 'error');
         }
       }
+      matchSheets();
       renderLists();
     });
     input.click();
@@ -145,6 +252,7 @@
       .map((f) => ({ name: f.name, base: f.base, ext: (f.ext || '').replace(/^\./, '').toLowerCase(), folder: (listing.rootName + (f.folder ? '/' + f.folder : '')) }));
     state.folders.push({ name: listing.rootName, files });
     renderFolders();
+    matchSheets();
   });
   $('folderList').addEventListener('click', (e) => {
     const i = e.target.closest('[data-folder]')?.dataset.folder;
@@ -201,7 +309,7 @@
   $('ruleLearnBtn').addEventListener('click', () => {
     const sep = sepOf();
     let names = state.folders.flatMap((f) => f.files.map((x) => ruleName(x.base)));
-    if (!names.length) names = state.lists.flatMap((l) => (l.noCol ? l.rows.map((r) => cellText(r[l.noCol]).trim()).filter(Boolean) : []));
+    if (!names.length) names = state.lists.flatMap((l) => deliverables(l));
     if (!names.length) { FM.toast(L('Add a folder of received files first.', 'ضيف فولدر الملفات المستلمة الأول.'), 'error'); return; }
     const split = names.map((n) => n.split(sep));
     const count = majority(split.map((p) => p.length)).value;
@@ -264,7 +372,7 @@
       if (!l.noCol) continue;
       for (const r of l.rows) {
         const no = cellText(r[l.noCol]).trim();
-        if (!no) continue;
+        if (!isNo(no)) continue;
         const it = {
           no, k: key(no),
           rev: l.revCol ? cellText(r[l.revCol]).trim() : '',
@@ -274,13 +382,21 @@
         };
         it.dupInList = seenNos.has(it.k);
         seenNos.set(it.k, (seenNos.get(it.k) || 0) + 1);
+        if (it.dupInList) it.first = items.find((x) => x.k === it.k); // same files as the first entry
         items.push(it);
       }
     }
     // Longest numbers first so "A-101" does not swallow "A-1011".
     const byLength = [...items].sort((a, b) => b.k.length - a.k.length);
-    const byKey = new Map(items.map((it) => [it.k, it]));
+    const byKey = new Map();
+    items.forEach((it) => { if (!byKey.has(it.k)) byKey.set(it.k, it); });
 
+    /** True when a space follows the first n characters (spaces not counted) of a name. */
+    const spaceAfter = (name, n) => {
+      let i = 0;
+      for (let seen = 0; i < name.length && seen < n; i++) if (!/\s/.test(name[i])) seen++;
+      return /\s/.test(name.charAt(i));
+    };
     const allFiles = state.folders.flatMap((f) => f.files);
     const extra = [];
     for (const f of allFiles) {
@@ -288,24 +404,31 @@
       let it = byKey.get(b);
       let suffix = '';
       if (!it) {
-        it = byLength.find((x) => b.startsWith(x.k) && SEP.test(f.base.charAt(x.no.replace(/\s+/g, '').length) || ' '));
-        if (it) suffix = f.base.slice(it.no.replace(/\s+/g, '').length);
+        // Compared without spaces: "PRJ - ARC - 101 - P02.pdf" is PRJ-ARC-101 with revision P02.
+        it = byLength.find((x) => b.startsWith(x.k) && (SEP.test(b.charAt(x.k.length)) || spaceAfter(f.base, x.k.length)));
+        if (it) { it = byKey.get(it.k); suffix = b.slice(it.k.length); if (!SEP.test(suffix.charAt(0))) suffix = ' ' + suffix; }
       }
       if (!it) { extra.push({ ...f, problem: ruleOk(f.base) ? L('Not in the MIDP', 'مش موجود في الـ MIDP') : L('Not in the MIDP · breaks the naming rule', 'مش في الـ MIDP · مخالف لقاعدة التسمية') }); continue; }
       it.files.push({ ...f, suffix });
     }
 
+    // 2 in Excel and 02 in the file name are the same revision.
+    const revText = (t) => (/^\d+$/.test(t) ? `0*${Number(t)}` : t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     let missing = 0; let wrongRev = 0; let dupFiles = 0; let badNames = 0; let dupList = 0;
     for (const it of items) {
+      if (it.first) it.files = it.first.files;
       if (!it.files.length) { it.problems.push(L('Missing', 'ناقص')); missing++; }
       const exts = it.files.map((f) => f.ext);
       if (exts.length !== new Set(exts).size) { it.problems.push(L('Same format received twice', 'نفس الصيغة مستلمة مرتين')); dupFiles++; }
       if (revInName && it.rev && it.files.length) {
-        const re = new RegExp(`(^|[\\s_.\\-()\\[\\]])${it.rev.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[\\s_.\\-()\\[\\]])`, 'i');
-        const bad = it.files.filter((f) => !re.test(f.suffix || ''));
+        const re = new RegExp(`(^|[\\s_.\\-()\\[\\]])${revText(it.rev)}($|[\\s_.\\-()\\[\\]])`, 'i');
+        // The list may hold the full file name, revision included: then it matched as a whole.
+        const bad = it.files.filter((f) => !re.test(f.suffix || f.base));
         if (bad.length) { it.problems.push(L(`Revision is not ${it.rev}`, `الـ Revision مش ${it.rev}`)); it.wrongRev = true; wrongRev++; }
       }
-      if (rule && ruleProblems(it.no).length) { it.problems.push(L('Breaks the naming rule', 'مخالف لقاعدة التسمية')); badNames++; }
+      // The rule may have been learned from names that end with the revision, which the MIDP keeps in its own column.
+      const noOk = !rule || !ruleProblems(it.no).length || (it.rev && !ruleProblems(it.no + sepOf() + it.rev).length);
+      if (!noOk) { it.problems.push(L('Breaks the naming rule', 'مخالف لقاعدة التسمية')); badNames++; }
       if (it.dupInList) { it.problems.push(L('Listed twice in the MIDP', 'مكرر في الـ MIDP')); dupList++; }
     }
 

@@ -116,7 +116,7 @@
     if (typeof v === 'object') {
       if (v.richText) return v.richText.map((t) => t.text).join('');
       if ('result' in v) return cellText(v.result);
-      if ('text' in v) return String(v.text);
+      if ('text' in v) return cellText(v.text);
       return '';
     }
     return String(v);
