@@ -221,6 +221,7 @@
   async function runCheck() {
     if (state.busy) return;
     state.busy = true;
+    $('exportBtn').disabled = true; // no half report while the check runs
     $('verdict').textContent = 'Checking…';
     $('checks').innerHTML = '';
     $('progress').hidden = false;
@@ -292,6 +293,7 @@
     if (counts.multi) state.checks.push({ warn: true, text: `${counts.multi} file(s) have more than one page (only page ${pageIndex() + 1} was checked)` });
 
     state.busy = false;
+    $('exportBtn').disabled = false;
     $('progress').hidden = true;
     lastRun = signature();
     renderReport();
@@ -318,7 +320,7 @@
 
   // ---------- report to Excel ----------
   $('exportBtn').onclick = async () => {
-    if (!state.results.length) return;
+    if (state.busy || !state.results.length) return;
     try {
       const ExcelJS = await FM.excel();
       const wb = new ExcelJS.Workbook();
