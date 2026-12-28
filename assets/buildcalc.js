@@ -275,6 +275,8 @@
     const mode = (document.querySelector('input[name="bcPitchMode"]:checked') || {}).value || 'pitch';
     if (mode === 'angle') { const a = settingVal('bcAngle'); return a > 0 && a < 90 ? Math.tan(a * Math.PI / 180) : NaN; }
     if (mode === 'rr') { const r = parseLen($('bcRise').value, baseOf('in')), u = parseLen($('bcRun').value, baseOf('in')); return u > 0 ? r / u : NaN; }
+    const typed = digits($('bcPitch').value).trim().match(/^(\d*\.?\d+)\s*[/:]\s*(\d*\.?\d+)$/); // 6/12 or 6:12 typed whole
+    if (typed) return +typed[2] ? typed[1] / typed[2] : NaN;
     const p = settingVal('bcPitch'); return p >= 0 ? p / 12 : NaN;
   }
   function outRoof() {

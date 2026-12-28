@@ -20,7 +20,7 @@
   }
 
   // ---------- case and clean-up ----------
-  const words = (t) => t.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const words = (t) => t.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^\p{L}\p{N}\p{M}]+/u).filter(Boolean);
   const cap = (w) => w.charAt(0).toLocaleUpperCase() + w.slice(1).toLocaleLowerCase();
   const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'via']);
   const lines = (t) => t.split(/\r?\n/);
@@ -31,7 +31,7 @@
       const first = i === 0 || /[.!?:\n]\s*$/.test(all.slice(0, i));
       return !first && SMALL.has(w) ? w : cap(w);
     }),
-    sentence: (t) => t.toLocaleLowerCase().replace(/(^\s*|[.!?؟]\s+|\n\s*)(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase()),
+    sentence: (t) => t.toLocaleLowerCase().replace(/(^\s*|[.!?؟]\s+|\n\s*)(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase()).replace(/(^|[\s("“])i(?=$|[\s,.!?;:)"”]|['’](?:m|ll|ve|d)(?![\p{L}]))/gu, '$1I'),
     swap: (t) => [...t].map((c) => (c === c.toLocaleUpperCase() ? c.toLocaleLowerCase() : c.toLocaleUpperCase())).join(''),
     camel: (t) => lines(t).map((l) => words(l).map((w, i) => (i ? cap(w) : w.toLocaleLowerCase())).join('')).join('\n'),
     snake: (t) => lines(t).map((l) => words(l).map((w) => w.toLocaleLowerCase()).join('_')).join('\n'),

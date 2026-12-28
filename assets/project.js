@@ -21,6 +21,8 @@
   // ---------- dates ----------
   const iso = (d) => new Date(d - new Date(d).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const parse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+  // ExcelJS writes UTC: a local midnight east of Greenwich would land on the day before in the sheet
+  const xday = (s) => { const d = parse(s); return d ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) : null; };
   const addDays = (s, n) => { const d = parse(s) || new Date(); d.setDate(d.getDate() + n); return iso(d); };
   const diff = (a, b) => Math.round((parse(b) - parse(a)) / DAY);
   const addMonths = (s, n) => { const d = parse(s) || new Date(), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
@@ -145,6 +147,11 @@
   }
   const startOf = (n) => (n.kids.length ? n.kids.map(startOf).filter(Boolean).sort()[0] || '' : n.start || '');
   const endOf = (n) => (n.kids.length ? n.kids.map(endOf).filter(Boolean).sort().pop() || '' : (n.start ? (n.ms ? n.start : addWork(n.start, Math.max(1, num(n.days) || 1))) : ''));
+  // endOf is the day after the work ends (what the bars and links need). People are shown the last day of work:
+  // one day from 1 Jan finishes on 1 Jan, and Monday to Friday finishes on Friday, not on Saturday.
+  const lastDay = (s, e) => (e && s !== e ? addDays(e, -1) : e);
+  const finOf = (n) => (n.kids.length ? n.kids.map(finOf).filter(Boolean).sort().pop() || '' : lastDay(n.start || '', endOf(n)));
+  const baseFin = (b) => b[4] || lastDay(b[0], b[1]);
   function progOf(n) {
     if (!n.kids.length) return Math.min(100, num(n.progress));
     const w = n.kids.map((c) => sum(c, 'budget') || Math.max(1, diff(startOf(c), endOf(c)) || 1));
@@ -261,9 +268,9 @@
   // baseline: the plan as it was on a day, kept to compare with
   function saveBase() {
     const v = {};
-    const walk = (list) => list.forEach((n) => { v[n.id] = [startOf(n), endOf(n), sum(n, 'budget'), n.kids.length ? 0 : 1]; walk(n.kids); });
+    const walk = (list) => list.forEach((n) => { v[n.id] = [startOf(n), endOf(n), sum(n, 'budget'), n.kids.length ? 0 : 1, finOf(n)]; walk(n.kids); });
     walk(S.items);
-    const r = root(); v._root = [startOf(r), endOf(r), sum(r, 'budget'), 0];
+    const r = root(); v._root = [startOf(r), endOf(r), sum(r, 'budget'), 0, finOf(r)];
     S.base = { at: iso(new Date()), v };
   }
 
@@ -537,7 +544,7 @@
       + card(over ? '#e04848' : '#f59624', 'Spent', money(sp), `${pctTxt(b ? sp / b * 100 : 0)} ${esc(T('of budget'))}`, over ? 'over' : '')
       + card(over ? '#e04848' : '#12a38a', over ? 'Over budget' : 'Remaining', money(Math.abs(b - sp)), esc(S.cur), over ? 'over' : '')
       + card('#7b5cf0', 'Progress', `${Math.round(p)}%`, `<span class="pp-mini"><b style="width:${p}%"></b></span>`)
-      + card('#9a6b3f', 'Finish', esc(showDate(e)), baseSub(e) || `${esc(T('Start'))} ${esc(showDate(startOf(r)))}`)
+      + card('#9a6b3f', 'Finish', esc(showDate(finOf(r))), baseSub(e) || `${esc(T('Start'))} ${esc(showDate(startOf(r)))}`)
       + veCard(r, card)
       + (S.vars.length ? card('#e2558f', 'Variations', sgn(varTot('approved', 'cost')), `${sgn(varTot('approved', 'days'))} ${esc(T('days'))} · ${esc(T('approved'))}`) : '');
   }
@@ -829,7 +836,7 @@
     let tip = drag.bar.parentElement.querySelector('.pp-tip');
     if (!tip) { tip = document.createElement('div'); tip.className = 'pp-tip'; drag.bar.parentElement.appendChild(tip); }
     tip.style.insetInlineStart = (diff(s0, s) / span * 100) + '%';
-    tip.textContent = `${showDate(s)} → ${showDate(en)} · ${workDiff(s, en)} ${T('days')}`;
+    tip.textContent = `${showDate(s)} → ${showDate(lastDay(s, en))} · ${workDiff(s, en)} ${T('days')}`;
   });
   const endDrag = (e) => {
     if (ln && e.pointerId === ln.id) {
@@ -875,7 +882,7 @@
   function extraMenu(n) {
     const leaf = !n.kids.length, b = S.base && S.base.v[n.id];
     let o = '';
-    if (b) { const d = diff(b[1], endOf(n)); o += `<p class="pp-menu-end">${esc(T('Baseline'))}: ${esc(showDate(b[0]))} → ${esc(showDate(b[1]))}${d ? ` · <b class="${d > 0 ? 'pp-late' : 'pp-early'}">${d > 0 ? '+' : '−'}${Math.abs(d)} ${esc(T('days'))}</b>` : ''}</p>`; }
+    if (b) { const d = diff(b[1], endOf(n)); o += `<p class="pp-menu-end">${esc(T('Baseline'))}: ${esc(showDate(b[0]))} → ${esc(showDate(baseFin(b)))}${d ? ` · <b class="${d > 0 ? 'pp-late' : 'pp-early'}">${d > 0 ? '+' : '−'}${Math.abs(d)} ${esc(T('days'))}</b>` : ''}</p>`; }
     if (!leaf) return o;
     const f = floats().get(n.id);
     if (f != null) o += `<p class="pp-menu-end">${f <= 0 ? `<b class="pp-late">${esc(T('On the critical path: a day late here is a day late for the project.'))}</b>` : `${esc(T('Can slip'))} <b>${f}</b> ${esc(T('days before the finish moves.'))}`}</p>`;
@@ -928,7 +935,7 @@
       <label><span>${esc(T('Start'))}</span><input type="date" data-m="start" value="${startOf(n)}"></label>
       ${parts ? `<p class="pp-menu-note">${esc(T('A section follows its parts: changing its start moves all of them.'))}</p>`
         : `<label><span>${esc(T('Duration'))}</span><span class="pp-menu-dur"><input type="number" min="1" dir="ltr" data-m="dur" value="${k}"><select data-m="unit">${UNITS.map((x) => `<option value="${x}"${x === u ? ' selected' : ''}>${esc(T(x))}</option>`).join('')}</select></span></label>`}
-      <p class="pp-menu-end">${esc(T('Finish'))}: <b>${esc(showDate(endOf(n)))}</b> · ${workDiff(startOf(n), endOf(n))} ${esc(T(calOn() ? 'working days' : 'days'))}</p>${extraMenu(n)}
+      <p class="pp-menu-end">${esc(T('Finish'))}: <b>${esc(showDate(finOf(n)))}</b> · ${workDiff(startOf(n), endOf(n))} ${esc(T(calOn() ? 'working days' : 'days'))}</p>${extraMenu(n)}
       <div class="pp-menu-sec">${esc(T('Move'))}</div>
       <div class="pp-menu-mv">${mv.map(([t2, v, l]) => `<button type="button" data-mv="${t2}${v}">${esc(T(l))}</button>`).join('')}</div>
       <div class="pp-menu-sec">${esc(T('Timeline'))}</div>
@@ -1080,7 +1087,7 @@
   }
   function varSum() {
     const b = sum(root(), 'budget'), ac = varTot('approved', 'cost'), ad = Math.round(varTot('approved', 'days')), pc = varTot('proposed', 'cost'), pd = varTot('proposed', 'days');
-    const e = endOf(root()), nf = e && ad ? (ad > 0 ? addWork(e, ad) : addDays(e, ad)) : e;
+    const e = finOf(root()), nf = e && ad ? (ad > 0 ? addDays(addWork(addDays(e, 1), ad), -1) : addDays(e, ad)) : e;
     return `<span><b dir="ltr">${money(b)}</b> ${esc(T('Budget'))}</span><span class="approved"><b dir="ltr">${sgn(ac)}</b> ${esc(T('Approved variations'))}</span><span><b dir="ltr">${money(b + ac)}</b> ${esc(T('Revised contract value'))}</span><span><b>${sgn(ad)} ${esc(T('days'))}</b> ${esc(T('Approved extra time'))}</span><span><b>${esc(showDate(nf))}</b> ${esc(T('Revised finish'))}</span>${pc || pd ? `<span class="proposed"><b>${sgn(pc)} · ${sgn(pd)} ${esc(T('days'))}</b> ${esc(T('Still proposed'))}</span>` : ''}`;
   }
   function payCalc() {
@@ -1134,11 +1141,11 @@
     const tasks = rows.map((y, i) => {
       const n = y.n, leaf = !n.kids.length, s = startOf(n), e = endOf(n), ms = leaf && n.ms;
       const d = ms ? 0 : leaf ? Math.max(1, num(n.days) || 1) : Math.max(1, workDiff(s, e));
-      const st = `${s}T08:00:00`, fin = ms ? st : `${addDays(e, -1)}T17:00:00`;
+      const st = `${s}T08:00:00`, fin = ms ? st : `${finOf(n)}T17:00:00`;
       const links = leaf ? depsOf(n).filter((q) => uid.has(q)).map((q) => `<PredecessorLink><PredecessorUID>${uid.get(q)}</PredecessorUID><Type>1</Type><CrossProject>0</CrossProject><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>`).join('') : '';
       return `<Task><UID>${i + 1}</UID><ID>${i + 1}</ID><Name>${xe(n.name)}</Name><Type>1</Type><IsNull>0</IsNull><OutlineLevel>${y.depth + 1}</OutlineLevel><Start>${st}</Start><Finish>${fin}</Finish><Duration>${hrs(d)}</Duration><DurationFormat>7</DurationFormat><Manual>${leaf ? 1 : 0}</Manual>${leaf ? `<ManualStart>${st}</ManualStart><ManualFinish>${fin}</ManualFinish><ManualDuration>${hrs(d)}</ManualDuration>` : ''}<Milestone>${ms ? 1 : 0}</Milestone><Summary>${leaf ? 0 : 1}</Summary><PercentComplete>${Math.round(progOf(n))}</PercentComplete>${leaf && num(n.budget) ? `<FixedCost>${Math.round(num(n.budget) * 100)}</FixedCost><FixedCostAccrual>3</FixedCostAccrual>` : ''}${links}</Task>`;
     }).join('\n');
-    const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project xmlns="http://schemas.microsoft.com/project"><SaveVersion>14</SaveVersion><Name>${xe(S.name || 'Project')}.xml</Name><Title>${xe(S.name || 'Project')}</Title><ScheduleFromStart>1</ScheduleFromStart><StartDate>${startOf(r)}T08:00:00</StartDate><FinishDate>${addDays(endOf(r), -1)}T17:00:00</FinishDate><CurrencyCode>${xe(S.cur)}</CurrencyCode><CurrencySymbol>${xe(S.cur)}</CurrencySymbol><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>2400</MinutesPerWeek><DaysPerMonth>20</DaysPerMonth><Tasks>\n${tasks}\n</Tasks></Project>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project xmlns="http://schemas.microsoft.com/project"><SaveVersion>14</SaveVersion><Name>${xe(S.name || 'Project')}.xml</Name><Title>${xe(S.name || 'Project')}</Title><ScheduleFromStart>1</ScheduleFromStart><StartDate>${startOf(r)}T08:00:00</StartDate><FinishDate>${finOf(r)}T17:00:00</FinishDate><CurrencyCode>${xe(S.cur)}</CurrencyCode><CurrencySymbol>${xe(S.cur)}</CurrencySymbol><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>2400</MinutesPerWeek><DaysPerMonth>20</DaysPerMonth><Tasks>\n${tasks}\n</Tasks></Project>`;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
     a.download = (S.name || 'project').replace(/[\\/:*?"<>|]+/g, '-') + ' (MS Project).xml';
@@ -1202,8 +1209,8 @@
       for (const x of flat()) {
         const n = x.n, leaf = !n.kids.length, b = sum(n, 'budget'), sp = sum(n, 'spent'), s = startOf(n), e = endOf(n), b0 = BV && BV[n.id], f = leaf ? fl.get(n.id) : undefined;
         const ex = [leaf ? depsOf(n).map((d) => { const g = find(d); return g ? g.n.name : ''; }).join(', ') : '', f == null ? '' : f];
-        if (BV) ex.push(b0 && b0[0] ? parse(b0[0]) : '', b0 && b0[1] ? parse(b0[1]) : '', b0 && e ? diff(b0[1], e) : '');
-        const row = ws.addRow(['', (leaf && n.ms ? '◆ ' : '') + n.name, b, sp, b - sp, s ? parse(s) : '', e ? parse(e) : '', leaf ? (n.ms ? 0 : num(n.days) || '') : (s && e ? diff(s, e) : ''), progOf(n) / 100, ...ex]);
+        if (BV) ex.push(b0 && b0[0] ? xday(b0[0]) : '', b0 && b0[1] ? xday(baseFin(b0)) : '', b0 && e ? diff(b0[1], e) : '');
+        const row = ws.addRow(['', (leaf && n.ms ? '◆ ' : '') + n.name, b, sp, b - sp, s ? xday(s) : '', e ? xday(finOf(n)) : '', leaf ? (n.ms ? 0 : num(n.days) || '') : (s && e ? diff(s, e) : ''), progOf(n) / 100, ...ex]);
         const hex = 'FF' + toHex(x.c);
         row.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hex } };
         row.getCell(2).alignment = { indent: x.depth * 2 };
@@ -1244,13 +1251,13 @@
         const cs = wb.addWorksheet(T('Cash flow'), { views: [{ rightToLeft: AR, state: 'frozen', ySplit: 1 }] });
         const ch = cs.addRow([T('Month'), T('Planned'), T('Added up'), T('Of the budget'), ...(cd.base ? [T('Baseline')] : [])]); FM.styleHeaderRow(cs, ch.number);
         const Bt = sum(r, 'budget');
-        cd.rows.forEach((y) => { const row = cs.addRow([parse(y.k + '-01'), Math.round(y.p), Math.round(y.cp), Bt ? y.cp / Bt : 0, ...(cd.base ? [Math.round(y.cb)] : [])]); row.getCell(1).numFmt = 'mmm yyyy'; [2, 3, 5].forEach((k) => { row.getCell(k).numFmt = '#,##0'; }); row.getCell(4).numFmt = '0%'; });
+        cd.rows.forEach((y) => { const row = cs.addRow([xday(y.k + '-01'), Math.round(y.p), Math.round(y.cp), Bt ? y.cp / Bt : 0, ...(cd.base ? [Math.round(y.cb)] : [])]); row.getCell(1).numFmt = 'mmm yyyy'; [2, 3, 5].forEach((k) => { row.getCell(k).numFmt = '#,##0'; }); row.getCell(4).numFmt = '0%'; });
         cs.columns.forEach((col, i) => { col.width = [14, 14, 16, 13, 16][i] || 12; });
       }
       if (S.vars.length) {
         const vv = wb.addWorksheet(T('Variations'), { views: [{ rightToLeft: AR, state: 'frozen', ySplit: 1 }] });
         const vr = vv.addRow([T('No.'), T('Date'), T('Description'), T('Cost'), T('Days'), T('Status'), T('Done')]); FM.styleHeaderRow(vv, vr.number);
-        S.vars.forEach((v) => { const row = vv.addRow([v.no, parse(v.date) || '', v.desc || '', snum(v.cost), snum(v.days), T(cap(v.st || 'proposed')), Math.min(100, num(v.done)) / 100]); row.getCell(2).numFmt = 'dd mmm yyyy'; row.getCell(4).numFmt = '#,##0;[Red]-#,##0'; row.getCell(7).numFmt = '0%'; });
+        S.vars.forEach((v) => { const row = vv.addRow([v.no, xday(v.date) || '', v.desc || '', snum(v.cost), snum(v.days), T(cap(v.st || 'proposed')), Math.min(100, num(v.done)) / 100]); row.getCell(2).numFmt = 'dd mmm yyyy'; row.getCell(4).numFmt = '#,##0;[Red]-#,##0'; row.getCell(7).numFmt = '0%'; });
         vv.columns.forEach((col, i) => { col.width = [7, 13, 40, 14, 8, 12, 8][i] || 10; });
       }
       {
@@ -1270,10 +1277,10 @@
   $('ppPdf').onclick = () => {
     const keep = path; path = [];
     const h = here(), r = root();
-    const rows = flat().map((x) => { const n = x.n, b = sum(n, 'budget'), sp = sum(n, 'spent'); return `<tr class="d${Math.min(x.depth, 3)}${sp > b && b > 0 ? ' over' : ''}"><td><i style="background:${x.c}"></i><span style="padding-inline-start:${x.depth * 16}px">${esc(n.name)}</span></td><td dir="ltr">${money(b)}</td><td dir="ltr">${money(sp)}</td><td>${esc(showDate(startOf(n)))}</td><td>${esc(showDate(endOf(n)))}</td><td dir="ltr">${Math.round(progOf(n))}%</td></tr>`; }).join('');
+    const rows = flat().map((x) => { const n = x.n, b = sum(n, 'budget'), sp = sum(n, 'spent'); return `<tr class="d${Math.min(x.depth, 3)}${sp > b && b > 0 ? ' over' : ''}"><td><i style="background:${x.c}"></i><span style="padding-inline-start:${x.depth * 16}px">${esc(n.name)}</span></td><td dir="ltr">${money(b)}</td><td dir="ltr">${money(sp)}</td><td>${esc(showDate(startOf(n)))}</td><td>${esc(showDate(finOf(n)))}</td><td dir="ltr">${Math.round(progOf(n))}%</td></tr>`; }).join('');
     const p = document.createElement('div');
     p.id = 'ppPrint'; p.dir = AR ? 'rtl' : 'ltr';
-    p.innerHTML = `<h1>${esc(S.name)}</h1><p class="mpp-sub">${esc(T('Budget'))}: <b dir="ltr">${money(sum(r, 'budget'))} ${esc(S.cur)}</b> · ${esc(T('Spent'))}: <b dir="ltr">${money(sum(r, 'spent'))}</b> · ${esc(T('Progress'))}: <b>${Math.round(progOf(r))}%</b> · ${esc(showDate(startOf(r)))} → ${esc(showDate(endOf(r)))}</p>
+    p.innerHTML = `<h1>${esc(S.name)}</h1><p class="mpp-sub">${esc(T('Budget'))}: <b dir="ltr">${money(sum(r, 'budget'))} ${esc(S.cur)}</b> · ${esc(T('Spent'))}: <b dir="ltr">${money(sum(r, 'spent'))}</b> · ${esc(T('Progress'))}: <b>${Math.round(progOf(r))}%</b> · ${esc(showDate(startOf(r)))} → ${esc(showDate(finOf(r)))}</p>
       <div class="mpp-top"><svg viewBox="0 0 240 240">${donutSvg(h)}</svg>${ganttHtml(h, null, true)}</div>
       <table><thead><tr><th>${esc(T('Name'))}</th><th>${esc(T('Budget'))}</th><th>${esc(T('Spent'))}</th><th>${esc(T('Start'))}</th><th>${esc(T('Finish'))}</th><th>${esc(T('Done'))}</th></tr></thead><tbody>${rows}</tbody></table>
       ${(() => { const c = cashData(); return c ? `<h3 class="pp-pr-h">${esc(T('Cash flow'))}</h3>${cashSvg(c)}` : ''; })()}

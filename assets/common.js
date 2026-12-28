@@ -565,6 +565,32 @@
     }));
   }
 
+  /**
+   * Dates typed as text in someone's Excel sheet -> yyyy-mm-dd ('' when it is not a date). Give a whole column:
+   * 03/04/2026 is read as day/month, unless another date of the column can only be month/day (04/25/2026).
+   */
+  function readDates(values) {
+    const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const num = values.map((v) => String(v || '').trim().match(/^(\d{1,2})[/.\- ](\d{1,2})[/.\- ](\d{4}|\d{2})(?!\d)/));
+    const us = num.some((m) => m && +m[2] > 12 && +m[1] <= 12) && !num.some((m) => m && +m[1] > 12);
+    const make = (y, m, d) => {
+      y = +y < 100 ? 2000 + +y : +y;
+      const t = new Date(Date.UTC(y, m - 1, d));
+      return t.getUTCMonth() === m - 1 && t.getUTCDate() === +d ? t.toISOString().slice(0, 10) : '';
+    };
+    return values.map((v, i) => {
+      const s = String(v || '').trim();
+      let m = s.match(/^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})(?!\d)/);
+      if (m) return make(m[1], +m[2], +m[3]);
+      if (num[i]) return us ? make(num[i][3], +num[i][1], +num[i][2]) : make(num[i][3], +num[i][2], +num[i][1]);
+      m = s.match(/^(\d{1,2})[\s/.-]*([a-z]{3})[a-z]*[\s/.,-]*(\d{4}|\d{2})(?!\d)/i);
+      if (m && MON.includes(m[2].toLowerCase())) return make(m[3], MON.indexOf(m[2].toLowerCase()) + 1, +m[1]);
+      m = s.match(/^([a-z]{3})[a-z]*[\s.]*(\d{1,2})[\s,]+(\d{4})(?!\d)/i);
+      if (m && MON.includes(m[1].toLowerCase())) return make(m[3], MON.indexOf(m[1].toLowerCase()) + 1, +m[2]);
+      return '';
+    });
+  }
+
   function sampleDone(box, { title, points = [], ownText, onOwn }) {
     const link = location.href.split('#')[0].split('?')[0];
     const wa = 'https://wa.me/?text=' + encodeURIComponent(link);
@@ -762,6 +788,6 @@
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,
     cleanText, removeDuplicateWords, isSystemFile,
-    log, isPhone, phoneFolderNotice, sampleDone, samplePdfs, SAMPLE_BOXES, fillCurrencies, savePlanFile, openPlanFile,
+    log, isPhone, phoneFolderNotice, sampleDone, samplePdfs, readDates, SAMPLE_BOXES, fillCurrencies, savePlanFile, openPlanFile,
   };
 })();

@@ -360,7 +360,7 @@
         if (!subj && !q) continue;
         const r = blank();
         Object.assign(r, { subj, q, ref: g('ref'), sol: g('sol'), to: g('to'), ans: g('ans'), ansBy: g('ansBy') });
-        for (const k of ['sent', 'due', 'ansOn']) { const v = g(k); r[k] = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+        for (const k of ['sent', 'due', 'ansOn']) r[k] = g(k);
         r.cost = back(g('cost'), IMPACT) || 'No';
         r.time = back(g('time'), IMPACT) || 'No';
         r.status = back(g('status'), STATUS) || (r.ansOn || r.ans ? 'Answered' : 'Open');
@@ -368,6 +368,8 @@
         r.n = m ? +m[1] : 0;
         out.push(r);
       }
+      const dk = ['sent', 'due', 'ansOn']; // all date columns together, so one 04/25/2026 settles the order for the file
+      FM.readDates(dk.flatMap((k) => out.map((r) => r[k]))).forEach((v, i) => { out[i % out.length][dk[Math.floor(i / out.length)]] = v; });
       if (!out.length) { FM.toast(T('That sheet has headers but no RFIs under them.')); return; }
       if (S.list.length && !confirm(`${T('Replace the')} ${S.list.length} ${T('RFIs here with the')} ${out.length} ${T('from the file?')}`)) return;
       let n = 0;

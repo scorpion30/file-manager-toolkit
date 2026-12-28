@@ -1520,6 +1520,7 @@
     'Add files first.': 'ضيف ملفات الأول.',
     'No PDF files there.': 'مفيش ملفات PDF هنا.',
     'No images there.': 'مفيش صور هنا.',
+    'The drawing looks the same, but some words changed. They are listed under the picture.': 'الرسمة شكلها زي ما هي، بس فيه كلام اتغير. مكتوب تحت الصورة.',
     'iPhone HEIC photo: save it as JPG first.': 'صورة آيفون HEIC: احفظها JPG الأول.',
     'Not a picture that can be opened.': 'مش صورة ينفع تتفتح.',
     'This is an iPhone HEIC photo, and this browser cannot open it. Open the page on the iPhone itself, or save the photo as JPG first, then add it again.': 'دي صورة آيفون بصيغة HEIC والمتصفح ده مش بيفتحها. افتح الصفحة من الآيفون نفسه، أو احفظ الصورة JPG الأول وبعدين ضيفها تاني.',

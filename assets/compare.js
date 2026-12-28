@@ -6,7 +6,9 @@
   const P = window.PdfOps;
   const { $, esc } = FM;
   const val = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
-  const LONG = 1400; // pixels on the long side of a compared page
+  // Pixels on the long side of a compared page: 1400 for A4, about 110 DPI for drawing sheets. At 1400 an A1 sheet
+  // was read at 42 DPI, where a changed number in the title block was too small to be seen.
+  const longSide = (pt) => Math.round(Math.max(1400, Math.min(FM.isPhone() ? 2400 : 3600, pt * 1.5)));
 
   let kit;
   let job = null; // { key, a, b, n, pages: [result], cur }
@@ -62,8 +64,7 @@
   }
 
   /** Boxes around the changed areas, from a coarse grid of changed cells. */
-  function boxes(diff, w, h) {
-    const C = 16;
+  function boxes(diff, w, h, C) {
     const cw = Math.ceil(w / C); const ch = Math.ceil(h / C);
     const cells = new Uint16Array(cw * ch);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (diff[y * w + x]) cells[((y / C) | 0) * cw + ((x / C) | 0)]++;
@@ -87,7 +88,7 @@
           }
         }
       }
-      out.push([x0 * C - 6, y0 * C - 6, (x1 + 1) * C + 6, (y1 + 1) * C + 6]);
+      out.push([x0 * C - C / 3, y0 * C - C / 3, (x1 + 1) * C + C / 3, (y1 + 1) * C + C / 3]);
     }
     return out;
   }
@@ -100,11 +101,13 @@
     const pb = i < B.countPages() ? B.loadPage(i) : null;
     const ref = pa || pb;
     const b = ref.getBounds();
-    const k = LONG / Math.max(b[2] - b[0], b[3] - b[1]);
+    const long = longSide(Math.max(b[2] - b[0], b[3] - b[1]));
+    const big = long / 1400;
+    const k = long / Math.max(b[2] - b[0], b[3] - b[1]);
     const w = Math.round((b[2] - b[0]) * k); const h = Math.round((b[3] - b[1]) * k);
     const ga = pa ? gray(m, pa, w, h) : new Uint8Array(w * h).fill(255);
     const gb = pb ? gray(m, pb, w, h) : new Uint8Array(w * h).fill(255);
-    const { dark, grow } = SENS[s.sens];
+    const { dark } = SENS[s.sens]; const g = SENS[s.sens].grow; const grow = g > 1 ? Math.round(g * Math.sqrt(big)) : g;
     const ma = mask(ga, w, h, dark, grow); const mb = mask(gb, w, h, dark, grow);
     const over = new ImageData(w, h); const oldI = new ImageData(w, h); const newI = new ImageData(w, h);
     const diff = new Uint8Array(w * h);
@@ -124,23 +127,26 @@
       if (rem) put(oldI, j, 222, 38, 38); else put(oldI, j, ga[p], ga[p], ga[p]);
       if (add) put(newI, j, 22, 163, 74); else put(newI, j, gb[p], gb[p], gb[p]);
     }
-    const bx = boxes(diff, w, h);
+    const bx = boxes(diff, w, h, Math.round(16 * big));
     const draw = async (img) => {
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const ctx = c.getContext('2d');
       ctx.putImageData(img, 0, 0);
-      ctx.strokeStyle = 'rgba(245,130,32,.95)'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
+      ctx.strokeStyle = 'rgba(245,130,32,.95)'; ctx.lineWidth = 3 * big; ctx.setLineDash([10 * big, 6 * big]);
       bx.forEach(([x0, y0, x1, y1]) => ctx.strokeRect(x0, y0, x1 - x0, y1 - y0));
       const url = await toUrl(c);
       c.width = 0; c.height = 0; // free the memory now: only the picture is kept
       return { url };
     };
+    const [over2, old2, new2] = await Promise.all([draw(over), draw(oldI), draw(newI)]);
     const res = {
       i, w, h, removed, added, pct: ink ? ((removed + added) / ink) * 100 : 0, boxes: bx.length,
       only: !pa ? 'new' : !pb ? 'old' : '', size: [b[2] - b[0], b[3] - b[1]],
-      over: await draw(over), old: await draw(oldI), neu: await draw(newI),
+      over: over2, old: old2, neu: new2,
     };
     if (s.text && pa && pb) res.words = textDiff(pa.toStructuredText('').asText(), pb.toStructuredText('').asText());
+    res.wordsOnly = !res.boxes && !res.only && wordsDiffer(res.words);
+    res.changed = !!(res.boxes || res.only || res.wordsOnly);
     return res;
   }
 
@@ -162,6 +168,13 @@
     while (x < n) out.push(['-', a[x++]]);
     while (y < mm) out.push(['+', b[y++]]);
     return out;
+  }
+
+  /** True when a word was really added or removed (the same words in another order are not a change). */
+  function wordsDiffer(words) {
+    const n = new Map();
+    for (const [t, w] of words || []) if (t !== '=') n.set(w, (n.get(w) || 0) + (t === '+' ? 1 : -1));
+    return [...n.values()].some(Boolean);
   }
 
   /** Only the changes, with a few words around each for context. */
@@ -214,10 +227,10 @@
     if (!job) return;
     const s = settings();
     const done = job.pages.filter(Boolean);
-    const changed = done.filter((r) => r.removed + r.added > 0 && (r.boxes || r.only));
+    const changed = done.filter((r) => r.changed);
     const btns = Array.from({ length: job.n }, (_, i) => {
       const r = job.pages[i];
-      const cls = [i === job.cur ? 'on' : '', r && (r.boxes || r.only) ? 'diff' : ''].join(' ');
+      const cls = [i === job.cur ? 'on' : '', r && r.changed ? 'diff' : ''].join(' ');
       return `<button type="button" class="btn ${cls}" data-p="${i}" ${r ? '' : 'disabled'}>${i + 1}</button>`;
     }).join('');
     const r = job.pages[job.cur];
@@ -225,7 +238,7 @@
     if (r) {
       const stat = r.only ? `This page is only in the ${r.only} version.`
         : r.boxes ? `${r.boxes} changed area${r.boxes > 1 ? 's' : ''} · ${r.pct < 0.1 ? 'less than 0.1' : r.pct.toFixed(1)}% of the drawing changed`
-          : 'No visible change on this page.';
+          : r.wordsOnly ? 'The drawing looks the same, but some words changed. They are listed under the picture.' : 'No visible change on this page.';
       body = `<p class="cmp-stats"><b>Page ${r.i + 1}</b> · ${stat}</p>`
         + (s.view === 'overlay' ? `<img src="${r.over.url}" alt="Page ${r.i + 1}, old and new laid over each other">`
           : `<div class="cmp-pair"><figure><figcaption class="hint">Old · ${esc(job.a.file.name)}</figcaption><img src="${r.old.url}" alt=""></figure><figure><figcaption class="hint">New · ${esc(job.b.file.name)}</figcaption><img src="${r.neu.url}" alt=""></figure></div>`)
@@ -255,7 +268,7 @@
     }
     const m = await FM.mupdf();
     const out = new m.PDFDocument();
-    const changed = job.pages.filter((r) => r.boxes || r.only);
+    const changed = job.pages.filter((r) => r.changed);
     // summary page
     const W = 595.28; const H = 841.89;
     out.insertPage(-1, out.addPage([0, 0, W, H], 0, {}, ''));
@@ -273,8 +286,8 @@
     let y = H - 190;
     for (const r of job.pages) {
       if (y < 60) break;
-      const t = r.only ? `Page ${r.i + 1}: only in the ${r.only} version` : r.boxes ? `Page ${r.i + 1}: ${r.boxes} changed area(s), ${r.pct < 0.1 ? '<0.1' : r.pct.toFixed(1)}%` : `Page ${r.i + 1}: no change`;
-      await line(t, y, 10, false, r.boxes || r.only ? '#b91c1c' : '#555555');
+      const t = r.only ? `Page ${r.i + 1}: only in the ${r.only} version` : r.boxes ? `Page ${r.i + 1}: ${r.boxes} changed area(s), ${r.pct < 0.1 ? '<0.1' : r.pct.toFixed(1)}%` : r.wordsOnly ? `Page ${r.i + 1}: looks the same, some words changed` : `Page ${r.i + 1}: no change`;
+      await line(t, y, 10, false, r.changed ? '#b91c1c' : '#555555');
       y -= 16;
     }
     await line('Made with File Manager Toolkit - filemanagertoolkit.com', 40, 8, false, '#888888');
@@ -294,7 +307,7 @@
       out.insertPage(-1, out.addPage([0, 0, pw, ph], 0, {}, ''));
       const page = out.loadPage(out.countPages() - 1);
       P.drawImage(m, out, page, img, { x: 0, y: 0, w: pw, h: ph });
-      P.drawText(m, out, page, { text: `Page ${r.i + 1}${r.only ? ` - only in the ${r.only} version` : ` - ${r.boxes} changed area(s)`}`, x: 14, y: ph - 22, size: Math.max(9, pw / 70), bold: true, color: [0.72, 0.1, 0.1], background: [1, 1, 1] });
+      P.drawText(m, out, page, { text: `Page ${r.i + 1}${r.only ? ` - only in the ${r.only} version` : r.wordsOnly ? ' - some words changed' : ` - ${r.boxes} changed area(s)`}`, x: 14, y: ph - 22, size: Math.max(9, pw / 70), bold: true, color: [0.72, 0.1, 0.1], background: [1, 1, 1] });
     }
     const bytes = out.saveToBuffer('garbage=4,compress').asUint8Array().slice();
     ui.progress(1, 1);

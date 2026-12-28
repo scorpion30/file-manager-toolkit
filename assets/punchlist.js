@@ -442,13 +442,15 @@
         if (!g('desc')) continue;
         const r = blank();
         Object.assign(r, { loc: g('loc'), trade: g('trade'), desc: g('desc'), fix: g('fix'), ver: g('ver'), notes: g('notes') });
-        for (const k of ['found', 'due', 'fixed', 'verDate']) { const v = g(k); r[k] = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : (k === 'found' ? '' : ''); }
+        for (const k of ['found', 'due', 'fixed', 'verDate']) r[k] = g(k);
         r.pri = back(g('pri'), PRI) || 'Normal';
         r.status = statusOf(g('status'));
         const m = g('no').match(/(\d+)\s*$/);
         r.n = m ? +m[1] : 0;
         out.push(r);
       }
+      const dk = ['found', 'due', 'fixed', 'verDate']; // all date columns together, so one 04/25/2026 settles the order for the file
+      FM.readDates(dk.flatMap((k) => out.map((r) => r[k]))).forEach((v, i) => { out[i % out.length][dk[Math.floor(i / out.length)]] = v; });
       if (!out.length) { FM.toast(T('That sheet has headers but no items under them.')); return; }
       if (S.list.length && !confirm(`${T('Replace the')} ${S.list.length} ${T('items here with the')} ${out.length} ${T('from the file?')}`)) return;
       let n = out.reduce((m, r) => Math.max(m, r.n || 0), 0);

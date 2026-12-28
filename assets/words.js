@@ -32,9 +32,10 @@
     const o = n % 10;
     return (o ? O[o] + ' و' : '') + TENS[Math.floor(n / 10)];
   }
-  function ar999(n, f) {
+  // before: a noun follows the number at once, so 200 is مائتا (مائتا درهم، مائتا ألف)
+  function ar999(n, f, before) {
     const h = Math.floor(n / 100), r = n % 100;
-    return [HUND[h], r ? ar99(r, f) : ''].filter(Boolean).join(' و');
+    return [before && h === 2 && !r ? 'مائتا' : HUND[h], r ? ar99(r, f) : ''].filter(Boolean).join(' و');
   }
   // n of a counted noun with forms [singular, dual, plural, accusative]
   function counted(n, forms, f, words) {
@@ -51,7 +52,7 @@
     [1e6, ['مليون', 'مليونان', 'ملايين', 'مليوناً', 'مليونا']],
     [1e3, ['ألف', 'ألفان', 'آلاف', 'ألفاً', 'ألفا']],
   ];
-  function arInt(n, f) {
+  function arInt(n, f, before) {
     if (n === 0) return 'صفر';
     const parts = [];
     for (const [v, forms] of SCALES) {
@@ -60,17 +61,17 @@
       // When nothing follows this group, the currency comes straight after it: أحد عشر ألف درهم، ألفا جنيه
       const last = n % v === 0;
       const fm = last ? [forms[0], forms[4], forms[2], forms[0]] : forms;
-      parts.push(counted(g, fm, false, ar999(g, false)));
+      parts.push(counted(g, fm, false, ar999(g, false, true)));
     }
     const rest = n % 1000;
-    if (rest) parts.push(ar999(rest, f));
+    if (rest) parts.push(ar999(rest, f, before));
     return parts.join(' و');
   }
   // The number with its noun: 1 and 2 are said by the noun alone (درهم، درهمان).
   function arAmount(n, forms, f) {
     if (n === 1) return forms[0] + ' ' + (f ? 'واحدة' : 'واحد');
     if (n === 2) return forms[1];
-    return counted(n, forms, f, arInt(n, f));
+    return counted(n, forms, f, arInt(n, f, true));
   }
   function split(x, dec) {
     const m = 10 ** dec;

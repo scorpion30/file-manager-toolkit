@@ -22,8 +22,9 @@
   };
 
   function parse(s) {
-    s = String(s ?? '').trim().replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[\s٬]/g, '');
-    if (s.includes(',') && !s.includes('.')) s = /,\d{3}$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+    s = String(s ?? '').trim().replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g, '.').replace(/[\s٬]/g, '');
+    if (/,\d+$/.test(s) && s.includes('.') && s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.'); // 1.234,56
+    else if (s.includes(',') && !s.includes('.')) s = /,\d{3}$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
     else s = s.replace(/,/g, '');
     const n = Number(s);
     return s === '' || !isFinite(n) ? 0 : n;
@@ -82,7 +83,7 @@
   // ---------------- totals
   function totals() {
     const dec = (FMWords.CUR[S.cur] || { dec: 2 }).dec;
-    const r = (n) => Math.round(n * 10 ** dec) / 10 ** dec;
+    const r = (n) => Math.round(n * 10 ** dec * (1 + 1e-12)) / 10 ** dec; // 1.005 rounds to 1.01
     const rows = S.items.map((it) => ({ ...it, line: r(parse(it.q) * parse(it.p)) }));
     const sub = r(rows.reduce((a, x) => a + x.line, 0));
     const disc = Math.min(r(parse(S.disc)), sub);

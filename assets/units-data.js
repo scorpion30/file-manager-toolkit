@@ -88,13 +88,17 @@
     if (cat === 'temp') return unit === 'c' ? v : unit === 'f' ? v * 9 / 5 + 32 : v + 273.15;
     return v / U[cat].units[unit].f;
   }
-  const convert = (cat, from, to, v) => fromBase(cat, to, toBase(cat, from, v));
+  const convert = (cat, from, to, v) => {
+    const r = fromBase(cat, to, toBase(cat, from, v));
+    return cat === 'temp' ? Math.round(r * 1e5) / 1e5 + 0 : r; // -17.777778 °C is 0 °F, not -0.0000004
+  };
 
   // Up to 6 decimals, no trailing zeros, Latin digits, thousands separated: 1,234.5678
   function fmt(v) {
     if (!isFinite(v)) return '';
     if (v !== 0 && Math.abs(v) < 0.000001) return v.toPrecision(4);
     const n = Number(v.toPrecision(12));
+    if (n !== 0 && Math.abs(n) < 0.01) return n.toLocaleString('en-US', { maximumSignificantDigits: 5 }); // 1 ft² = 0.000022116 feddan
     return n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 1000 ? 2 : 6 });
   }
 

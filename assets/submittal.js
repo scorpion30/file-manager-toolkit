@@ -105,6 +105,12 @@
     if (S.list.includes(cur)) { save(); drawList(); }
     head(); showPlan(); check();
   });
+  root.addEventListener('change', (e) => {
+    // A spec section typed on a line already in the register can meet a line that has the same number there.
+    if (e.target.id !== 'sbSpec' || !cur || !S.list.includes(cur)) return;
+    const same = (x) => (x.spec || '').trim() === (cur.spec || '').trim() && x.n === cur.n && (x.rev || 0) === (cur.rev || 0);
+    if (S.list.some((x) => x !== cur && same(x))) { cur.n = 0; cur.n = nextN(cur.spec); save(); drawList(); head(); }
+  });
   root.addEventListener('change', (e) => { if (EF[e.target.id]) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
 
   function showPlan() {
@@ -365,14 +371,16 @@
         if (!g('title')) continue;
         const r = blank();
         Object.assign(r, { spec: g('spec'), title: g('title'), by: g('by'), to: g('to'), lead: g('lead'), notes: g('notes') });
-        for (const k of ['sub', 'ret', 'need', 'rel']) { const v = g(k); r[k] = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+        for (const k of ['sub', 'ret', 'need', 'rel']) r[k] = g(k);
         r.type = back(g('type'), TYPES) || 'Other';
         r.result = back(g('result'), RESULTS) || 'Pending';
-        r.rev = parseInt(g('rev'), 10) || 0;
+        r.rev = parseInt((g('rev').match(/\d+/) || [0])[0], 10) || 0;
         const m = g('no').match(/(\d+)\s*$/);
         r.n = m ? +m[1] : 0;
         out.push(r);
       }
+      const dk = ['sub', 'ret', 'need', 'rel']; // all date columns together, so one 04/25/2026 settles the order for the file
+      FM.readDates(dk.flatMap((k) => out.map((r) => r[k]))).forEach((v, i) => { out[i % out.length][dk[Math.floor(i / out.length)]] = v; });
       if (!out.length) { FM.toast(T('That sheet has headers but no submittals under them.')); return; }
       if (S.list.length && !confirm(`${T('Replace the')} ${S.list.length} ${T('lines here with the')} ${out.length} ${T('from the file?')}`)) return;
       const seq = {};
