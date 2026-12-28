@@ -23,7 +23,22 @@
   });
 
   const key = (s) => FM.cleanText(s).replace(/\s+/g, '');
-  const revKey = (s) => key(s).replace(/^REV(ISION)?[.:\-]?/, '');
+  // A box often catches the printed label too ("DRAWING NO. A-101", "REV. 2"): keep the value only.
+  const NO_LABEL = /^(?:(?:DRAWING|DWG|DRG|SHEET|DOCUMENT|DOC)\.?\s*(?:(?:NUMBER|NUM|NO|REF)(?![A-Z0-9])|#|:)|(?:NUMBER|NO)\s*[.:]|رقم\s*(?:اللوحة|الرسم)?)[\s.:#-]*/i;
+  const REV_LABEL = /^(?:REV(?:ISION)?(?![A-Z]{2})[\s.]*(?:(?:NUMBER|NO)(?![A-Z0-9]))?|(?:رقم\s*)?المراجعة)[\s.:#-]*/i;
+  const dropLabel = (s, re) => s.replace(re, '').trim();
+  // "02" on the sheet and 2 in Excel are the same revision.
+  const revKey = (s) => key(dropLabel(FM.cleanText(s), REV_LABEL)).replace(/^0+(?=\d+$)/, '');
+
+  /** True when the file name holds this drawing number as a whole: A-1080 or A-108B is not A-108. */
+  function nameHas(base, no) {
+    const k = key(no);
+    if (!k) return false;
+    const body = [...k].map((c) => (/[\\/:*?"<>|]/.test(c) ? '[^A-Z0-9]?' : c.replace(/[.+^${}()[\]]/g, '\\$&'))).join('\\s*');
+    const before = /^\d/.test(k) ? '(?<!\\d)' : /^[A-Z]/.test(k) ? '(?<![A-Z])' : '';
+    const after = /\d$/.test(k) ? '(?!\\d)(?![A-Z](?![A-Z0-9]))' : '';
+    return new RegExp(before + body + after).test(FM.cleanText(base));
+  }
   const folderLabel = (f) => (f.folder ? `${f.folder}/${f.name}` : f.name);
 
   // ---------- drawings ----------
@@ -38,7 +53,7 @@
     state.files = $('optSub').checked ? state.all : state.all.filter((f) => !f.folder);
     state.viewingId = null;
     renderFiles();
-    if (state.files.length) showFile(state.files[0].id); else view.clear();
+    if (state.files.length) showFirst(); else view.clear();
   }
 
   function renderFiles() {
@@ -51,16 +66,27 @@
 
   const pageIndex = () => Math.max(0, (parseInt($('pageNo').value, 10) || 1) - 1);
 
+  /** Shows the first drawing that opens, so one locked or damaged file does not leave the page empty. */
+  async function showFirst() {
+    const files = state.files;
+    for (const f of files.slice(0, 20)) {
+      const ok = await showFile(f.id);
+      if (ok || state.files !== files) return;
+    }
+  }
+
   async function showFile(id) {
     const f = state.files.find((x) => x.id === id);
-    if (!f) return;
+    if (!f) return false;
     state.viewingId = id;
     renderFiles();
     try {
       const doc = await FM.openPdf(await FM.fileOf(f));
+      if (state.viewingId !== id) return true; // another drawing was chosen meanwhile
       view.setPage(doc.loadPage(Math.min(pageIndex(), doc.countPages() - 1)));
       view._doc = doc;
-    } catch (e) { toast(`${f.name}: ${e.message}`, 'error'); }
+      return true;
+    } catch (e) { toast(`${f.name}: ${e.message}`, 'error'); return false; }
   }
 
   $('previewFile').addEventListener('change', (e) => showFile(Number(e.target.value)));
@@ -95,6 +121,11 @@
     return String(v);
   };
 
+  // The value is set apart from the text: a sheet called "Drawings" is shown translated on the Arabic page.
+  const fillSheets = (wb) => {
+    $('listSheet').innerHTML = wb.worksheets.map((ws) => `<option translate="no" value="${esc(ws.name)}">${esc(ws.name)}</option>`).join('');
+  };
+
   $('listBtn').onclick = async () => {
     const file = await new Promise((resolve) => {
       const input = document.createElement('input');
@@ -110,7 +141,7 @@
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.load(await file.arrayBuffer());
       state.list = { name: file.name, wb };
-      $('listSheet').innerHTML = wb.worksheets.map((ws) => `<option>${esc(ws.name)}</option>`).join('');
+      fillSheets(wb);
       // Start with the sheet that has the most rows.
       const best = wb.worksheets.reduce((a, b) => (b.rowCount > a.rowCount ? b : a), wb.worksheets[0]);
       $('listSheet').value = best.name;
@@ -136,7 +167,7 @@
     state.list.headers = [];
     header.forEach((v, col) => { const t = cellText(v).trim(); if (t) state.list.headers.push({ col, name: t }); });
     state.list.rows = rows.slice(headerRow + 1).filter(Boolean);
-    const opts = state.list.headers.map((h) => `<option value="${h.col}">${esc(h.name)}</option>`).join('');
+    const opts = state.list.headers.map((h) => `<option translate="no" value="${h.col}">${esc(h.name)}</option>`).join('');
     $('listNo').innerHTML = opts;
     $('listRev').innerHTML = '<option value="">(none)</option>' + opts;
     const find = (re) => state.list.headers.find((h) => re.test(h.name));
@@ -202,8 +233,11 @@
       try {
         const out = await PdfRead.readAreas(await FM.fileOf(f), view.rects, opts);
         [r.no = '', r.rev = '', r.title = ''] = out.values;
+        r.no = dropLabel(r.no, NO_LABEL);
+        r.rev = dropLabel(r.rev, REV_LABEL);
         r.pages = out.pages;
       } catch (e) {
+        r.failed = true;
         r.problems.push(`Could not open: ${e.message}`);
       }
       state.results.push(r);
@@ -219,13 +253,13 @@
     const listByNo = new Map(entries.map((e) => [key(e.no), e]));
     const pdfNos = new Set(state.results.filter((r) => r.no).map((r) => key(r.no)));
 
-    const counts = { unread: 0, dup: 0, name: 0, notInList: 0, rev: 0, noRev: 0, multi: 0 };
+    const counts = { failed: state.results.filter((r) => r.failed).length, unread: 0, dup: 0, name: 0, notInList: 0, rev: 0, noRev: 0, multi: 0 };
     for (const r of state.results) {
       if (r.problems.length) continue;
       if (!r.no) { r.problems.push('Drawing number could not be read'); counts.unread++; continue; }
       const k = key(r.no);
       if (byNo.get(k) > 1) { r.problems.push('Same drawing number as another file'); counts.dup++; }
-      if (!key(r.f.base).includes(k)) { r.problems.push('File name does not match the drawing number'); counts.name++; }
+      if (!nameHas(r.f.base, r.no)) { r.problems.push('File name does not match the drawing number'); counts.name++; }
       if (hasRev && !r.rev) { r.problems.push('Revision could not be read'); counts.noRev++; }
       if (r.pages > 1) { r.problems.push(`File has ${r.pages} pages`); counts.multi++; }
       if (state.list) {
@@ -236,7 +270,9 @@
         }
       }
     }
-    state.missing = state.list ? entries.filter((e) => !pdfNos.has(key(e.no))) : [];
+    // A file that could not be opened or read is reported as such, not as a missing PDF too.
+    const unreadFiles = state.results.filter((r) => !r.no);
+    state.missing = state.list ? entries.filter((e) => !pdfNos.has(key(e.no)) && !unreadFiles.some((r) => nameHas(r.f.base, e.no))) : [];
 
     const dupNumbers = [...byNo.values()].filter((n) => n > 1).length;
     state.checks = [
@@ -244,6 +280,7 @@
       { ok: !dupNumbers, text: dupNumbers ? `${dupNumbers} drawing number(s) are used by more than one file` : 'No duplicate drawing numbers' },
       { ok: !counts.name, text: counts.name ? `${counts.name} file name(s) don't match the drawing number in the title block` : 'All file names match the title block' },
     ];
+    if (counts.failed) state.checks.unshift({ ok: false, text: `${counts.failed} file(s) could not be opened, so they were not checked` });
     if (hasRev) state.checks.push({ ok: !counts.noRev, text: counts.noRev ? `${counts.noRev} drawing(s): the revision could not be read` : 'Every revision was read' });
     if (state.list) {
       state.checks.push({ ok: !state.missing.length, text: state.missing.length ? `${state.missing.length} drawing(s) in the list have no PDF` : 'Every drawing in the list has a PDF' });
@@ -340,6 +377,6 @@
 
   window.__fmPreflight = {
     setFiles, view, state, steps,
-    useList: async (file) => { const ExcelJS = await FM.excel(); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer()); state.list = { name: file.name, wb }; $('listSheet').innerHTML = wb.worksheets.map((ws) => `<option>${esc(ws.name)}</option>`).join(''); readSheet(); },
+    useList: async (file) => { const ExcelJS = await FM.excel(); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer()); state.list = { name: file.name, wb }; fillSheets(wb); readSheet(); },
   };
 })();

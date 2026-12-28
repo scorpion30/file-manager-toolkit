@@ -67,7 +67,7 @@
     const host = $('lists');
     host.innerHTML = state.lists.map((l) => {
       const opts = (sel) => ['<option value="">—</option>', ...l.headers.map((h) => `<option value="${h.col}"${String(h.col) === String(sel) ? ' selected' : ''}>${esc(h.name)}</option>`)].join('');
-      const sheets = l.wb.worksheets.map((w) => `<option${w.name === l.sheet ? ' selected' : ''}>${esc(w.name)}</option>`).join('');
+      const sheets = l.wb.worksheets.map((w) => `<option translate="no" value="${esc(w.name)}"${w.name === l.sheet ? ' selected' : ''}>${esc(w.name)}</option>`).join('');
       const count = l.noCol ? l.rows.filter((r) => cellText(r[l.noCol]).trim()).length : 0;
       return `<div class="midp-list" data-id="${l.id}">
         <div class="midp-list-head"><b>${esc(l.fileName)}</b><span class="spacer"></span><button class="icon-btn danger" data-remove="${l.id}" title="${L('Remove', 'إزالة')}">✕</button></div>
