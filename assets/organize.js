@@ -58,6 +58,12 @@
     const keys = new Set(state.files.map(extKey));
     for (const k of keys) if (!state.knownExts.has(k)) state.extSelected.add(k);
     state.knownExts = keys;
+    // Files in subfolders only: show them instead of an empty list.
+    if (state.include === 'current' && state.files.length && !state.files.some((f) => f.folder === '')) {
+      state.include = 'all';
+      $('includeMode').value = 'all';
+      toast(`Your files are in subfolders, so all subfolders are now included (${state.files.length} files).`);
+    }
     state.renderLimit = RENDER_STEP;
     $('workspace').hidden = false;
     $('folderName').textContent = state.rootName;
@@ -151,8 +157,13 @@
   }
 
   $('startBtn').onclick = async () => {
-    const list = state.visible.slice();
+    let list = state.visible.slice();
     if (!list.length) return;
+    if (state.source.mode === 'fs' && destMode() !== 'other') {
+      // Organized before: what already sits in its folder, and the logs of earlier runs, stay out of the count.
+      list = list.filter((f) => f.folder !== targetFolderFor(f) && !(f.folder === '' && /^file_log_[\d_-]+\.txt$/.test(f.name)));
+      if (!list.length) { toast('These files are already in the right folders.'); return; }
+    }
     const custom = $('targetName').value.trim();
     if (custom && (INVALID.test(custom) || /[ .]$/.test(custom))) {
       toast('The folder name cannot contain \\ / : * ? " < > | or end with a space or dot.', 'error');

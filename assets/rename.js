@@ -147,6 +147,7 @@
       }
       for (const entry of entries) {
         if (entry.kind === 'file') {
+          if (FM.isSystemFile(entry.name)) continue;
           files.push(makeFile(entry.name, path, { dirHandle: dir, handle: entry }));
           if (++counter % 200 === 0) $('scanText').textContent = `Reading folder… ${counter} files`;
         } else {
@@ -173,6 +174,7 @@
     const files = [];
     state.rootName = (list[0].webkitRelativePath || list[0].name).split('/')[0];
     for (const file of list) {
+      if (FM.isSystemFile(file.name)) continue;
       const parts = (file.webkitRelativePath || file.name).split('/');
       const name = parts.pop();
       const folder = parts.slice(1).join('/');
@@ -203,6 +205,12 @@
       for (const k of keys) if (!prevAll.has(k)) state.extSelected.add(k);
     }
     state.knownExts = keys;
+    // Files in subfolders only: show them instead of an empty list.
+    if (state.include === 'current' && files.length && !files.some((f) => f.folder === '')) {
+      state.include = 'all';
+      $('includeMode').value = 'all';
+      toast(`Your files are in subfolders, so all subfolders are now included (${files.length} files).`);
+    }
 
     $('startScreen').hidden = true;
     $('workspace').hidden = false;

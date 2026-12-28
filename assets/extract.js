@@ -60,7 +60,7 @@
     const page = view.page;
     if (!page) return;
     let found = { no: null, title: null, rev: null };
-    try { found = PdfRead.findTitleBlock(page); } catch { /* no text layer */ }
+    try { found = PdfRead.findTitleBlock(page, (state.files.find((f) => f.id === state.viewingId) || { file: {} }).file.name); } catch { /* no text layer */ }
     if (!found.no) {
       FM.log(manual ? 'autofind-miss-btn' : 'autofind-miss');
       note.className = 'auto-note miss';
@@ -285,7 +285,15 @@
     const r = state.results[Number(td.parentElement.dataset.i)];
     r.values[Number(td.dataset.j)] = td.textContent.trim();
   });
-  $('resBody').addEventListener('focusout', () => renderResults());
+  // Only the marks of the edited row change: drawing the whole table again would lose the next cell being clicked.
+  $('resBody').addEventListener('focusout', (e) => {
+    const td = e.target.closest('td[data-j]');
+    if (!td) return;
+    const r = state.results[Number(td.parentElement.dataset.i)];
+    td.classList.toggle('empty-cell', !r.values[Number(td.dataset.j)]);
+    const m = $('optCompare').checked && td.parentElement.lastElementChild;
+    if (m) { m.className = matches(r) ? '' : 'nomatch'; m.textContent = matches(r) ? 'Yes' : 'No'; }
+  });
   $('optCompare').addEventListener('change', renderResults);
 
   // ---------- export ----------

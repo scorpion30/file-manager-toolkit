@@ -52,10 +52,12 @@
           if (!box) continue;
           // Callouts point somewhere else than their text box: include that spot in the snapshot.
           const pts = [];
-          if (safe(() => a.hasCallout(), false)) {
+          // (a plain text box answers yes to hasCallout() too: only one that stores a line has an arrow)
+          const stored = (k) => safe(() => obj.get(k).isArray(), false);
+          if (stored('CL') && safe(() => obj.get('IT').asName()) === 'FreeTextCallout' && safe(() => a.hasCallout(), false)) {
             (safe(() => a.getCalloutLine(), null) || []).forEach((pt) => pts.push(pt));
           }
-          if (safe(() => a.hasLine(), false)) (safe(() => a.getLine(), null) || []).forEach((pt) => pts.push(pt));
+          if (stored('L') && safe(() => a.hasLine(), false)) (safe(() => a.getLine(), null) || []).forEach((pt) => pts.push(pt));
           all.push({
             ref: safe(() => obj.asIndirect(), 0),
             irt: irt && !irt.isNull() ? safe(() => irt.asIndirect(), 0) : 0,

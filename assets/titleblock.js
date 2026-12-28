@@ -72,7 +72,7 @@
     const page = await shownPage();
     if (!page) return;
     let found = { no: null, title: null, rev: null };
-    try { found = PdfRead.findTitleBlock(page); } catch { /* no text layer */ }
+    try { found = PdfRead.findTitleBlock(page, (state.files.find((f) => f.id === state.viewingId) || {}).name); } catch { /* no text layer */ }
     if (!found.no) {
       FM.log(manual ? 'autofind-miss-btn' : 'autofind-miss');
       note.className = 'auto-note miss';
@@ -252,15 +252,29 @@
     return name.replace(INVALID, '-').replace(/\s+/g, ' ').replace(/^[\s-]+|[\s.-]+$/g, '');
   }
 
+  /** Rows whose reading cannot be trusted as a file name: one part of the name came out empty (a cover, a sheet with
+   *  another layout), or the drawing number has no digit while the others have. They are left for the user to type. */
+  function markUnsure() {
+    const used = [...$('pattern').value.matchAll(/\{(\d+)\}/g)].map((t) => t[1] - 1);
+    const ok = state.rows.filter((r) => !r.error);
+    const digits = ok.filter((r) => /\d/.test(r.values[0] || '')).length;
+    for (const row of state.rows) {
+      const vals = used.map((i) => row.values[i] || '');
+      row.unsure = !row.edited && !row.error && ((vals.some(Boolean) && vals.some((v) => !v)) ||
+        (used.includes(0) && digits > ok.length / 2 && !!row.values[0] && !/\d/.test(row.values[0])));
+    }
+  }
+
   /** Recomputes every new name, then resolves duplicates inside each folder. */
   function rebuildNames() {
     const taken = new Map(); // folder -> Set(lowercase names that will exist)
     const keyOf = (folder) => { if (!taken.has(folder)) taken.set(folder, new Set()); return taken.get(folder); };
     // Files that are not being renamed keep their names.
     const renaming = new Set();
+    markUnsure();
     for (const row of state.rows) {
       if (!row.edited) row.newBase = buildBase(row);
-      if (row.checked && row.newBase && row.newBase !== row.f.base) renaming.add(row.f.id);
+      if (row.checked && !row.unsure && row.newBase && row.newBase !== row.f.base) renaming.add(row.f.id);
     }
     for (const f of state.all) if (!renaming.has(f.id)) keyOf(f.folder).add(f.name.toLowerCase());
     for (const row of state.rows) {
@@ -268,6 +282,7 @@
       row.final = row.newBase;
       if (row.error) { row.note = 'error'; continue; }
       if (!row.newBase) { row.note = 'nothing read'; continue; }
+      if (row.unsure) { row.note = 'check this page'; continue; }
       if (RESERVED.test(row.newBase)) { row.note = 'reserved name'; continue; }
       if (!renaming.has(row.f.id)) { if (row.newBase === row.f.base) row.note = 'same name'; continue; }
       const set = keyOf(row.f.folder);
@@ -286,7 +301,7 @@
   }
 
   const willRename = (row) => row.checked && row.final && row.final !== row.f.base &&
-    !['error', 'nothing read', 'reserved name', 'duplicate', 'same name'].includes(row.note);
+    !['error', 'nothing read', 'check this page', 'reserved name', 'duplicate', 'same name'].includes(row.note);
 
   function renderResults() {
     $('rows').innerHTML = state.rows.map((row, i) => {

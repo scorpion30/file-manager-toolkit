@@ -731,6 +731,8 @@
 
   // Messages with numbers or names inside. Each entry: [regex, replacement].
   const PATTERNS = [
+    [/^Your files are in subfolders, so all subfolders are now included \((\d+) files\)\.$/, 'ملفاتك جوه فولدرات فرعية، فضمّنا كل الفولدرات الفرعية ($1 ملف).'],
+    [/^These files are already in the right folders\.$/, 'الملفات دي موجودة في فولدراتها الصح بالفعل.'],
     [/^Your PDFs are in subfolders, so “Include subfolders” is now on \((\d+) files\)\.$/, 'ملفات الـ PDF جوه فولدرات فرعية، فشغّلنا "تضمين الفولدرات الفرعية" ($1 ملف).'],
     [/^Nothing was read from (\d+) of (\d+) drawings\.$/, 'مفيش حاجة اتقرت من $1 من $2 لوحة.'],
     [/^Some cells came back empty on (\d+) of (\d+) drawings \(marked in the table\)\.$/, 'فيه خانات طلعت فاضية في $1 من $2 لوحة (معلّمة في الجدول).'],

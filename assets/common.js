@@ -210,6 +210,9 @@
   }
 
   // ---------- folders ----------
+  /** Hidden files that Windows and macOS keep in folders: never part of the user's documents. */
+  const isSystemFile = (name) => /^(thumbs\.db|desktop\.ini|\.ds_store)$/i.test(name);
+
   /** Recursively reads a directory handle. Returns {rootName, files, folders}. */
   async function scanDirectory(handle, onProgress) {
     const files = [];
@@ -224,6 +227,7 @@
       }
       for (const entry of entries) {
         if (entry.kind === 'file') {
+          if (isSystemFile(entry.name)) continue;
           files.push({ name: entry.name, ...splitName(entry.name), folder: path, dirHandle: dir, handle: entry });
           if (onProgress && files.length % 200 === 0) onProgress(files.length);
         } else {
@@ -241,7 +245,7 @@
     const list = Array.from(fileList);
     const rootName = list.length ? (list[0].webkitRelativePath || list[0].name).split('/')[0] : '';
     const folderMap = new Map([['', 0]]);
-    const files = list.map((file) => {
+    const files = list.filter((file) => !isSystemFile(file.name)).map((file) => {
       const parts = (file.webkitRelativePath || file.name).split('/');
       const name = parts.pop();
       for (let i = 1; i < parts.length; i++) folderMap.set(parts.slice(1, i + 1).join('/'), i);
@@ -428,9 +432,16 @@
       .toUpperCase();
   }
 
+  /** Text drawn twice in a CAD export ("PLAN PLAN", "ROOF PLAN ROOF PLAN") counts once. A word that simply comes
+   *  back later ("GROUND FLOOR PLAN - FIRST FLOOR PLAN") is part of the title and stays. */
   function removeDuplicateWords(text) {
     if (!text) return text;
-    return [...new Set(text.split(/\s+/))].join(' ');
+    const w = text.split(/\s+/);
+    for (let n = 1; n <= w.length / 2; n++) {
+      if (w.length % n === 0 && w.every((x, i) => x === w[i % n])) return w.slice(0, n).join(' ');
+    }
+    if (w.length > 2 && w.length % 2 === 0 && w.every((x, i) => i % 2 === 0 || x === w[i - 1])) return w.filter((_, i) => i % 2 === 0).join(' ');
+    return text;
   }
 
   // ---------- PDF ----------
@@ -750,7 +761,7 @@
     scanDirectory, scanFileList, pickFolder, ensurePermission, fileOf,
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,
-    cleanText, removeDuplicateWords,
+    cleanText, removeDuplicateWords, isSystemFile,
     log, isPhone, phoneFolderNotice, sampleDone, samplePdfs, SAMPLE_BOXES, fillCurrencies, savePlanFile, openPlanFile,
   };
 })();

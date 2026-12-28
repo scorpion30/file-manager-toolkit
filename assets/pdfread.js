@@ -291,10 +291,11 @@
   /**
    * Looks for the drawing number, title and revision on a page with real text and
    * returns boxes for them as page fractions: { no, title, rev } (each may be null).
-   * First by their labels ("DRAWING NO.", "DRAWING TITLE", "REV"), then, for the
+   * With the file's name, first the code on the sheet that the name repeats.
+   * Then by their labels ("DRAWING NO.", "DRAWING TITLE", "REV"), then, for the
    * number only, by the biggest code-like text (A-101, P-AR-0012) in the bottom-right.
    */
-  function findTitleBlock(page) {
+  function findTitleBlock(page, fileName = '') {
     const chars = PdfView.pageChars(page);
     if (!chars.length) return { no: null, title: null, rev: null };
     const [, , pw, ph] = page.getBounds();
@@ -309,6 +310,7 @@
           Math.max(sz, run.last || sz) > Math.min(sz, run.last || sz) * 1.6)) run = null;
         if (!run) { run = { text: '', x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, end: 0, size: 0 }; runs.push(run); }
         run.text += ch.c;
+        (run.xs = run.xs || []).push(ch.x0);
         run.x0 = Math.min(run.x0, ch.x0); run.y0 = Math.min(run.y0, ch.y0);
         run.x1 = Math.max(run.x1, ch.x1); run.y1 = Math.max(run.y1, ch.y1);
         run.end = ch.along + ch.width / 2;
@@ -316,14 +318,22 @@
         run.last = sz;
       }
     }
-    for (const r of runs) r.t = r.text.replace(/\s+/g, ' ').trim();
+    for (const r of runs) {
+      // the last number of a scale bar touching the label next to it: "10Drawing No."
+      const glued = r.text.match(/^(\s*\d+\s*)(?=(?:DRAWING|DWG|SHEET|DRG)\b)/i);
+      if (glued) { r.text = r.text.slice(glued[1].length); r.x0 = r.xs[glued[1].length] ?? r.x0; }
+      r.t = r.text.replace(/\s+/g, ' ').trim();
+    }
     const all = runs.filter((r) => r.t);
     const midY = (r) => (r.y0 + r.y1) / 2;
     const sameLine = (a, b) => Math.abs(midY(a) - midY(b)) < Math.max(a.y1 - a.y0, b.y1 - b.y0) * 0.6;
     const isDate = (t) => /\b\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}\b/.test(t);
     const isScale = (t) => /^(scale\s*)?1\s*:\s*\d+|^\d+\/\d+"?\s*=/i.test(t);
     const isCode = (t) => {
-      const v = t.replace(/\s+/g, '');
+      // spaces around the separators are fine ("PRJ - AR - 101"), and one after a short prefix ("A 101"), not words
+      const s = t.trim().replace(/\s*([-_./])\s*/g, '$1');
+      if (/\s/.test(s) && !/^[A-Z]{1,4} \d+[A-Z]?$/i.test(s)) return false;
+      const v = s.replace(/\s+/g, '');
       return v.length >= 3 && v.length <= 40 && /\d/.test(v) && /^[A-Z0-9]+([-_./][A-Z0-9]+)*$/i.test(v) &&
         /[A-Z]/i.test(v) && !isDate(t) && !isScale(t);
     };
@@ -357,14 +367,37 @@
         const col = all.filter((r) => r.x0 > x0 - h * 2 && Math.abs(midY(r) - midY(v)) < h * 8);
         grow = Math.max(grow, ...col.map((r) => r.x1 + h));
       }
+      const vx0 = x0;
       x1 = Math.min(limit, grow);
       x0 = Math.max(0, Math.min(x0, label ? label.x0 : x0) - pad);
       y0 = Math.max(0, y0 - pad); y1 = Math.min(ph, y1 + pad);
+      if (wide) {
+        // a longer title elsewhere in the set starts further left when it is centred, and runs onto more lines:
+        // take the free space around it, up to the nearest other text
+        const others = all.filter((r) => !parts.includes(r));
+        const left = others.filter((r) => r.x1 <= vx0 && r.y1 > y0 && r.y0 < y1).map((r) => r.x1 + 1);
+        x0 = Math.max(0, Math.min(x0, Math.max(x0 - h * 1.5, ...left)));
+        const over = (r) => r.x1 > x0 && r.x0 < x1;
+        const under = others.filter((r) => over(r) && r.y0 >= y1 - pad).map((r) => r.y0 - 1);
+        y1 = Math.max(y1, Math.min(ph, y1 + h * 2.6, ...under));
+        const above = others.filter((r) => over(r) && r.y1 <= y0 + pad).map((r) => r.y1 + 1);
+        y0 = Math.min(y0, Math.max(0, y0 - h * 1.3, ...above));
+      }
       return { x1: x0 / pw, y1: y0 / ph, x2: x1 / pw, y2: y1 / ph };
     };
 
     let no = null, title = null, rev = null, noRun = null;
-    for (const l of lastOf(NO)) {
+    // The file is usually named after the drawing: the longest code on the sheet that is part of the name.
+    const flatName = norm(fileName.replace(/\.[^.]*$/, ''));
+    if (flatName.length >= 3) {
+      const hit = all.filter((r) => (isCode(r.t) || /^\d{4,}$/.test(r.t)) && norm(r.t).length >= 3 && flatName.includes(norm(r.t)) && !(/^[A-Z]{0,2}\d{1,2}$/i.test(r.t) && norm(r.t) !== flatName))
+        .sort((a, b) => norm(b.t).length - norm(a.t).length || (b.y0 / ph + b.x0 / pw) - (a.y0 / ph + a.x0 / pw))[0];
+      // half the name at least, or its end: "14001" of "PRJ-AR-14001"
+      if (hit && (norm(hit.t).length >= flatName.length * 0.5 || new RegExp(norm(hit.t) + '([A-Z]?\\d{0,2})$').test(flatName))) {
+        noRun = hit; no = { ...boxOf(hit, null), label: 'Drawing No' };
+      }
+    }
+    if (!no) for (const l of lastOf(NO)) {
       const v = valueOf(l, isCode);
       if (v) { noRun = v; no = { ...boxOf(v, l), label: 'Drawing No' }; break; }
     }
@@ -378,7 +411,8 @@
           (sameLine(o, r) && o.x1 <= r.x0 + 1 && r.x0 - o.x1 < Math.max(h * 6, 40)) ||
           (o.y1 <= r.y0 + 1 && r.y0 - o.y1 < Math.max(h * 2, 20) && o.x0 < r.x1 && o.x1 > r.x0)));
       };
-      const cand = all.filter((r) => r.x0 > pw * 0.45 && r.y0 > ph * 0.5 && isCode(r.t) && !otherField(r))
+      const cand = all.filter((r) => r.x0 > pw * 0.45 && r.y0 > ph * 0.5 && isCode(r.t) && !otherField(r) &&
+        !/^([CPR]\d{2}|A[0-4])$/i.test(r.t)) // a revision (C00, P01) or the paper size
         .sort((a, b) => b.size - a.size || b.y0 - a.y0)[0];
       if (cand) { noRun = cand; no = { ...boxOf(cand, null), label: 'Drawing No' }; }
     }
@@ -391,7 +425,7 @@
       let prev = v;
       for (;;) {
         const n = all.find((r) => r !== prev && !more.includes(r) && r.y0 >= prev.y1 - 1 && r.y0 - prev.y1 < (prev.y1 - prev.y0) * 0.8 &&
-          Math.abs(r.x0 - v.x0) < (v.y1 - v.y0) * 2 && Math.abs(r.size - v.size) < 1.5 && isTitle(r.t));
+          (Math.abs(r.x0 - v.x0) < (v.y1 - v.y0) * 2 || Math.abs((r.x0 + r.x1) / 2 - (v.x0 + v.x1) / 2) < (v.y1 - v.y0) * 2) && Math.abs(r.size - v.size) < 1.5 && isTitle(r.t));
         if (!n || more.length >= 2) break;
         more.push(n); prev = n;
       }
