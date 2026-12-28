@@ -11,7 +11,7 @@
 
   const ACCEPT = {
     pdf: { re: /\.pdf$/i, input: 'application/pdf,.pdf', label: 'PDF' },
-    image: { re: /\.(jpe?g|png|webp|gif|bmp|avif|tiff?|jfif)$/i, input: 'image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.avif', label: 'image' },
+    image: { re: /\.(jpe?g|png|webp|gif|bmp|avif|tiff?|jfif|hei[cf])$/i, input: 'image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.avif', label: 'image' },
   };
   // Tools a result can be sent to, by the type of file it makes.
   const NEXT_TOOLS = {
@@ -146,8 +146,21 @@
     damaged: 'A file here cannot be opened: it is damaged, or it is not really a PDF. Download it again, or open it in a PDF reader and save a new copy.',
     'too-big': 'This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.',
     engine: 'The PDF reader did not load. Check your internet connection, then reload the page.',
+    heic: 'This is an iPhone HEIC photo, and this browser cannot open it. Open the page on the iPhone itself, or save the photo as JPG first, then add it again.',
+    picture: 'A file here is not a picture that can be opened: it is damaged, or it has the wrong ending. Save it again as JPG or PNG, then add the new file.',
     unreadable: 'Your browser could not read a file. Save it on your device first, then add it again.',
   };
+
+  /** '' when the file starts like a picture; 'heic' (and this browser cannot show it) or 'picture' when it does not. */
+  async function pictureProblem(file) {
+    const b = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+    const t = String.fromCharCode(...b);
+    if (/^(\xff\xd8|\x89PNG|GIF8|BM|II\*|MM\0\*|RIFF....WEBP)/s.test(t)) return '';
+    const heic = /^....ftyp(hei|hev|mif1|msf1)/s.test(t) && !/avif|avis/.test(t);
+    try { (await createImageBitmap(file)).close(); return ''; } catch { return heic ? 'heic' : 'picture'; }
+  }
+  /** Names of the files that could not be used in a run, told once at its end. */
+  const tellSkipped = (names) => { if (names.length) FM.toast(`Left out, the picture could not be opened: ${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''}`, 'error'); };
 
   // ---------- the page ----------
   /**
@@ -242,6 +255,10 @@
         }
       } else {
         it.thumb = URL.createObjectURL(it.file);
+        try {
+          it.why = await pictureProblem(it.file);
+          if (it.why) it.error = it.why === 'heic' ? 'iPhone HEIC photo: save it as JPG first.' : 'Not a picture that can be opened.';
+        } catch { it.why = 'unreadable'; it.error = PROBLEMS.unreadable; }
       }
       if (o.load) { try { await o.load(it); } catch (e) { it.error = it.error || e.message; } }
       if (it.error && !it.why) it.why = 'other';
@@ -767,5 +784,5 @@
   }
   const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
-  window.FMKit = { init, safeName, baseOf, extOf, yieldUI, zipOutputs, textPng, hexRgb };
+  window.FMKit = { init, safeName, baseOf, extOf, yieldUI, zipOutputs, textPng, hexRgb, tellSkipped };
 })();

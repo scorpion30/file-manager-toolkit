@@ -42,7 +42,7 @@
       return parts;
     }
     if (mode === 'ranges') {
-      const specs = $('ranges').value.split(',').map((x) => x.trim()).filter(Boolean);
+      const specs = $('ranges').value.split(/[,،;]/).map((x) => x.trim()).filter(Boolean);
       if (!specs.length) throw new Error('Type the page ranges, for example 1-3, 4-');
       const parts = [];
       for (const sp of specs) {
@@ -188,7 +188,7 @@
       let parts = null;
       if (mode === 'each') parts = n;
       else if (mode === 'every') parts = Math.ceil(n / Math.max(1, Math.round(Number($('everyN').value) || 1)));
-      else if (mode === 'ranges') parts = $('ranges').value.split(',').filter((x) => x.trim()).length;
+      else if (mode === 'ranges') parts = $('ranges').value.split(/[,،;]/).filter((x) => x.trim()).length;
       else if (mode === 'extract') parts = 1;
       else if (mode === 'size') { const max = Number($('maxMb').value) * 1048576; parts = max > 0 ? `about ${Math.max(1, Math.ceil(it.file.size / max))}` : null; }
       if (parts == null) return '';

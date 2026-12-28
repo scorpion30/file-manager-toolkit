@@ -363,6 +363,14 @@
     const m = await FM.mupdf();
     const outputs = [];
     const suffix = $('suffix').value.trim() || '_edited';
+    const used = new Set(); // files of the same name from different folders must not replace each other
+    const unique = (name) => {
+      const { base, ext } = FM.splitName(name);
+      let n = name;
+      for (let k = 2; used.has(n.toLowerCase()); k++) n = `${base} (${k})${ext}`;
+      used.add(n.toLowerCase());
+      return n;
+    };
     await forEachPage(async (f, doc, page, area, i) => {
       const chars = PdfView.pageChars(page);
       const matches = findMatches(chars, find, $('matchCase').checked, area);
@@ -379,8 +387,8 @@
       const bytes = buf.asUint8Array().slice();
       buf.destroy();
       const { base } = FM.splitName(f.file.name);
-      if (mode === 'download') outputs.push([`${base}${suffix}.pdf`, bytes]);
-      else if (mode === 'folder') await writeFile(await outFolder.getFileHandle(f.file.name, { create: true }), bytes);
+      if (mode === 'download') outputs.push([unique(`${base}${suffix}.pdf`), bytes]);
+      else if (mode === 'folder') await writeFile(await outFolder.getFileHandle(unique(f.file.name), { create: true }), bytes);
       else {
         if (!(await FM.ensurePermission(f.root || f.handle))) throw new Error('Permission to edit the file was not given');
         await writeFile(f.handle, bytes);

@@ -13,6 +13,9 @@
 
   /** EXIF orientation of a JPEG (1 = normal), or 1 when there is none. */
   function exifOrientation(buf) {
+    try { return readOrientation(buf); } catch { return 1; } // a cut or odd EXIF block: the photo itself is still fine
+  }
+  function readOrientation(buf) {
     const v = new DataView(buf);
     if (v.byteLength < 4 || v.getUint16(0) !== 0xffd8) return 1;
     let p = 2;
@@ -107,12 +110,14 @@
     else items.forEach((it) => { const k = it.folder || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); });
     const out = [];
     let done = 0;
+    const skipped = [];
     for (const [key, list] of groups) {
       const doc = new m.PDFDocument();
       for (const it of list) {
         ui.progress(done++, items.length, it.file.name);
         await ui.yield();
-        let im = await imageFor(m, it);
+        let im;
+        try { im = await imageFor(m, it); } catch { skipped.push(it.file.name); continue; }
         let L = layout(im, s);
         if (s.quality === 'small') {
           const maxPx = Math.round((Math.max(L.w, L.h) / 72) * 150);
@@ -129,14 +134,18 @@
         const page = doc.addPage([0, 0, L.page[0], L.page[1]], 0, res, `q ${n(L.w)} 0 0 ${n(L.h)} ${n(L.x)} ${n(L.y)} cm /Im0 Do Q`);
         doc.insertPage(-1, page);
       }
+      const made = doc.countPages();
+      if (!made) continue;
       let name;
       if (s.output === 'one') { name = $('outName').value.trim() || 'images.pdf'; if (!/\.pdf$/i.test(name)) name += '.pdf'; }
       else if (s.output === 'each') name = FMKit.baseOf(list[0].file.name) + '.pdf';
       else name = (key ? key.split('/').pop() : 'images') + '.pdf';
       const bytes = doc.saveToBuffer('garbage=4,compress').asUint8Array().slice();
       const folder = s.output === 'each' ? list[0].folder : s.output === 'folder' ? key.split('/').slice(0, -1).join('/') : '';
-      out.push({ name: FMKit.safeName(name), bytes, type: 'application/pdf', folder, note: `${list.length} image(s)` });
+      out.push({ name: FMKit.safeName(name), bytes, type: 'application/pdf', folder, note: `${made} image(s)` });
     }
+    if (!out.length) throw new Error('These pictures could not be opened. Save them again as JPG or PNG, then try again.');
+    FMKit.tellSkipped(skipped);
     ui.progress(1, 1);
     return out;
   }

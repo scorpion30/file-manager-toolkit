@@ -94,7 +94,12 @@
   // ------------------------------------------------------------------ pictures
   /** The photo drawn upright on a canvas, no bigger than max on the long side. */
   async function loadPhoto(file, max = MAX_PX) {
-    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) {
+      if (!/\.tiff?$/i.test(file.name)) throw e;
+      const m = await FM.mupdf(); // browsers cannot show TIFF, the PDF engine can
+      bmp = await createImageBitmap(new Blob([new m.Image(new Uint8Array(await file.arrayBuffer())).toPixmap().asPNG().slice()], { type: 'image/png' }));
+    }
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const w = Math.max(1, Math.round(bmp.width * k)); const h = Math.max(1, Math.round(bmp.height * k));
     const c = document.createElement('canvas');
@@ -671,13 +676,14 @@
   async function run(items, ui) {
     const s = settings();
     ui.progress(0, 1, 'Starting…');
-    const out = [];
+    const out = []; const skipped = [];
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       const picked = it.pick && it.pick.used;
       ui.progress(i, items.length, picked ? `Cutting out what you chose: ${it.file.name}` : `Finding the subject: ${it.file.name}`);
       await ui.yield();
-      const photo = await loadPhoto(it.file);
+      let photo;
+      try { photo = await loadPhoto(it.file); } catch { skipped.push(it.file.name); continue; }
       const { width: w, height: h } = photo;
       const ctx = photo.getContext('2d', { willReadFrequently: true });
       const data = ctx.getImageData(0, 0, w, h);
@@ -702,6 +708,8 @@
         thumb: thumbC.toDataURL('image/png'), url: URL.createObjectURL(blob), before: it.file,
       });
     }
+    if (!out.length) throw new Error('These pictures could not be opened. Save them again as JPG or PNG, then try again.');
+    FMKit.tellSkipped(skipped);
     ui.progress(1, 1);
     return out;
   }
