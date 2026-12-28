@@ -1584,3 +1584,9 @@
 1583|Este archivo es demasiado grande para la memoria de este navegador. Cierra otras pestañas o usa menos archivos a la vez.
 1584|Mover arriba
 1585|Mover abajo
+1586|Un archivo necesita contraseña para abrirse. Si la conoces, quítala con Desbloquear PDF y añade aquí el archivo nuevo.
+1587|Un archivo no se puede abrir: está dañado o no es realmente un PDF. Descárgalo de nuevo, o ábrelo en un lector de PDF y guarda una copia nueva.
+1588|El lector de PDF no se cargó. Revisa tu conexión a internet y recarga la página.
+1589|Tu navegador no pudo leer un archivo. Guárdalo primero en tu dispositivo y añádelo de nuevo.
+1590|Los archivos con problemas se dejarán fuera.
+1591|Abrir Desbloquear PDF

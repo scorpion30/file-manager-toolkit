@@ -1584,3 +1584,9 @@
 1583|Ce fichier est trop gros pour la mémoire de ce navigateur. Fermez d’autres onglets ou utilisez moins de fichiers à la fois.
 1584|Monter
 1585|Descendre
+1586|Un fichier demande un mot de passe pour s'ouvrir. Si vous le connaissez, retirez-le avec Déverrouiller PDF, puis ajoutez ici le nouveau fichier.
+1587|Un fichier ne peut pas être ouvert : il est endommagé ou n'est pas vraiment un PDF. Téléchargez-le à nouveau, ou ouvrez-le dans un lecteur PDF et enregistrez une nouvelle copie.
+1588|Le lecteur PDF ne s'est pas chargé. Vérifiez votre connexion internet, puis rechargez la page.
+1589|Votre navigateur n'a pas pu lire un fichier. Enregistrez-le d'abord sur votre appareil, puis ajoutez-le à nouveau.
+1590|Les fichiers avec un problème seront laissés de côté.
+1591|Ouvrir Déverrouiller PDF

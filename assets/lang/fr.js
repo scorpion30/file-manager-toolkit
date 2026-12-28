@@ -1586,7 +1586,13 @@
    "Write to us again": "Nous écrire à nouveau",
    "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "Ce fichier est trop gros pour la mémoire de ce navigateur. Fermez d’autres onglets ou utilisez moins de fichiers à la fois.",
    "Move up": "Monter",
-   "Move down": "Descendre"
+   "Move down": "Descendre",
+   "A file here needs a password to open. If you know the password, remove it with Unlock PDF, then add the new file here.": "Un fichier demande un mot de passe pour s'ouvrir. Si vous le connaissez, retirez-le avec Déverrouiller PDF, puis ajoutez ici le nouveau fichier.",
+   "A file here cannot be opened: it is damaged, or it is not really a PDF. Download it again, or open it in a PDF reader and save a new copy.": "Un fichier ne peut pas être ouvert : il est endommagé ou n'est pas vraiment un PDF. Téléchargez-le à nouveau, ou ouvrez-le dans un lecteur PDF et enregistrez une nouvelle copie.",
+   "The PDF reader did not load. Check your internet connection, then reload the page.": "Le lecteur PDF ne s'est pas chargé. Vérifiez votre connexion internet, puis rechargez la page.",
+   "Your browser could not read a file. Save it on your device first, then add it again.": "Votre navigateur n'a pas pu lire un fichier. Enregistrez-le d'abord sur votre appareil, puis ajoutez-le à nouveau.",
+   "Files with a problem will be left out.": "Les fichiers avec un problème seront laissés de côté.",
+   "Open Unlock PDF": "Ouvrir Déverrouiller PDF"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 fichiers sont prêts"],

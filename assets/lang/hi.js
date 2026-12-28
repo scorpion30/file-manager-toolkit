@@ -1586,7 +1586,13 @@
    "Write to us again": "हमें फिर से लिखें",
    "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "यह फ़ाइल इस ब्राउज़र की मेमोरी के लिए बहुत बड़ी है। दूसरे टैब बंद करें, या एक बार में कम फ़ाइलें लें।",
    "Move up": "ऊपर ले जाएँ",
-   "Move down": "नीचे ले जाएँ"
+   "Move down": "नीचे ले जाएँ",
+   "A file here needs a password to open. If you know the password, remove it with Unlock PDF, then add the new file here.": "एक फ़ाइल खोलने के लिए पासवर्ड चाहिए। पासवर्ड पता हो तो उसे PDF अनलॉक करें से हटाएँ, फिर नई फ़ाइल यहाँ जोड़ें।",
+   "A file here cannot be opened: it is damaged, or it is not really a PDF. Download it again, or open it in a PDF reader and save a new copy.": "एक फ़ाइल नहीं खुल रही: वह खराब है या असल में PDF नहीं है। उसे फिर से डाउनलोड करें, या PDF रीडर में खोलकर नई कॉपी सेव करें।",
+   "The PDF reader did not load. Check your internet connection, then reload the page.": "PDF रीडर लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचें, फिर पेज दोबारा लोड करें।",
+   "Your browser could not read a file. Save it on your device first, then add it again.": "आपका ब्राउज़र एक फ़ाइल नहीं पढ़ सका। पहले उसे अपने डिवाइस पर सेव करें, फिर दोबारा जोड़ें।",
+   "Files with a problem will be left out.": "समस्या वाली फ़ाइलें छोड़ दी जाएँगी।",
+   "Open Unlock PDF": "PDF अनलॉक करें खोलें"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

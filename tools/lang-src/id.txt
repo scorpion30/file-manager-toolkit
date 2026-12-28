@@ -1584,3 +1584,9 @@
 1583|File ini terlalu besar untuk memori browser ini. Tutup tab lain, atau gunakan lebih sedikit file sekaligus.
 1584|Pindah ke atas
 1585|Pindah ke bawah
+1586|Ada file yang butuh kata sandi untuk dibuka. Jika Anda tahu kata sandinya, hapus dengan Buka kunci PDF, lalu tambahkan file barunya di sini.
+1587|Ada file yang tidak bisa dibuka: file rusak atau sebenarnya bukan PDF. Unduh lagi, atau buka di pembaca PDF dan simpan salinan baru.
+1588|Pembaca PDF tidak termuat. Periksa koneksi internet Anda, lalu muat ulang halaman.
+1589|Browser Anda tidak bisa membaca sebuah file. Simpan dulu di perangkat Anda, lalu tambahkan lagi.
+1590|File yang bermasalah akan dilewati.
+1591|Buka alat Buka kunci PDF

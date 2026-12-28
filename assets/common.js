@@ -438,6 +438,9 @@
   function openError(e) {
     return new Error(/alloc|memory/i.test((e && e.message) || '') ? 'This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.' : 'Not a valid PDF file');
   }
+  // Files that did not open, noted once per kind for the usage sheet (the kind of problem only, never the name).
+  const notedFiles = new Set();
+  const noteFile = (why) => { if (!notedFiles.has(why)) { notedFiles.add(why); log('file-' + why); } };
   async function openPdf(file) {
     const m = await mupdf();
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -445,9 +448,12 @@
     try {
       doc = m.Document.openDocument(bytes, 'application/pdf');
     } catch (e) {
-      throw openError(e);
+      const err = openError(e);
+      noteFile(/too big/.test(err.message) ? 'too-big' : 'damaged');
+      throw err;
     }
-    if (doc.needsPassword()) { doc.destroy(); throw new Error('This PDF is password-protected'); }
+    if (!doc.asPDF()) { doc.destroy(); noteFile('damaged'); throw new Error('Not a valid PDF file'); }
+    if (doc.needsPassword()) { doc.destroy(); noteFile('locked'); throw new Error('Password-protected. Unlock it first with Unlock PDF.'); }
     return doc.asPDF();
   }
 

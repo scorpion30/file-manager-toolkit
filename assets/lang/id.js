@@ -1586,7 +1586,13 @@
    "Write to us again": "Tulis lagi kepada kami",
    "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "File ini terlalu besar untuk memori browser ini. Tutup tab lain, atau gunakan lebih sedikit file sekaligus.",
    "Move up": "Pindah ke atas",
-   "Move down": "Pindah ke bawah"
+   "Move down": "Pindah ke bawah",
+   "A file here needs a password to open. If you know the password, remove it with Unlock PDF, then add the new file here.": "Ada file yang butuh kata sandi untuk dibuka. Jika Anda tahu kata sandinya, hapus dengan Buka kunci PDF, lalu tambahkan file barunya di sini.",
+   "A file here cannot be opened: it is damaged, or it is not really a PDF. Download it again, or open it in a PDF reader and save a new copy.": "Ada file yang tidak bisa dibuka: file rusak atau sebenarnya bukan PDF. Unduh lagi, atau buka di pembaca PDF dan simpan salinan baru.",
+   "The PDF reader did not load. Check your internet connection, then reload the page.": "Pembaca PDF tidak termuat. Periksa koneksi internet Anda, lalu muat ulang halaman.",
+   "Your browser could not read a file. Save it on your device first, then add it again.": "Browser Anda tidak bisa membaca sebuah file. Simpan dulu di perangkat Anda, lalu tambahkan lagi.",
+   "Files with a problem will be left out.": "File yang bermasalah akan dilewati.",
+   "Open Unlock PDF": "Buka alat Buka kunci PDF"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

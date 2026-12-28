@@ -1586,7 +1586,13 @@
    "Write to us again": "Bize tekrar yazın",
    "This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.": "Bu dosya bu tarayıcının belleği için çok büyük. Diğer sekmeleri kapatın veya bir seferde daha az dosya kullanın.",
    "Move up": "Yukarı taşı",
-   "Move down": "Aşağı taşı"
+   "Move down": "Aşağı taşı",
+   "A file here needs a password to open. If you know the password, remove it with Unlock PDF, then add the new file here.": "Bir dosya açılmak için şifre istiyor. Şifreyi biliyorsanız PDF Kilidini Aç ile kaldırın, sonra yeni dosyayı buraya ekleyin.",
+   "A file here cannot be opened: it is damaged, or it is not really a PDF. Download it again, or open it in a PDF reader and save a new copy.": "Bir dosya açılamıyor: bozuk ya da gerçekte PDF değil. Yeniden indirin veya bir PDF okuyucuda açıp yeni bir kopyasını kaydedin.",
+   "The PDF reader did not load. Check your internet connection, then reload the page.": "PDF okuyucu yüklenmedi. İnternet bağlantınızı kontrol edin, sonra sayfayı yenileyin.",
+   "Your browser could not read a file. Save it on your device first, then add it again.": "Tarayıcınız bir dosyayı okuyamadı. Önce cihazınıza kaydedin, sonra yeniden ekleyin.",
+   "Files with a problem will be left out.": "Sorunlu dosyalar dışarıda bırakılacak.",
+   "Open Unlock PDF": "PDF Kilidini Aç'ı aç"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

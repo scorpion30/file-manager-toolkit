@@ -1584,3 +1584,9 @@
 1583|Bu dosya bu tarayıcının belleği için çok büyük. Diğer sekmeleri kapatın veya bir seferde daha az dosya kullanın.
 1584|Yukarı taşı
 1585|Aşağı taşı
+1586|Bir dosya açılmak için şifre istiyor. Şifreyi biliyorsanız PDF Kilidini Aç ile kaldırın, sonra yeni dosyayı buraya ekleyin.
+1587|Bir dosya açılamıyor: bozuk ya da gerçekte PDF değil. Yeniden indirin veya bir PDF okuyucuda açıp yeni bir kopyasını kaydedin.
+1588|PDF okuyucu yüklenmedi. İnternet bağlantınızı kontrol edin, sonra sayfayı yenileyin.
+1589|Tarayıcınız bir dosyayı okuyamadı. Önce cihazınıza kaydedin, sonra yeniden ekleyin.
+1590|Sorunlu dosyalar dışarıda bırakılacak.
+1591|PDF Kilidini Aç'ı aç

@@ -140,6 +140,15 @@
     return { n, name: dir.name };
   }
 
+  // Why a file could not be opened, and what the visitor can do about it.
+  const PROBLEMS = {
+    locked: 'A file here needs a password to open. If you know the password, remove it with Unlock PDF, then add the new file here.',
+    damaged: 'A file here cannot be opened: it is damaged, or it is not really a PDF. Download it again, or open it in a PDF reader and save a new copy.',
+    'too-big': 'This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.',
+    engine: 'The PDF reader did not load. Check your internet connection, then reload the page.',
+    unreadable: 'Your browser could not read a file. Save it on your device first, then add it again.',
+  };
+
   // ---------- the page ----------
   /**
    * opts:
@@ -201,11 +210,14 @@
       if (o.accept === 'pdf') {
         let doc = null; let page = null;
         try {
-          const m = await FM.mupdf();
-          const bytes = new Uint8Array(await it.file.arrayBuffer());
+          let m; let bytes;
+          try { m = await FM.mupdf(); } catch (e) { it.why = 'engine'; throw e; }
+          try { bytes = new Uint8Array(await it.file.arrayBuffer()); } catch (e) { it.why = 'unreadable'; throw e; }
           try { doc = m.Document.openDocument(bytes, 'application/pdf'); } catch (e) { throw FM.openError(e); }
+          if (!doc.asPDF()) throw new Error('Not a valid PDF file'); // a web page or picture saved as .pdf opens, but no tool can use it
           if (doc.needsPassword()) {
             it.locked = true;
+            if (!o.allowLocked) it.why = 'locked';
             if (!o.allowLocked) throw new Error('Password-protected. Unlock it first with Unlock PDF.');
             it.pages = null;
           } else {
@@ -218,7 +230,12 @@
             it.heavy = it.file.size / Math.max(1, it.pages) > 6e6;
             if (doc.getMetaData('encryption') && doc.getMetaData('encryption') !== 'None') it.restricted = true;
           }
-        } catch (e) { it.error = e.message; } finally {
+        } catch (e) {
+          // Each reason has its own advice (PROBLEMS). What the engine says about a broken page means nothing to a visitor.
+          const err = it.why ? e : FM.openError(e);
+          it.why = it.why || (/too big/.test(err.message) ? 'too-big' : 'damaged');
+          it.error = it.why === 'engine' || it.why === 'unreadable' ? PROBLEMS[it.why] : err.message;
+        } finally {
           // Closed at once: every file left open here took its whole size from the engine's 2 GB.
           if (page) page.destroy();
           if (doc) doc.destroy();
@@ -227,6 +244,7 @@
         it.thumb = URL.createObjectURL(it.file);
       }
       if (o.load) { try { await o.load(it); } catch (e) { it.error = it.error || e.message; } }
+      if (it.error && !it.why) it.why = 'other';
       it.loaded = true;
     }
 
@@ -354,10 +372,25 @@
           await yieldUI();
         }
       } finally { loading--; setLoading(); }
+      // Files that did not open, for the usage sheet: the kind of problem only, never the name.
+      for (const why of new Set(fresh.filter((it) => it.error).map((it) => it.why))) log('file-' + why);
       onChange();
       makeThumbs(fresh);
     }
     let loading = 0;
+    // Under the files: why a file did not open and what to do about it.
+    let noteBox = null; let noteHtml = '';
+    function showProblems() {
+      const bad = items.filter((it) => it.error && PROBLEMS[it.why]);
+      const kinds = [...new Set(bad.map((it) => it.why))];
+      const html = kinds.map((w) => `<p>${esc(PROBLEMS[w])}</p>${w === 'locked' ? '<a class="btn" href="unlock.html"><span>Open Unlock PDF</span></a>' : ''}`).join('')
+        + (kinds.length && items.some((it) => !it.error) ? '<p>Files with a problem will be left out.</p>' : '');
+      if (html === noteHtml) return;
+      noteHtml = html;
+      if (!noteBox) { noteBox = document.createElement('div'); noteBox.className = 'kit-problem'; noteBox.setAttribute('role', 'status'); els.list.after(noteBox); }
+      noteBox.innerHTML = html;
+      noteBox.hidden = !html;
+    }
     // While files are read the main button is off and a bar shows how far reading has got.
     function setLoading(k, n) {
       els.run.disabled = loading > 0;
@@ -403,6 +436,7 @@
         </div>
         <div class="kf-btns">${o.sortable && items.length > 1 ? `<button type="button" class="kf-move" data-act="up" title="Move up" aria-label="Move up"${i ? '' : ' disabled'}>↑</button><button type="button" class="kf-move" data-act="down" title="Move down" aria-label="Move down"${i < items.length - 1 ? '' : ' disabled'}>↓</button>` : ''}${o.itemButtons ? o.itemButtons(it) : ''}<button type="button" data-act="remove" title="Remove" aria-label="Remove">✕</button></div>
       </li>`).join('');
+      showProblems();
       if (o.onItems) o.onItems(items);
     }
 
@@ -531,10 +565,18 @@
       if (busy) return;
       if (loading) { toast('Wait a moment: the files are still being read.'); return; }
       const good = items.filter((x) => !x.error && x.loaded);
-      if (!good.length) { toast(items.length ? 'Wait until the files are read, or remove the ones with errors.' : 'Add files first.'); return; }
+      const bad = items.find((x) => x.error);
+      if (!good.length) {
+        if (bad) {
+          toast(PROBLEMS[bad.why] || bad.error, 'error');
+          log('blocked-' + bad.why);
+          if (noteBox && !noteBox.hidden) noteBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else toast(items.length ? 'Wait until the files are read, or remove the ones with errors.' : 'Add files first.');
+        return;
+      }
       if (o.validate) {
         const v = o.validate(good);
-        if (v !== true) { toast(v); return; }
+        if (v !== true) { toast(v); log('blocked-options'); return; }
       }
       setBusy(true, o.busyTitle || 'Working…');
       log('run');
