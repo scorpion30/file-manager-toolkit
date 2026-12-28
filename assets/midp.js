@@ -21,7 +21,7 @@
       if (v.richText) return v.richText.map((t) => t.text).join('');
       if ('result' in v) return cellText(v.result);
       if ('text' in v) return String(v.text);
-      if (v instanceof Date) return v.toISOString().slice(0, 10);
+      if (v instanceof Date) return Number.isNaN(v.getTime()) ? '' : v.toISOString().slice(0, 10);
     }
     return String(v);
   };

@@ -101,9 +101,13 @@
    */
   async function readAreas(file, rects, opts) {
     const doc = await FM.openPdf(file);
-    const count = doc.countPages();
-    if (opts.pageIndex >= count) throw new Error(`has only ${count} page(s)`);
-    return { ...(await readPage(doc.loadPage(opts.pageIndex), rects, opts)), pages: count };
+    try {
+      const count = doc.countPages();
+      if (opts.pageIndex >= count) throw new Error(`has only ${count} page(s)`);
+      return { ...(await readPage(doc.loadPage(opts.pageIndex), rects, opts)), pages: count };
+    } finally {
+      doc.destroy?.(); // a set of hundreds of drawings must not stay in memory
+    }
   }
 
   // ---------- anchors: the label printed next to each box ----------

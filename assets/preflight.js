@@ -46,6 +46,7 @@
     state.rootName = rootName;
     state.all = entries.filter((f) => /\.pdf$/i.test(f.name)).map((f) => ({ id: nextId++, ...f }));
     applyScope();
+    if (state.list && !state.list.manual) startList();
     if (!state.files.length) toast('No PDF files in that folder.');
   }
 
@@ -111,7 +112,7 @@
   // ---------- drawing list (Excel) ----------
   const cellText = (v) => {
     if (v == null) return '';
-    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    if (v instanceof Date) return Number.isNaN(v.getTime()) ? '' : v.toISOString().slice(0, 10); // a cell can hold a broken date
     if (typeof v === 'object') {
       if (v.richText) return v.richText.map((t) => t.text).join('');
       if ('result' in v) return cellText(v.result);
@@ -142,38 +143,105 @@
       await wb.xlsx.load(await file.arrayBuffer());
       state.list = { name: file.name, wb };
       fillSheets(wb);
-      // Start with the sheet that has the most rows.
-      const best = wb.worksheets.reduce((a, b) => (b.rowCount > a.rowCount ? b : a), wb.worksheets[0]);
-      $('listSheet').value = best.name;
-      readSheet();
+      startList();
     } catch (e) { toast('Could not read the Excel file: ' + e.message, 'error'); }
   };
   $('listClear').onclick = () => { state.list = null; renderList(); };
-  $('listSheet').addEventListener('change', readSheet);
-  $('listNo').addEventListener('change', renderList);
+  $('listSheet').addEventListener('change', () => {
+    state.list.manual = true;
+    if (!autoPick(fileNameKeys(), $('listSheet').value)) readSheet();
+  });
+  $('listNo').addEventListener('change', () => { state.list.manual = true; renderList(); });
   $('listRev').addEventListener('change', renderList);
 
-  /** Finds the header row (the first of the top rows with the most text cells) and its columns. */
-  function readSheet() {
+  /** The sheet and column that hold the most of these numbers: {sheet, col, row, hits} or null. weights: Map(key → weight). */
+  function bestColumn(wb, weights, onlySheet) {
+    let best = null;
+    for (const ws of wb.worksheets) {
+      if (onlySheet && ws.name !== onlySheet) continue;
+      const cols = new Map();
+      const total = []; // entries with a digit, per column
+      ws.eachRow((row, n) => row.values.forEach((v, col) => {
+        const t = cellText(v);
+        if (!t || t.length > 120) return;
+        if (/\d/.test(t)) total[col] = (total[col] || 0) + 1;
+        const k = key(t), w = weights.get(k);
+        if (!w) return;
+        let c = cols.get(col);
+        if (!c) cols.set(col, (c = { seen: new Set(), score: 0, chars: 0, row: n }));
+        if (c.seen.has(k)) return;
+        c.seen.add(k);
+        c.score += w;
+        c.chars += k.length;
+      }));
+      for (const [col, c] of cols) {
+        const chars = c.chars / c.seen.size;
+        // Same drawings in two sheets: the shorter one (one discipline) rather than the master list.
+        // Two columns of one sheet: the shorter text (the number, not the file name with its revision).
+        const better = !best || c.score > best.score || (c.score === best.score &&
+          (best.sheet === ws.name ? chars < best.chars : total[col] < best.total));
+        if (better) {
+          best = { sheet: ws.name, col, row: c.row, score: c.score, chars, total: total[col], hits: c.seen.size };
+        }
+      }
+    }
+    return best;
+  }
+
+  /** Before the drawings are read: numbers the file names may stand for (their start, or their end). */
+  function fileNameKeys() {
+    const weights = new Map();
+    const add = (k, w) => { if (k.length >= 3 && /\d/.test(k) && (weights.get(k) || 0) < w) weights.set(k, w); };
+    for (const f of state.all) {
+      const parts = FM.cleanText(f.base).split(/([\s_.-]+)/);
+      let head = '';
+      parts.forEach((p) => { head += p; add(key(head), 1); });
+      let tail = '';
+      parts.reverse().forEach((p) => { tail = p + tail; add(key(tail), 0.5); });
+    }
+    return weights;
+  }
+
+  /** Points the list at the column that holds the drawing numbers, unless the visitor chose it. */
+  function autoPick(weights, onlySheet) {
+    const best = weights.size ? bestColumn(state.list.wb, weights, onlySheet) : null;
+    if (!best) return false;
+    $('listSheet').value = best.sheet;
+    readSheet(best);
+    return true;
+  }
+
+  function startList() {
+    state.list.manual = false;
+    if (autoPick(fileNameKeys())) return;
+    // No drawings yet, or no match: start with the sheet that has the most rows.
+    const all = state.list.wb.worksheets;
+    $('listSheet').value = all.reduce((a, b) => (b.rowCount > a.rowCount ? b : a), all[0]).name;
+    readSheet();
+  }
+
+  /** Reads the chosen sheet: its header row (of the top rows, the one with the most text cells) and columns. */
+  function readSheet(pick) {
     const ws = state.list.wb.getWorksheet($('listSheet').value);
     const rows = [];
     ws.eachRow({ includeEmpty: true }, (row, n) => { rows[n] = row.values; });
     let headerRow = 1, bestCount = 0;
-    for (let n = 1; n <= Math.min(25, rows.length - 1); n++) {
+    for (let n = 1; n <= Math.min(25, pick ? pick.row - 1 : 25, rows.length - 1); n++) {
       const count = (rows[n] || []).filter((v) => cellText(v).trim() && Number.isNaN(Number(cellText(v)))).length;
       if (count > bestCount) { bestCount = count; headerRow = n; }
     }
     const header = rows[headerRow] || [];
     state.list.headers = [];
     header.forEach((v, col) => { const t = cellText(v).trim(); if (t) state.list.headers.push({ col, name: t }); });
-    state.list.rows = rows.slice(headerRow + 1).filter(Boolean);
+    if (pick && !state.list.headers.some((h) => h.col === pick.col)) state.list.headers.push({ col: pick.col, name: `Column ${pick.col}` });
+    state.list.rows = rows.slice(pick && pick.row <= headerRow ? pick.row : headerRow + 1).filter(Boolean);
     const opts = state.list.headers.map((h) => `<option translate="no" value="${h.col}">${esc(h.name)}</option>`).join('');
     $('listNo').innerHTML = opts;
     $('listRev').innerHTML = '<option value="">(none)</option>' + opts;
-    const find = (re) => state.list.headers.find((h) => re.test(h.name));
+    const find = (re) => state.list.headers.find((h) => re.test(h.name) && !/date/i.test(h.name));
     const no = find(/(dwg|drawing|sheet|doc(ument)?)\s*(no|number|#|ref|code)/i) || find(/^(no\.?|number|ref(erence)?)$/i) || state.list.headers[0];
-    const rev = find(/^rev(ision)?\.?$/i) || find(/rev/i);
-    if (no) $('listNo').value = no.col;
+    const rev = find(/^rev(ision)?\.?$/i) || find(/\brev/i) || find(/^ver(sion)?\.?$/i);
+    if (pick) $('listNo').value = pick.col; else if (no) $('listNo').value = no.col;
     $('listRev').value = rev ? rev.col : '';
     renderList();
   }
@@ -249,7 +317,16 @@
     // Duplicates
     const byNo = new Map();
     state.results.forEach((r) => { if (r.no) { const k = key(r.no); byNo.set(k, (byNo.get(k) || 0) + 1); } });
-    // Drawing list
+    // Drawing list: now that the numbers are known, use the column that really holds them
+    if (state.list && !state.list.manual && byNo.size) {
+      const inList = new Set(listEntries().map((e) => key(e.no)));
+      const hits = [...byNo.keys()].filter((k) => inList.has(k)).length;
+      if (hits < byNo.size) {
+        const weights = new Map([...byNo.keys()].map((k) => [k, 1]));
+        const best = bestColumn(state.list.wb, weights);
+        if (best && best.hits > hits) { $('listSheet').value = best.sheet; readSheet(best); }
+      }
+    }
     const entries = listEntries();
     const listByNo = new Map(entries.map((e) => [key(e.no), e]));
     const pdfNos = new Set(state.results.filter((r) => r.no).map((r) => key(r.no)));
@@ -284,6 +361,7 @@
     if (counts.failed) state.checks.unshift({ ok: false, text: `${counts.failed} file(s) could not be opened, so they were not checked` });
     if (hasRev) state.checks.push({ ok: !counts.noRev, text: counts.noRev ? `${counts.noRev} drawing(s): the revision could not be read` : 'Every revision was read' });
     if (state.list) {
+      state.checks.push({ info: true, text: `Drawing list: sheet “${$('listSheet').value}”, column “${($('listNo').selectedOptions[0] || {}).text || ''}”` });
       state.checks.push({ ok: !state.missing.length, text: state.missing.length ? `${state.missing.length} drawing(s) in the list have no PDF` : 'Every drawing in the list has a PDF' });
       state.checks.push({ ok: !counts.notInList, text: counts.notInList ? `${counts.notInList} PDF(s) are not in the drawing list` : 'Every PDF is in the drawing list' });
       if (hasRev) state.checks.push({ ok: !counts.rev, text: counts.rev ? `${counts.rev} revision(s) differ from the drawing list` : 'All revisions match the drawing list' });
@@ -379,6 +457,6 @@
 
   window.__fmPreflight = {
     setFiles, view, state, steps,
-    useList: async (file) => { const ExcelJS = await FM.excel(); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer()); state.list = { name: file.name, wb }; fillSheets(wb); readSheet(); },
+    useList: async (file) => { const ExcelJS = await FM.excel(); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer()); state.list = { name: file.name, wb }; fillSheets(wb); startList(); },
   };
 })();

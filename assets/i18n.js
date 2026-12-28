@@ -815,6 +815,7 @@
     [/^(\d+) file\(s\) have more than one page \(only page (\d+) was checked\)$/, '$1 ملف به أكثر من صفحة (تم فحص الصفحة $2 فقط)'],
     [/^File has (\d+) pages$/, 'الملف به $1 صفحات'],
     [/^(\d+) file\(s\) could not be opened, so they were not checked$/, '$1 ملف ما اتفتحش، فما اتفحصش'],
+    [/^Drawing list: sheet “(.*)”, column “(.*)”$/, 'قائمة اللوحات: شيت "$1"، عمود "$2"'],
     [/^Could not open: (.*)$/, 'تعذر فتح الملف: $1'],
     [/^Using “(.+)”\.$/, 'باستخدام "$1".'],
     [/^(\d+) drawing\(s\) in the list\.$/, '$1 لوحة في القائمة.'],
