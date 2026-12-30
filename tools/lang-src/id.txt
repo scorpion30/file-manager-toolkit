@@ -1590,3 +1590,6 @@
 1589|Browser Anda tidak bisa membaca sebuah file. Simpan dulu di perangkat Anda, lalu tambahkan lagi.
 1590|File yang bermasalah akan dilewati.
 1591|Buka alat Buka kunci PDF
+1592|File ini lebih besar dari 2 GB, batas maksimum yang bisa dibuka browser. Simpan menjadi bagian yang lebih kecil, lalu tambahkan bagian-bagiannya.
+1593|Koneksi internet Anda lambat: file pembaca masih diunduh. Biarkan halaman ini tetap terbuka.
+1594|File pembaca belum selesai diunduh. Periksa koneksi internet Anda, lalu coba lagi.

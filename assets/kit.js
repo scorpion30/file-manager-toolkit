@@ -145,6 +145,7 @@
     locked: 'A file here needs a password to open. If you know the password, remove it with Unlock PDF, then add the new file here.',
     damaged: 'A file here cannot be opened: it is damaged, or it is not really a PDF. Download it again, or open it in a PDF reader and save a new copy.',
     'too-big': 'This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.',
+    'over-2gb': FM.OVER_2GB,
     engine: 'The PDF reader did not load. Check your internet connection, then reload the page.',
     heic: 'This is an iPhone HEIC photo, and this browser cannot open it. Open the page on the iPhone itself, or save the photo as JPG first, then add it again.',
     picture: 'A file here is not a picture that can be opened: it is damaged, or it has the wrong ending. Save it again as JPG or PNG, then add the new file.',
@@ -225,6 +226,7 @@
         try {
           let m; let bytes;
           try { m = await FM.mupdf(); } catch (e) { it.why = 'engine'; throw e; }
+          if (it.file.size > FM.MAX_FILE) { it.why = 'over-2gb'; throw new Error(FM.OVER_2GB); }
           try { bytes = new Uint8Array(await it.file.arrayBuffer()); } catch (e) { it.why = 'unreadable'; throw e; }
           try { doc = m.Document.openDocument(bytes, 'application/pdf'); } catch (e) { throw FM.openError(e); }
           if (!doc.asPDF()) throw new Error('Not a valid PDF file'); // a web page or picture saved as .pdf opens, but no tool can use it
@@ -247,7 +249,7 @@
           // Each reason has its own advice (PROBLEMS). What the engine says about a broken page means nothing to a visitor.
           const err = it.why ? e : FM.openError(e);
           it.why = it.why || (/too big/.test(err.message) ? 'too-big' : 'damaged');
-          it.error = it.why === 'engine' || it.why === 'unreadable' ? PROBLEMS[it.why] : err.message;
+          it.error = it.why === 'engine' || it.why === 'unreadable' || it.why === 'over-2gb' ? PROBLEMS[it.why] : err.message;
         } finally {
           // Closed at once: every file left open here took its whole size from the engine's 2 GB.
           if (page) page.destroy();

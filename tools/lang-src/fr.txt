@@ -1590,3 +1590,6 @@
 1589|Votre navigateur n'a pas pu lire un fichier. Enregistrez-le d'abord sur votre appareil, puis ajoutez-le à nouveau.
 1590|Les fichiers avec un problème seront laissés de côté.
 1591|Ouvrir Déverrouiller PDF
+1592|Ce fichier dépasse 2 Go, le maximum qu'un navigateur peut ouvrir. Enregistrez-le en parties plus petites, puis ajoutez-les.
+1593|Votre connexion internet est lente : les fichiers de lecture sont encore en cours de téléchargement. Gardez cette page ouverte.
+1594|Le téléchargement des fichiers de lecture ne s'est pas terminé. Vérifiez votre connexion internet, puis réessayez.

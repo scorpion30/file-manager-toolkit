@@ -1592,7 +1592,10 @@
    "The PDF reader did not load. Check your internet connection, then reload the page.": "El lector de PDF no se cargó. Revisa tu conexión a internet y recarga la página.",
    "Your browser could not read a file. Save it on your device first, then add it again.": "Tu navegador no pudo leer un archivo. Guárdalo primero en tu dispositivo y añádelo de nuevo.",
    "Files with a problem will be left out.": "Los archivos con problemas se dejarán fuera.",
-   "Open Unlock PDF": "Abrir Desbloquear PDF"
+   "Open Unlock PDF": "Abrir Desbloquear PDF",
+   "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.": "Este archivo pesa más de 2 GB, lo máximo que puede abrir un navegador. Guárdalo en partes más pequeñas y añade las partes.",
+   "Your internet connection is slow: the reading files are still downloading. Keep this page open.": "Tu conexión a internet es lenta: los archivos de lectura aún se están descargando. Mantén esta página abierta.",
+   "The reading files did not finish downloading. Check your internet connection, then try again.": "Los archivos de lectura no terminaron de descargarse. Comprueba tu conexión a internet e inténtalo de nuevo."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 archivos listos"],

@@ -1592,7 +1592,10 @@
    "The PDF reader did not load. Check your internet connection, then reload the page.": "PDF रीडर लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचें, फिर पेज दोबारा लोड करें।",
    "Your browser could not read a file. Save it on your device first, then add it again.": "आपका ब्राउज़र एक फ़ाइल नहीं पढ़ सका। पहले उसे अपने डिवाइस पर सेव करें, फिर दोबारा जोड़ें।",
    "Files with a problem will be left out.": "समस्या वाली फ़ाइलें छोड़ दी जाएँगी।",
-   "Open Unlock PDF": "PDF अनलॉक करें खोलें"
+   "Open Unlock PDF": "PDF अनलॉक करें खोलें",
+   "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.": "यह फ़ाइल 2 GB से बड़ी है, जो ब्राउज़र के खोलने की अधिकतम सीमा है। इसे छोटे हिस्सों में सहेजें, फिर वे हिस्से जोड़ें।",
+   "Your internet connection is slow: the reading files are still downloading. Keep this page open.": "आपका इंटरनेट धीमा है: पढ़ने की फ़ाइलें अभी डाउनलोड हो रही हैं। यह पेज खुला रखें।",
+   "The reading files did not finish downloading. Check your internet connection, then try again.": "पढ़ने की फ़ाइलें पूरी डाउनलोड नहीं हुईं। अपना इंटरनेट कनेक्शन जाँचें, फिर दोबारा कोशिश करें।"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

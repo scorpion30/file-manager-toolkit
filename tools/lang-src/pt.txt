@@ -1590,3 +1590,6 @@
 1589|Seu navegador não conseguiu ler um arquivo. Salve-o primeiro no seu dispositivo e adicione-o de novo.
 1590|Os arquivos com problema ficarão de fora.
 1591|Abrir Desbloquear PDF
+1592|Este arquivo tem mais de 2 GB, o máximo que um navegador consegue abrir. Salve-o em partes menores e adicione as partes.
+1593|Sua conexão com a internet está lenta: os arquivos de leitura ainda estão sendo baixados. Mantenha esta página aberta.
+1594|Os arquivos de leitura não terminaram de baixar. Verifique sua conexão com a internet e tente novamente.

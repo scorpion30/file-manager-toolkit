@@ -110,20 +110,48 @@
   /** Starts a reading engine (Tesseract). On phones the first try often fails (a download that dropped, or no memory
    *  free for a moment), so each way is tried twice. If none starts, the error says in plain words what to do, and
    *  err.log says where it stopped (for the usage sheet). */
+  const ENGINE_WAIT = { each: 60000, last: 480000 };
   async function ocrEngine(lang, ways = [{}]) {
     const T = await tesseract();
     let stage = 'start'; let why = '';
+    // A download that stops half way gives no error: the page used to wait at 0% for ever. After a minute the next way
+    // is tried as well, while the first goes on; whichever is ready first is used. After 10 minutes it gives up.
+    const going = new Set(); let slow = false;
+    const start = (opts) => {
+      const j = {};
+      j.p = Promise.resolve().then(() => T.createWorker(lang, 1, { ...opts, logger: (m) => { if (m && m.status) stage = m.status; }, errorHandler: () => {} })).then((w) => ({ w, j }), (e) => ({ e: e || {}, j }));
+      going.add(j);
+    };
+    const next = async (ms) => {
+      let timer;
+      const r = await Promise.race([...[...going].map((j) => j.p), new Promise((ok) => { timer = setTimeout(ok, ms); })]);
+      clearTimeout(timer);
+      if (r) { going.delete(r.j); if (r.e) why = r.e.message || (typeof r.e === 'string' ? r.e : '') || 'no-message'; }
+      return r;
+    };
+    const use = (w) => { going.forEach((j) => j.p.then((r) => { if (r.w) r.w.terminate(); })); return w; };
     for (const opts of ways) {
       for (let k = 0; k < 2; k++) {
-        try {
-          return await T.createWorker(lang, 1, { ...opts, logger: (m) => { if (m && m.status) stage = m.status; }, errorHandler: () => {} });
-        } catch (e) {
-          why = (e && e.message) || (typeof e === 'string' ? e : '') || 'no-message';
-          await new Promise((r) => setTimeout(r, 1500));
+        start(opts);
+        const r = await next(ENGINE_WAIT.each);
+        if (r && r.w) return use(r.w);
+        if (!r) {
+          if (!slow) log('engine-slow');
+          slow = true;
+          toast('Your internet connection is slow: the reading files are still downloading. Keep this page open.', 'error');
+          break;
         }
+        await new Promise((ok) => setTimeout(ok, 1500));
       }
     }
-    const err = new Error('The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.');
+    for (const until = Date.now() + ENGINE_WAIT.last; going.size && Date.now() < until;) {
+      const r = await next(until - Date.now());
+      if (r && r.w) return use(r.w);
+    }
+    if (slow) why = 'too-slow';
+    const err = new Error(slow
+      ? 'The reading files did not finish downloading. Check your internet connection, then try again.'
+      : 'The reading engine could not start in this browser. Close other tabs and apps, then try again, or open this page in Chrome or on a computer.');
     err.log = ('engine-' + stage + '-' + why).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60);
     throw err;
   }
@@ -446,6 +474,9 @@
 
   // ---------- PDF ----------
   /** Why a PDF did not open: a damaged file, or no memory left for it (that used to say "not a valid PDF" too). */
+  // No browser reads a file of more than 2 GB into a page.
+  const MAX_FILE = 2 ** 31 - 1;
+  const OVER_2GB = 'This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.';
   function openError(e) {
     return new Error(/alloc|memory/i.test((e && e.message) || '') ? 'This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.' : 'Not a valid PDF file');
   }
@@ -454,6 +485,7 @@
   const noteFile = (why) => { if (!notedFiles.has(why)) { notedFiles.add(why); log('file-' + why); } };
   async function openPdf(file) {
     const m = await mupdf();
+    if (file.size > MAX_FILE) { noteFile('over-2gb'); throw new Error(OVER_2GB); }
     const bytes = new Uint8Array(await file.arrayBuffer());
     let doc;
     try {
@@ -783,7 +815,7 @@
     wizard,
     openPdf, wireDropzone, choosePdfFiles, choosePdfFolder,
     $, esc, collator, canDirectAccess, splitName, formatBytes,
-    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, ocrEngine, readers, kept, openError, downloadBlob,
+    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, ocrEngine, readers, kept, openError, MAX_FILE, OVER_2GB, ENGINE_WAIT, downloadBlob,
     scanDirectory, scanFileList, pickFolder, ensurePermission, fileOf,
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,

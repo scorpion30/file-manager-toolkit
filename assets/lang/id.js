@@ -1592,7 +1592,10 @@
    "The PDF reader did not load. Check your internet connection, then reload the page.": "Pembaca PDF tidak termuat. Periksa koneksi internet Anda, lalu muat ulang halaman.",
    "Your browser could not read a file. Save it on your device first, then add it again.": "Browser Anda tidak bisa membaca sebuah file. Simpan dulu di perangkat Anda, lalu tambahkan lagi.",
    "Files with a problem will be left out.": "File yang bermasalah akan dilewati.",
-   "Open Unlock PDF": "Buka alat Buka kunci PDF"
+   "Open Unlock PDF": "Buka alat Buka kunci PDF",
+   "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.": "File ini lebih besar dari 2 GB, batas maksimum yang bisa dibuka browser. Simpan menjadi bagian yang lebih kecil, lalu tambahkan bagian-bagiannya.",
+   "Your internet connection is slow: the reading files are still downloading. Keep this page open.": "Koneksi internet Anda lambat: file pembaca masih diunduh. Biarkan halaman ini tetap terbuka.",
+   "The reading files did not finish downloading. Check your internet connection, then try again.": "File pembaca belum selesai diunduh. Periksa koneksi internet Anda, lalu coba lagi."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

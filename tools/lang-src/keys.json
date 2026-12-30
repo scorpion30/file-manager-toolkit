@@ -1590,5 +1590,8 @@
  "The PDF reader did not load. Check your internet connection, then reload the page.",
  "Your browser could not read a file. Save it on your device first, then add it again.",
  "Files with a problem will be left out.",
- "Open Unlock PDF"
+ "Open Unlock PDF",
+ "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.",
+ "Your internet connection is slow: the reading files are still downloading. Keep this page open.",
+ "The reading files did not finish downloading. Check your internet connection, then try again."
 ]

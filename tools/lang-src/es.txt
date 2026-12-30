@@ -1590,3 +1590,6 @@
 1589|Tu navegador no pudo leer un archivo. Guárdalo primero en tu dispositivo y añádelo de nuevo.
 1590|Los archivos con problemas se dejarán fuera.
 1591|Abrir Desbloquear PDF
+1592|Este archivo pesa más de 2 GB, lo máximo que puede abrir un navegador. Guárdalo en partes más pequeñas y añade las partes.
+1593|Tu conexión a internet es lenta: los archivos de lectura aún se están descargando. Mantén esta página abierta.
+1594|Los archivos de lectura no terminaron de descargarse. Comprueba tu conexión a internet e inténtalo de nuevo.

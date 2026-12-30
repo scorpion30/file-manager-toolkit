@@ -1592,7 +1592,10 @@
    "The PDF reader did not load. Check your internet connection, then reload the page.": "PDF okuyucu yüklenmedi. İnternet bağlantınızı kontrol edin, sonra sayfayı yenileyin.",
    "Your browser could not read a file. Save it on your device first, then add it again.": "Tarayıcınız bir dosyayı okuyamadı. Önce cihazınıza kaydedin, sonra yeniden ekleyin.",
    "Files with a problem will be left out.": "Sorunlu dosyalar dışarıda bırakılacak.",
-   "Open Unlock PDF": "PDF Kilidini Aç'ı aç"
+   "Open Unlock PDF": "PDF Kilidini Aç'ı aç",
+   "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.": "Bu dosya 2 GB'tan büyük; bir tarayıcı en fazla bu boyutu açabilir. Daha küçük parçalar halinde kaydedin, sonra parçaları ekleyin.",
+   "Your internet connection is slow: the reading files are still downloading. Keep this page open.": "İnternet bağlantınız yavaş: okuma dosyaları hâlâ indiriliyor. Bu sayfayı açık tutun.",
+   "The reading files did not finish downloading. Check your internet connection, then try again.": "Okuma dosyalarının indirilmesi tamamlanmadı. İnternet bağlantınızı kontrol edip yeniden deneyin."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

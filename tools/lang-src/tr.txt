@@ -1590,3 +1590,6 @@
 1589|Tarayıcınız bir dosyayı okuyamadı. Önce cihazınıza kaydedin, sonra yeniden ekleyin.
 1590|Sorunlu dosyalar dışarıda bırakılacak.
 1591|PDF Kilidini Aç'ı aç
+1592|Bu dosya 2 GB'tan büyük; bir tarayıcı en fazla bu boyutu açabilir. Daha küçük parçalar halinde kaydedin, sonra parçaları ekleyin.
+1593|İnternet bağlantınız yavaş: okuma dosyaları hâlâ indiriliyor. Bu sayfayı açık tutun.
+1594|Okuma dosyalarının indirilmesi tamamlanmadı. İnternet bağlantınızı kontrol edip yeniden deneyin.
