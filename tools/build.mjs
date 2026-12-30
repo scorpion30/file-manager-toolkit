@@ -558,7 +558,7 @@ const PAGES = [
     en: { title: `Edit Text in Many PDFs at Once | ${BRAND}`, name: 'Edit PDF Text', pitch: 'Replace a title block value across many PDFs' },
     ar: {
       title: `تعديل نص داخل ملفات PDF كثيرة مرة واحدة | ${BRAND}`, name: 'تعديل نص PDF', pitch: 'غيّر قيمة في جدول العنوان في ملفات كثيرة مرة واحدة',
-      desc: 'ابحث واستبدل نصاً داخل منطقة محددة في ملفات PDF كثيرة، مثل خانة في جدول العنوان، مع الحفاظ على الخط والحجم والزاوية.',
+      desc: 'ابحث واستبدل نصاً داخل منطقة محددة في ملفات PDF كثيرة، مثل خانة في جدول العنوان، مع الحفاظ على الخط والحجم والزاوية. مجاناً وبدون رفع.',
     },
   },
   {
@@ -566,7 +566,7 @@ const PAGES = [
     en: { title: `PDF Comments to Excel (Bluebeam, Acrobat): Response Sheet | ${BRAND}`, name: 'PDF Comments to Excel', pitch: 'Client PDF comments to an Excel comment response sheet' },
     ar: {
       title: `تحويل تعليقات PDF إلى جدول تعليقات Excel | ${BRAND}`, name: 'تعليقات PDF إلى Excel', pitch: 'تعليقات العميل على الـ PDF في جدول Excel',
-      desc: 'حوّل تعليقات المراجعة في ملفات PDF إلى جدول رد على التعليقات في Excel: رقم اللوحة، التعليق، الكاتب، التاريخ وصورة لمكان التعليق.',
+      desc: 'حوّل تعليقات المراجعة في ملفات PDF إلى جدول Excel مجاناً وبدون رفع: رقم اللوحة، التعليق، الكاتب، التاريخ وصورة لمكان التعليق. يقرأ تعليقات Bluebeam وAcrobat.',
     },
   },
   {
