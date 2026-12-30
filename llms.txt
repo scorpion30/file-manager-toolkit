@@ -60,10 +60,30 @@ How anyone can check that nothing is uploaded: open a tool, open the browser Dev
 ## Text tools
 
 - [Text Case Converter](https://filemanagertoolkit.com/text-case.html): UPPERCASE, lowercase, Title Case, clean-ups, and a word and character counter.
+- [Word Counter](https://filemanagertoolkit.com/word-counter.html): Words, characters, sentences, lines and reading time, as you type.
 
 ## Converters
 
 - [Unit Converter](https://filemanagertoolkit.com/unit-converter.html): Length, weight, area, volume, temperature, speed and Hijri dates, in one place.
+- [Kg to Lbs](https://filemanagertoolkit.com/kg-to-lbs.html): Kilograms to pounds and back, with a ready table.
+- [Cm to Inches](https://filemanagertoolkit.com/cm-to-inches.html): Centimetres to inches and back, with a ready table.
+- [Meters to Feet](https://filemanagertoolkit.com/meters-to-feet.html): Metres to feet and back, with feet and inches.
+- [Km to Miles](https://filemanagertoolkit.com/km-to-miles.html): Kilometres to miles and back, with a ready table.
+- [Square Meters to Square Feet](https://filemanagertoolkit.com/sqm-to-sqft.html): m² to ft² and back, for flats, plots and floor plans.
+- [Feddan to Square Meters](https://filemanagertoolkit.com/feddan-to-sqm.html): Feddan, qirat, dunam, acre and hectare to m² and back.
+- [Celsius to Fahrenheit](https://filemanagertoolkit.com/celsius-to-fahrenheit.html): °C to °F and back, with the formula and a ready table.
+- [Liters to Gallons](https://filemanagertoolkit.com/liters-to-gallons.html): Litres to US or UK gallons and back.
+- [Hijri Date Converter](https://filemanagertoolkit.com/hijri-converter.html): Hijri to Gregorian and back, and today’s date in both calendars.
+- [Today’s Hijri Date](https://filemanagertoolkit.com/hijri-date-today.html): The Islamic date today, with the Gregorian date and the day of the week.
+- [Square Feet to Square Meters](https://filemanagertoolkit.com/sqft-to-sqm.html): ft² to m² and back, for flats, villas and offices.
+- [Lbs to Kg](https://filemanagertoolkit.com/lbs-to-kg.html): Pounds to kilograms and back, with a ready table.
+- [Inches to Cm](https://filemanagertoolkit.com/inches-to-cm.html): Inches to centimetres and back, with a ready table.
+- [Feet to Meters](https://filemanagertoolkit.com/feet-to-meters.html): Feet to metres and back, with a ready table.
+- [Miles to Km](https://filemanagertoolkit.com/miles-to-km.html): Miles to kilometres and back, with a ready table.
+- [Fahrenheit to Celsius](https://filemanagertoolkit.com/fahrenheit-to-celsius.html): °F to °C and back, with the formula and a ready table.
+- [Acres to Square Feet](https://filemanagertoolkit.com/acres-to-square-feet.html): 1 acre = 43,560 sq ft. Acres to square feet and back, with a table.
+- [Square Feet to Acres](https://filemanagertoolkit.com/square-feet-to-acres.html): Square feet to acres for lots and land, with a table.
+- [Qirat to Square Meters](https://filemanagertoolkit.com/qirat-to-sqm.html): 1 qirat = 175.03 m². Qirat to square metres and back.
 
 ## Calculators
 
@@ -75,12 +95,29 @@ How anyone can check that nothing is uploaded: open a tool, open the browser Dev
 - [Roof Pitch Calculator](https://filemanagertoolkit.com/roof-pitch-calculator.html): Pitch, angle, rafter length with and without overhang, squares and bundles.
 - [Linear Feet Calculator](https://filemanagertoolkit.com/linear-feet-calculator.html): Total length, boards to buy with a cut list, and board feet.
 - [Project Planner](https://filemanagertoolkit.com/project-planner.html): Construction project planner: budget by trade, Gantt timeline (day to year scale, drag bars), task links and critical path, baseline, cash flow, working days, value engineering, variations and payment certificates. Excel, PDF and Microsoft Project export.
+- [UAE VAT Calculator (5%)](https://filemanagertoolkit.com/vat-calculator-uae.html): Add 5% VAT to a price or take it out of a total, in dirhams.
+- [Saudi VAT Calculator (15%)](https://filemanagertoolkit.com/vat-calculator-saudi.html): Add 15% VAT to a price or take it out of a total, in riyals.
+- [Egypt VAT Calculator (14%)](https://filemanagertoolkit.com/vat-calculator-egypt.html): Add 14% VAT to a price or take it out of a total, in Egyptian pounds.
 
 ## Generators
 
 - [Invoice Generator](https://filemanagertoolkit.com/invoice-generator.html): A clean invoice with VAT and the total in words, in Arabic or English. Save it as PDF.
 - [Password Generator](https://filemanagertoolkit.com/password-generator.html): Strong random passwords, made in your browser. Nothing is sent or saved.
 - [QR Code Generator](https://filemanagertoolkit.com/qr-code.html): QR codes for links, Wi-Fi, WhatsApp and contacts. Free forever, they never expire.
+
+## Step-by-step guides
+
+- [How to check a submission against the MIDP and ISO 19650 file naming](https://filemanagertoolkit.com/guides/check-submission-against-midp-iso-19650.html): Check every file in a submission against the MIDP and TIDPs: missing deliverables, extra files, wrong revisions and names that break the ISO 19650 naming rule. Free, no upload.
+- [Free document transmittal template for Excel](https://filemanagertoolkit.com/guides/document-transmittal-template-excel.html): Download a free document transmittal template for Excel, with numbering, purpose of issue and sign-off. Fill the document list from a folder or from your PDF title blocks in seconds.
+- [Free drawing register template for Excel](https://filemanagertoolkit.com/guides/drawing-register-template-excel.html): Download a free drawing register template for Excel: drawing number, title, revision history, ISO 19650 status and issue purpose. Or fill it automatically from your PDF drawings.
+- [How to change title block text in many PDF drawings without CAD](https://filemanagertoolkit.com/guides/edit-title-block-text-in-pdf.html): Change a date, revision or status in the title block of many PDF drawings at once, without going back to AutoCAD or Revit. Free, runs in your browser, no upload.
+- [How to export Bluebeam markups, or comments from any PDF, to Excel](https://filemanagertoolkit.com/guides/export-bluebeam-markups-to-excel.html): Export the comments of any PDF, from Bluebeam, Acrobat or any reader, to an Excel comment response sheet with the sheet number and a picture of each markup. Free, no Revu needed, nothing is uploaded.
+- [How to export PDF comments to an Excel comment sheet](https://filemanagertoolkit.com/guides/export-pdf-comments-to-excel.html): Turn the comments in marked-up PDF drawings into an Excel comment response sheet with sheet number, comment, author, date and a snapshot of each spot. Free, no upload.
+- [How to list all files in a folder and subfolders to Excel](https://filemanagertoolkit.com/guides/list-folder-files-to-excel.html): Export the names of every file in a folder and all its subfolders to Excel, with folder, type, size and date. No VBA, no Power Query, no upload. Step by step guide.
+- [How to merge PDF files without uploading them](https://filemanagertoolkit.com/guides/merge-pdf-without-uploading.html): Combine PDF files into one in the order you choose, right in your browser. Nothing is uploaded, there is no file limit and no account. Step by step guide.
+- [How to make a drawing register in Excel from PDF drawings](https://filemanagertoolkit.com/guides/pdf-drawings-to-excel-drawing-register.html): Read the drawing number, title and revision from every PDF drawing into one Excel sheet. A free PDF to Excel tool with Arabic and English OCR. Your files are never uploaded.
+- [How to rename PDF drawings from the title block](https://filemanagertoolkit.com/guides/rename-pdf-drawings-from-title-block.html): Rename hundreds of PDF drawings automatically with the drawing number and title from their title block. Free, step by step, works on scanned sheets, and nothing is uploaded.
+- [How to split a PDF drawing set into sheets named by drawing number](https://filemanagertoolkit.com/guides/split-pdf-drawing-set-into-sheets.html): Split one combined PDF drawing set into a separate PDF for every sheet, each named from its own title block, plus a drawing register in Excel. Free, no upload.
 
 ## About
 
