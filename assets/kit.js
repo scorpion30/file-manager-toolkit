@@ -273,7 +273,9 @@
             it.size0 = [b[2] - b[0], b[3] - b[1]];
             // The small picture is drawn later (makeThumbs), so a folder of big drawings is counted at once.
             // A CAD sheet of many MB per page takes seconds to draw: its picture is drawn in a worker (thumbWorker).
-            it.heavy = it.file.size / Math.max(1, it.pages) > 6e6;
+            // From half a MB per page on a computer: 74 such sheets drawn on the page froze it for 36 s. A phone has less
+            // memory for a second engine, so only the really big ones go there.
+            it.heavy = it.file.size / Math.max(1, it.pages) > (FM.isPhone() ? 6e6 : 5e5);
             if (doc.getMetaData('encryption') && doc.getMetaData('encryption') !== 'None') it.restricted = true;
           }
         } catch (e) {
@@ -375,7 +377,7 @@
             thumbPut(it, png);
           } catch { /* the icon stays */ }
           it.drawing = false;
-          if (items.includes(it) && !busy) render();
+          showThumb(it);
         }
       };
       await Promise.all(Array.from({ length: Math.min(POOL, queue.length) }, (_, k) => lane(k)));
@@ -385,11 +387,20 @@
     // Heavy files go to the workers at once; the light ones are drawn on the page meanwhile (they are quick).
     async function makeThumbs(list) {
       if (o.accept !== 'pdf') return;
-      const heavy = heavyThumbs(list.filter((it) => it.heavy));
-      for (const it of list.filter((x) => !x.heavy)) {
+      const light = list.filter((it) => !it.heavy);
+      const jobs = [heavyThumbs(list.filter((it) => it.heavy))];
+      const slow = await pageThumbs(light, !FM.isPhone());
+      if (slow.length) jobs.push(heavyThumbs(slow)); // small in MB but slow to draw: the rest goes to the workers
+      await Promise.all(jobs);
+      if (workerFail) await pageThumbs(light, false); // no workers in this browser
+    }
+    // Draws on the page. With `stop`, gives back the files left as soon as one takes long enough to be felt.
+    async function pageThumbs(list, stop) {
+      for (const [k, it] of list.entries()) {
         if (it.thumb || it.error || it.locked || !items.includes(it)) continue;
         while (busy) await new Promise((r) => setTimeout(r, 500)); // a run has the page: pictures wait
         await yieldUI();
+        const t0 = performance.now();
         let doc = null; let page = null; let pix = null;
         try {
           const m = await FM.mupdf();
@@ -399,9 +410,10 @@
           pix = page.toPixmap(m.Matrix.scale(s, s), m.ColorSpace.DeviceRGB, false, true);
           it.thumb = URL.createObjectURL(new Blob([pix.asPNG().slice()], { type: 'image/png' }));
         } catch { /* the name is enough */ } finally { for (const x of [pix, page, doc]) if (x) x.destroy(); }
-        if (!busy) render();
+        showThumb(it);
+        if (stop && !workerFail && performance.now() - t0 > 150) return list.slice(k + 1);
       }
-      await heavy;
+      return [];
     }
 
     async function addFiles(list) {
@@ -415,15 +427,17 @@
       render();
       // The button waits until every file is read: before, a click during reading ran only the files read so far.
       loading++; story.added = Date.now();
+      let shown = performance.now();
       setLoading();
       try {
         for (const [k, it] of fresh.entries()) {
           setLoading(k, fresh.length);
           await loadItem(it);
-          render();
+          // The whole list is written again: with hundreds of files, a few times a second is enough.
+          if (fresh.length < 30 || performance.now() - shown > 400) { render(); shown = performance.now(); }
           await yieldUI();
         }
-      } finally { loading--; setLoading(); }
+      } finally { loading--; setLoading(); render(); }
       // Files that did not open, for the usage sheet: the kind of problem only, never the name.
       for (const why of new Set(fresh.filter((it) => it.error).map((it) => it.why))) log('file-' + why);
       onChange();
@@ -453,7 +467,7 @@
         const pct = n ? Math.round((100 * k) / n) : 0;
         els.est.innerHTML = `<span>Reading the files…</span> <b translate="no">${n ? `${k + 1} / ${n}` : ''}</b><span class="kit-loadbar"><i style="width:${pct}%"></i></span>`;
         els.est.classList.add('kit-loading');
-      } else els.est.classList.remove('kit-loading');
+      } else { els.est.classList.remove('kit-loading'); els.est.textContent = ''; } // it said "Reading… 3 / 3" for ever in tools with no estimate
     }
     // Listing a big folder takes a moment before any file shows: the drop area says so.
     async function listing(job) {
@@ -473,6 +487,12 @@
     }
 
     // ----- list -----
+    // One picture is ready: only its own place changes, so a long list does not jump or lose a click.
+    const thumbHtml = (it) => (it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy" style="${it.rot ? `transform:rotate(${it.rot}deg)` : ''}">` : `<span class="ph">${it.loaded ? (it.locked ? '🔒' : it.drawing ? '<i class="kit-spin"></i>' : 'PDF') : '…'}</span>`);
+    function showThumb(it) {
+      const box = els.list.querySelector(`[data-id="${it.id}"] .kit-thumb`);
+      if (box) box.innerHTML = thumbHtml(it);
+    }
     function render() {
       const pages = items.reduce((s, it) => s + (it.pages || 0), 0);
       const total = items.reduce((s, it) => s + it.file.size, 0);
@@ -482,7 +502,7 @@
       els.list.className = 'kit-files' + (o.view === 'rows' && items.length > 8 ? ' rows' : '');
       els.list.innerHTML = items.map((it, i) => `<li class="kit-file" data-id="${it.id}" ${o.sortable ? 'draggable="true"' : ''}>
         ${o.multiple ? `<span class="kf-idx">${i + 1}</span>` : ''}
-        <div class="kit-thumb">${it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy" style="${it.rot ? `transform:rotate(${it.rot}deg)` : ''}">` : `<span class="ph">${it.loaded ? (it.locked ? '🔒' : it.drawing ? '<i class="kit-spin"></i>' : 'PDF') : '…'}</span>`}</div>
+        <div class="kit-thumb">${thumbHtml(it)}</div>
         <div class="kf-info">
           <div class="fname" translate="no" title="${esc(it.file.name)}">${esc(it.file.name)}</div>
           ${it.folder ? `<div class="kit-folder" translate="no">📁 ${esc(it.folder)}</div>` : ''}
