@@ -1595,7 +1595,11 @@
    "Open Unlock PDF": "PDF अनलॉक करें खोलें",
    "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.": "यह फ़ाइल 2 GB से बड़ी है, जो ब्राउज़र के खोलने की अधिकतम सीमा है। इसे छोटे हिस्सों में सहेजें, फिर वे हिस्से जोड़ें।",
    "Your internet connection is slow: the reading files are still downloading. Keep this page open.": "आपका इंटरनेट धीमा है: पढ़ने की फ़ाइलें अभी डाउनलोड हो रही हैं। यह पेज खुला रखें।",
-   "The reading files did not finish downloading. Check your internet connection, then try again.": "पढ़ने की फ़ाइलें पूरी डाउनलोड नहीं हुईं। अपना इंटरनेट कनेक्शन जाँचें, फिर दोबारा कोशिश करें।"
+   "The reading files did not finish downloading. Check your internet connection, then try again.": "पढ़ने की फ़ाइलें पूरी डाउनलोड नहीं हुईं। अपना इंटरनेट कनेक्शन जाँचें, फिर दोबारा कोशिश करें।",
+   "A file here is not complete: the download or the copy stopped before the end. Download it or copy it again, then add the new file.": "यहाँ एक फ़ाइल पूरी नहीं है: डाउनलोड या कॉपी बीच में ही रुक गई। इसे फिर से डाउनलोड या कॉपी करें, फिर नई फ़ाइल जोड़ें।",
+   "A file here is empty. Download it or copy it again, then add the new file.": "यहाँ एक फ़ाइल खाली है। इसे फिर से डाउनलोड या कॉपी करें, फिर नई फ़ाइल जोड़ें।",
+   "A file here is not a PDF, although its name ends in .pdf. Open it in the program it came from and save it as PDF.": "यहाँ एक फ़ाइल PDF नहीं है, हालाँकि उसका नाम .pdf पर खत्म होता है। इसे उसी प्रोग्राम में खोलें जिससे यह बनी है और PDF के रूप में सहेजें।",
+   "Tell us about this problem": "हमें इस समस्या के बारे में बताएँ"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

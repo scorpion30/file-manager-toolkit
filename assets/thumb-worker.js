@@ -6,7 +6,13 @@ self.onmessage = async (e) => {
   try {
     if (!engine) engine = import(lib);
     const m = await engine;
-    const doc = m.Document.openDocument(new Uint8Array(await file.arrayBuffer()), 'application/pdf');
+    // A big file is read piece by piece (see fileStream in common.js), not put whole in this worker's memory.
+    const rd = file.size > 200e6 ? new FileReaderSync() : null;
+    const from = rd ? new m.Stream({
+      fileSize: () => file.size, close() {},
+      read(mem, addr, n, pos) { const b = new Uint8Array(rd.readAsArrayBuffer(file.slice(pos, pos + n))); mem.set(b, addr); return b.length; },
+    }) : new Uint8Array(await file.arrayBuffer());
+    const doc = m.Document.openDocument(from, 'application/pdf');
     const page = doc.loadPage(0);
     const b = page.getBounds();
     const s = size / Math.max(b[2] - b[0], b[3] - b[1]);

@@ -1593,3 +1593,7 @@
 1592|File ini lebih besar dari 2 GB, batas maksimum yang bisa dibuka browser. Simpan menjadi bagian yang lebih kecil, lalu tambahkan bagian-bagiannya.
 1593|Koneksi internet Anda lambat: file pembaca masih diunduh. Biarkan halaman ini tetap terbuka.
 1594|File pembaca belum selesai diunduh. Periksa koneksi internet Anda, lalu coba lagi.
+1595|Satu file di sini tidak lengkap: unduhan atau penyalinan berhenti sebelum selesai. Unduh atau salin lagi, lalu tambahkan file yang baru.
+1596|Satu file di sini kosong. Unduh atau salin lagi, lalu tambahkan file yang baru.
+1597|Satu file di sini bukan PDF, walaupun namanya berakhiran .pdf. Buka di program asalnya dan simpan sebagai PDF.
+1598|Beri tahu kami tentang masalah ini

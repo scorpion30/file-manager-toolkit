@@ -48,8 +48,21 @@
     }
   }
 
+  // Error messages people saw, for the usage sheet: the fixed words only. Anything that could be a file's or a
+  // folder's name (before the first ": ", in quotes, or with an ending such as .pdf) is left out.
+  const noted = new Set();
+  function noteMessage(msg) {
+    let t = String(msg || '').replace(/^.*\.\w{2,5}: /, '').replace(/[“"'«‘].*?[”"'»’]/g, '');
+    if (!/^(Could not (read|split)|Export failed)/.test(t)) t = t.split(': ')[0];
+    if (/\.[a-z]{3,5}\b/i.test(t) || /[\\/]/.test(t)) return;
+    const key = t.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+    if (!key || noted.has(key) || noted.size > 7) return;
+    noted.add(key);
+    log('said-' + key);
+  }
   function toast(msg, kind = '') {
     ensureChrome();
+    if (kind === 'error') noteMessage(msg);
     const el = document.createElement('div');
     el.className = 'toast ' + kind;
     el.textContent = msg;
@@ -474,7 +487,7 @@
 
   // ---------- PDF ----------
   /** Why a PDF did not open: a damaged file, or no memory left for it (that used to say "not a valid PDF" too). */
-  // No browser reads a file of more than 2 GB into a page.
+  // No browser reads a file of more than 2 GB into a page. The PDF engine cannot count past 2 GB either, even piece by piece (fileStream).
   const MAX_FILE = 2 ** 31 - 1;
   const OVER_2GB = 'This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.';
   function openError(e) {
@@ -483,14 +496,78 @@
   // Files that did not open, noted once per kind for the usage sheet (the kind of problem only, never the name).
   const notedFiles = new Set();
   const noteFile = (why) => { if (!notedFiles.has(why)) { notedFiles.add(why); log('file-' + why); } };
+  /** A big file for the PDF engine, read from the disk piece by piece when the engine asks. The engine has 2 GB of
+   *  memory in all, and a file put in whole left no room to work: one PDF of over about 1 GB could never be merged.
+   *  The engine cannot wait for an answer, so each piece is read with a request that does not return until it is done. */
+  const BIG_FILE = 200e6;
+  const PIECE = 4 * 1024 * 1024;
+  function readPiece(file, from, to) {
+    const url = URL.createObjectURL(file.slice(from, to));
+    try {
+      const x = new XMLHttpRequest();
+      x.open('GET', url, false);
+      x.overrideMimeType('text/plain; charset=x-user-defined');
+      x.send();
+      const t = x.responseText;
+      if (t.length !== to - from) throw new Error('read');
+      const b = new Uint8Array(t.length);
+      for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+      return b;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function fileStream(m, file) {
+    const kept = new Map(); // the last few pieces: the index at the end and the page being read
+    return new m.Stream({
+      fileSize: () => file.size,
+      close() { kept.clear(); },
+      read(mem, addr, size, pos) {
+        if (pos >= file.size) return 0;
+        const k = Math.floor(pos / PIECE);
+        let b = kept.get(k);
+        if (b) kept.delete(k); else b = readPiece(file, k * PIECE, Math.min(file.size, (k + 1) * PIECE));
+        kept.set(k, b);
+        if (kept.size > 6) kept.delete(kept.keys().next().value);
+        const at = pos - k * PIECE;
+        const part = b.subarray(at, Math.min(b.length, at + size));
+        mem.set(part, addr);
+        return part.length;
+      },
+    });
+  }
+  /** Opens a PDF: a big one piece by piece, any other whole. Throws an error with .read when the file itself cannot be read. */
+  async function openDoc(m, file) {
+    if (file.size > BIG_FILE) {
+      let ok = false;
+      try { readPiece(file, 0, 16); ok = true; } catch { /* read whole below */ }
+      if (ok) {
+        const st = fileStream(m, file);
+        try { return m.Document.openDocument(st, 'application/pdf'); } finally { st.destroy(); }
+      }
+    }
+    let bytes;
+    try { bytes = new Uint8Array(await file.arrayBuffer()); } catch (e) { throw Object.assign(new Error('read'), { read: true }); }
+    return m.Document.openDocument(bytes, 'application/pdf');
+  }
+  /** What is wrong with a PDF that does not open, from its first and last bytes: 'empty', 'cut' (the download or copy
+   *  stopped half way), 'notpdf' (a web page, a picture...), or 'damaged'. */
+  async function whyDamaged(file) {
+    try {
+      if (!file.size) return 'empty';
+      const text = async (from, to) => new TextDecoder('latin1').decode(await file.slice(from, to).arrayBuffer());
+      const head = await text(0, 1024);
+      if (/^\0+$/.test(head)) return 'empty';
+      if (!/%PDF-/.test(head)) return 'notpdf';
+      return /%%EOF/.test(await text(Math.max(0, file.size - 2048), file.size)) ? 'damaged' : 'cut';
+    } catch { return 'damaged'; }
+  }
   async function openPdf(file) {
     const m = await mupdf();
     if (file.size > MAX_FILE) { noteFile('over-2gb'); throw new Error(OVER_2GB); }
-    const bytes = new Uint8Array(await file.arrayBuffer());
     let doc;
     try {
-      doc = m.Document.openDocument(bytes, 'application/pdf');
+      doc = await openDoc(m, file);
     } catch (e) {
+      if (e.read) { noteFile('unreadable'); throw new Error('Your browser could not read a file. Save it on your device first, then add it again.'); }
       const err = openError(e);
       noteFile(/too big/.test(err.message) ? 'too-big' : 'damaged');
       throw err;
@@ -815,7 +892,7 @@
     wizard,
     openPdf, wireDropzone, choosePdfFiles, choosePdfFolder,
     $, esc, collator, canDirectAccess, splitName, formatBytes,
-    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, ocrEngine, readers, kept, openError, MAX_FILE, OVER_2GB, ENGINE_WAIT, downloadBlob,
+    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, ocrEngine, readers, kept, openError, openDoc, whyDamaged, MAX_FILE, OVER_2GB, ENGINE_WAIT, downloadBlob,
     scanDirectory, scanFileList, pickFolder, ensurePermission, fileOf,
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,

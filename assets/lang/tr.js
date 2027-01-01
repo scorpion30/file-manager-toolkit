@@ -1595,7 +1595,11 @@
    "Open Unlock PDF": "PDF Kilidini Aç'ı aç",
    "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.": "Bu dosya 2 GB'tan büyük; bir tarayıcı en fazla bu boyutu açabilir. Daha küçük parçalar halinde kaydedin, sonra parçaları ekleyin.",
    "Your internet connection is slow: the reading files are still downloading. Keep this page open.": "İnternet bağlantınız yavaş: okuma dosyaları hâlâ indiriliyor. Bu sayfayı açık tutun.",
-   "The reading files did not finish downloading. Check your internet connection, then try again.": "Okuma dosyalarının indirilmesi tamamlanmadı. İnternet bağlantınızı kontrol edip yeniden deneyin."
+   "The reading files did not finish downloading. Check your internet connection, then try again.": "Okuma dosyalarının indirilmesi tamamlanmadı. İnternet bağlantınızı kontrol edip yeniden deneyin.",
+   "A file here is not complete: the download or the copy stopped before the end. Download it or copy it again, then add the new file.": "Buradaki bir dosya eksik: indirme veya kopyalama bitmeden durmuş. Yeniden indirin veya kopyalayın, sonra yeni dosyayı ekleyin.",
+   "A file here is empty. Download it or copy it again, then add the new file.": "Buradaki bir dosya boş. Yeniden indirin veya kopyalayın, sonra yeni dosyayı ekleyin.",
+   "A file here is not a PDF, although its name ends in .pdf. Open it in the program it came from and save it as PDF.": "Buradaki bir dosya, adı .pdf ile bitse de PDF değil. Geldiği programda açın ve PDF olarak kaydedin.",
+   "Tell us about this problem": "Bu sorunu bize bildirin"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

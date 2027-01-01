@@ -1595,7 +1595,11 @@
    "Open Unlock PDF": "Buka alat Buka kunci PDF",
    "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.": "File ini lebih besar dari 2 GB, batas maksimum yang bisa dibuka browser. Simpan menjadi bagian yang lebih kecil, lalu tambahkan bagian-bagiannya.",
    "Your internet connection is slow: the reading files are still downloading. Keep this page open.": "Koneksi internet Anda lambat: file pembaca masih diunduh. Biarkan halaman ini tetap terbuka.",
-   "The reading files did not finish downloading. Check your internet connection, then try again.": "File pembaca belum selesai diunduh. Periksa koneksi internet Anda, lalu coba lagi."
+   "The reading files did not finish downloading. Check your internet connection, then try again.": "File pembaca belum selesai diunduh. Periksa koneksi internet Anda, lalu coba lagi.",
+   "A file here is not complete: the download or the copy stopped before the end. Download it or copy it again, then add the new file.": "Satu file di sini tidak lengkap: unduhan atau penyalinan berhenti sebelum selesai. Unduh atau salin lagi, lalu tambahkan file yang baru.",
+   "A file here is empty. Download it or copy it again, then add the new file.": "Satu file di sini kosong. Unduh atau salin lagi, lalu tambahkan file yang baru.",
+   "A file here is not a PDF, although its name ends in .pdf. Open it in the program it came from and save it as PDF.": "Satu file di sini bukan PDF, walaupun namanya berakhiran .pdf. Buka di program asalnya dan simpan sebagai PDF.",
+   "Tell us about this problem": "Beri tahu kami tentang masalah ini"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

@@ -22,6 +22,9 @@ const TOOLS = 'Tools';
 const COUNTRIES = 'Countries';
 const REPEAT = 'Repeat visitors';
 const P2W = 'PDF to Word';
+const PROBLEMS = 'Problems';
+// What a visitor saw go wrong, as the site notes it: never a finished job, whatever words it has in it.
+const WENT_WRONG = /^(?:[a-z0-9]+-)?(?:error|blocked|said|js|engine-slow|lastrun|file-(?:damaged|cut|empty|notpdf|too-big|over-2gb|unreadable|locked|engine|heic|picture|other))(?:-|$)/;
 // Countries worth reaching (big English and Arabic audiences): the Countries tab lists those with no visitors yet.
 const KEY_COUNTRIES = ['United States', 'United Kingdom', 'Canada', 'Australia', 'India', 'Pakistan', 'Philippines', 'Nigeria',
   'South Africa', 'Kenya', 'Malaysia', 'Singapore', 'Ireland', 'New Zealand', 'Germany', 'France', 'Brazil', 'Indonesia',
@@ -32,7 +35,7 @@ const COL = { email: 5, name: 4, message: 3, lang: 7, reply: 9, repliedAt: 10, n
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Feedback')
     .addItem('Send replies', 'sendReplies')
-    .addItem('Refresh reports (Tools, Countries, Repeat visitors, PDF to Word)', 'refreshReports')
+    .addItem('Refresh reports (Tools, Countries, Repeat visitors, PDF to Word, Problems)', 'refreshReports')
     .addSeparator()
     .addItem('Set up sheets', 'setup')
     .addToUi();
@@ -77,7 +80,7 @@ function topTools() {
     const seconds = Number(r[5]) || 0;
     const did = String(r[6] || '').split(/\s+/).some((t) => {
       const key = t.split(':').pop();
-      return key && !/^sample/.test(key) && finished.test(key);
+      return key && !/^sample/.test(key) && finished.test(key) && !WENT_WRONG.test(key);
     });
     if (!did && seconds < 40) continue;
     (users[page] = users[page] || {})[String(r[1])] = 1;
@@ -326,7 +329,7 @@ function refreshReports() {
     if (!page || page === 'home' || page.indexOf('/') >= 0) continue;
     const did = String(r[6] || '').split(/\s+/).some((t) => {
       const key = t.split(':').pop();
-      return key && !/^sample/.test(key) && finished.test(key);
+      return key && !/^sample/.test(key) && finished.test(key) && !WENT_WRONG.test(key);
     });
     const t = v.tools[page] || (v.tools[page] = { views: 0, used: false, recent: false });
     t.views++;
@@ -408,6 +411,59 @@ function refreshReports() {
   ]);
 
   pdfToWordReport(ss, rows, stamp, fmt);
+  problemsReport(ss, rows, stamp, fmt);
+}
+
+/** "Problems": every visit of the last 30 days, in any tool, where something went wrong, in plain words, newest first. */
+function problemsReport(ss, rows, stamp, fmt) {
+  const since = Date.now() - 30 * 86400000;
+  const kinds = {}; const tools = {}; const list = [];
+  for (const r of rows) {
+    if (!(r[0] instanceof Date) || r[0].getTime() < since || /^test/.test(String(r[1]))) continue;
+    const keys = String(r[6] || '').split(/\s+/).map((t) => t.split(':').pop()).filter(Boolean);
+    const details = String(r[13] || '');
+    const what = plainProblems(keys, details);
+    if (!what.length) continue;
+    const tool = String(r[3] || '').replace(/^[a-z]{2}\//, '');
+    const ok = keys.some((k) => !WENT_WRONG.test(k) && /(^|-)(done|download|save-folder)$/.test(k));
+    what.forEach((w) => { const k = w.replace(/ \(.*/, ''); (kinds[k] = kinds[k] || {})[r[1]] = 1; });
+    (tools[tool] = tools[tool] || {})[r[1]] = 1;
+    list.push([r[0], tool, what.join(' + '), ok ? 'yes' : 'NO', String(r[10] || ''), r[8] === 'yes' ? 'phone' : 'computer', Number(r[5]) || 0, String(r[1] || ''), details.slice(0, 400)]);
+  }
+  list.sort((a, b) => b[0] - a[0]);
+  list.forEach((x) => { x[0] = fmt(x[0]); });
+  const people = (o) => Object.keys(o).map((k) => [k, Object.keys(o[k]).length]).sort((a, b) => b[1] - a[1]);
+  writeTab(ss, PROBLEMS, stamp, [
+    ['Each visit with a problem, last 30 days', ['When', 'Tool', 'What happened', 'Got a result in the end', 'Country', 'Device', 'Seconds on page', 'Visitor', 'Details'], list.slice(0, 300), 'NO = this person left without a result: look at these first.'],
+    ['What went wrong', ['Problem', 'People'], people(kinds), ''],
+    ['By tool', ['Tool', 'People'], people(tools), ''],
+  ]);
+}
+
+/** The problems of one visit in plain words. */
+function plainProblems(keys, details) {
+  const FILES = { damaged: 'File is damaged', cut: 'File is not complete (download stopped)', empty: 'File is empty', notpdf: 'File is not really a PDF',
+    'too-big': 'File too big for the browser', 'over-2gb': 'File over 2 GB', unreadable: 'Browser could not read the file', locked: 'File has a password',
+    engine: 'PDF engine did not load', heic: 'iPhone HEIC photo', picture: 'Not a real picture', other: 'File did not open' };
+  const out = []; const add = (t) => { if (out.indexOf(t) < 0) out.push(t); };
+  const failed = keys.some((k) => /(^|-)error-/.test(k));
+  for (const k of keys) {
+    let m;
+    if ((m = k.match(/(?:^|-)error-(.+)$/)) && !/^(js|said)-/.test(k)) add('Error (' + (/alloc|memory/.test(m[1]) ? 'browser ran out of memory' : m[1].replace(/-/g, ' ')) + ')');
+    else if ((m = k.match(/^js-([a-z0-9]+)-(.+)$/))) add('Fault in the page itself (' + m[1] + ': ' + m[2].replace(/-/g, ' ') + ')');
+    else if ((m = k.match(/^said-(.+)$/))) { if (!failed) add('Saw a message (' + m[1].replace(/-/g, ' ') + ')'); }
+    else if ((m = k.match(/(?:^|-)(?:file|blocked)-(.+)$/)) && FILES[m[1]]) add(FILES[m[1]]);
+    else if (/(^|-)blocked-options$/.test(k)) add('Options not complete');
+    else if (/engine-slow$/.test(k)) add('Slow internet: reading files still downloading');
+    else if (/lastrun-crashed$/.test(k)) add('The run before this one: the browser closed the page');
+    else if (/^rate-down$/.test(k)) add('Pressed No');
+  }
+  const wait = details.match(/(?:^|\s)waiting=(\d+)%-after-(\d+)s/);
+  if (wait) add('Left while waiting (at ' + wait[1] + '% after ' + wait[2] + ' s)');
+  const reading = details.match(/(?:^|\s)reading-after-(\d+)s/);
+  if (reading) add('Left while the files were being read (after ' + reading[1] + ' s)');
+  if (/(^|\s)added-not-run(\s|$)/.test(details)) add('Added files but never pressed the button');
+  return out;
 }
 
 /**

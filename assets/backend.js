@@ -66,14 +66,29 @@
   }, { capture: true });
   // Tools note milestones too (e.g. 'list:sample-export'), shown with the buttons in the sheet.
   window.FMlog = (key) => {
-    if (actions.length < 60) actions.push(page + ':' + key);
+    // Problems are noted even after many clicks.
+    if (actions.length < (/(^|-)(error|file|blocked|said|js)-/.test(key) ? 80 : 60)) actions.push(page + ':' + key);
     // A tool just finished on the visitor's own files: ask one quick question.
     // Kit tools log '<tool>-download', '<tool>-save-folder'; others 'download', 'own-rename', 'invoice-pdf', 'excel'…
     // Runs on the example files ('sample-…') do not count.
-    if (!/^sample/.test(key) && /(^|-)(download|save-folder|excel|xlsx|invoice-pdf|own-(rename|export|split))$/.test(key)) {
+    if (!/^(sample|said-|js-)/.test(key) && /(^|-)(download|save-folder|excel|xlsx|invoice-pdf|own-(rename|export|split))$/.test(key)) {
       setTimeout(() => { if (!actions.slice(-4).some((a) => /:sample-/.test(a))) rateCard(); }, 1500);
     }
   };
+
+  // Something broke in the page's own code (the visitor sees a button that does nothing): the fixed words of the
+  // browser's message, three kinds at most. Errors of other people's scripts and extensions are not noted.
+  const broke = new Set();
+  const noteBreak = (msg, where) => {
+    if (!/\/assets\//.test(where || '') || !where.includes(location.host)) return;
+    const file = (/assets\/([\w-]+)\.js/.exec(where) || [])[1] || 'page';
+    const key = ('js-' + file + '-' + String(msg || '').replace(/^Uncaught /, '').replace(/["'“].*?["'”]/g, '')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '').slice(0, 70);
+    if (broke.has(key) || broke.size > 2) return;
+    broke.add(key);
+    window.FMlog(key);
+  };
+  addEventListener('error', (e) => { if (e.message) noteBreak(e.message, e.filename); });
+  addEventListener('unhandledrejection', (e) => { const r = e.reason; if (r && r.name !== 'AbortError') noteBreak(r.message || r, r.stack || ''); });
 
   // What kind of document a tool worked on and how the run went ("typed arabic tables=2 took=4s"): counts only,
   // so a problem can be understood without asking the visitor. Kept for the last three runs on the page.

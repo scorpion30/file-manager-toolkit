@@ -1593,3 +1593,7 @@
 1592|Ce fichier dépasse 2 Go, le maximum qu'un navigateur peut ouvrir. Enregistrez-le en parties plus petites, puis ajoutez-les.
 1593|Votre connexion internet est lente : les fichiers de lecture sont encore en cours de téléchargement. Gardez cette page ouverte.
 1594|Le téléchargement des fichiers de lecture ne s'est pas terminé. Vérifiez votre connexion internet, puis réessayez.
+1595|Un fichier ici n'est pas complet : le téléchargement ou la copie s'est arrêté avant la fin. Téléchargez-le ou copiez-le à nouveau, puis ajoutez le nouveau fichier.
+1596|Un fichier ici est vide. Téléchargez-le ou copiez-le à nouveau, puis ajoutez le nouveau fichier.
+1597|Un fichier ici n'est pas un PDF, même si son nom se termine par .pdf. Ouvrez-le dans le programme d'origine et enregistrez-le en PDF.
+1598|Signalez-nous ce problème

@@ -1593,3 +1593,7 @@
 1592|Bu dosya 2 GB'tan büyük; bir tarayıcı en fazla bu boyutu açabilir. Daha küçük parçalar halinde kaydedin, sonra parçaları ekleyin.
 1593|İnternet bağlantınız yavaş: okuma dosyaları hâlâ indiriliyor. Bu sayfayı açık tutun.
 1594|Okuma dosyalarının indirilmesi tamamlanmadı. İnternet bağlantınızı kontrol edip yeniden deneyin.
+1595|Buradaki bir dosya eksik: indirme veya kopyalama bitmeden durmuş. Yeniden indirin veya kopyalayın, sonra yeni dosyayı ekleyin.
+1596|Buradaki bir dosya boş. Yeniden indirin veya kopyalayın, sonra yeni dosyayı ekleyin.
+1597|Buradaki bir dosya, adı .pdf ile bitse de PDF değil. Geldiği programda açın ve PDF olarak kaydedin.
+1598|Bu sorunu bize bildirin

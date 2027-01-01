@@ -144,6 +144,9 @@
   const PROBLEMS = {
     locked: 'A file here needs a password to open. If you know the password, remove it with Unlock PDF, then add the new file here.',
     damaged: 'A file here cannot be opened: it is damaged, or it is not really a PDF. Download it again, or open it in a PDF reader and save a new copy.',
+    cut: 'A file here is not complete: the download or the copy stopped before the end. Download it or copy it again, then add the new file.',
+    empty: 'A file here is empty. Download it or copy it again, then add the new file.',
+    notpdf: 'A file here is not a PDF, although its name ends in .pdf. Open it in the program it came from and save it as PDF.',
     'too-big': 'This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.',
     'over-2gb': FM.OVER_2GB,
     engine: 'The PDF reader did not load. Check your internet connection, then reload the page.',
@@ -209,26 +212,53 @@
       if (els.opts) for (const x of els.opts.querySelectorAll('input, select')) { const k = x.name || x.id; if (!k || x.type === 'text' || x.type === 'password') continue; v[k] = (v[k] || '') + (x.type === 'radio' || x.type === 'checkbox' ? (x.checked ? x.value + ',' : '') : x.value); }
       return v;
     };
+    // How many files and how big, in round numbers: a failed run often depends on it.
+    const sizeWord = (n) => (n < 1e6 ? 'under1mb' : n < 1e9 ? `${Number((n / 1e6).toPrecision(1))}mb` : `${(n / 1e9).toFixed(1)}gb`);
+    const filesNow = () => `files=${items.length} total=${sizeWord(items.reduce((s, it) => s + it.file.size, 0))} biggest=${sizeWord(Math.max(0, ...items.map((it) => it.file.size)))}${items.some((it) => it.error) ? ` notopened=${items.filter((it) => it.error).length}` : ''}`;
     window.FMstate = () => {
-      if (!story.runs) return '';
+      if (!story.runs) return items.length ? `${loading ? `reading-after-${Math.round((Date.now() - story.added) / 1000)}s` : 'added-not-run'} ${filesNow()}` : '';
       const d = [busy ? `waiting=${story.pct}%-after-${Math.round((Date.now() - story.from) / 1000)}s` : story.state];
       if (story.kind && (busy || story.state === 'failed')) d.push(story.kind);
+      if (busy || story.state === 'failed') d.push(filesNow());
       if (story.again) d.push(`same-file-again=${story.again}`);
       if (story.changed.size) d.push(`changed=${[...story.changed].join('+')}`);
       d.push(`device=${FM.isPhone() ? 'phone' : 'computer'}/${navigator.hardwareConcurrency || '?'}cores${navigator.deviceMemory ? '/' + navigator.deviceMemory + 'gb' : ''}`);
       return d.join(' ');
     };
 
+    // A run that never ended: a page that the browser closes for lack of memory cannot tell us. So a run leaves a mark
+    // in this browser while it works, and the next page that opens says how far it got and whether the visitor left
+    // ("left") or the page died ("crashed"). A mark that still moves belongs to another open tab.
+    const RUN = 'fm-run';
+    const running = (() => {
+      let last = 0;
+      const save = (left) => { try { localStorage.setItem(RUN, JSON.stringify({ tool: o.key, pct: story.pct, s: Math.round((Date.now() - story.from) / 1000), files: filesNow(), t: Date.now(), left })); } catch { /* storage blocked */ } };
+      addEventListener('pagehide', () => { if (busy) save(1); });
+      addEventListener('load', () => setTimeout(() => {
+        try {
+          const r = JSON.parse(localStorage.getItem(RUN) || 'null');
+          if (!r || busy || (!r.left && Date.now() - r.t < 120000)) return;
+          localStorage.removeItem(RUN);
+          const how = r.left ? 'left' : 'crashed';
+          log('lastrun-' + how);
+          if (window.FMsignal) window.FMsignal(`lastrun=${r.tool}-${how}-at-${r.pct}%-after-${r.s}s lastrun-${r.files}`);
+        } catch { /* storage blocked */ }
+      }, 0));
+      return {
+        beat(now) { if (now || Date.now() - last > 5000) { last = Date.now(); save(0); } },
+        end() { try { localStorage.removeItem(RUN); } catch { /* storage blocked */ } },
+      };
+    })();
+
     // ----- loading files -----
     async function loadItem(it) {
       if (o.accept === 'pdf') {
         let doc = null; let page = null;
         try {
-          let m; let bytes;
+          let m;
           try { m = await FM.mupdf(); } catch (e) { it.why = 'engine'; throw e; }
           if (it.file.size > FM.MAX_FILE) { it.why = 'over-2gb'; throw new Error(FM.OVER_2GB); }
-          try { bytes = new Uint8Array(await it.file.arrayBuffer()); } catch (e) { it.why = 'unreadable'; throw e; }
-          try { doc = m.Document.openDocument(bytes, 'application/pdf'); } catch (e) { throw FM.openError(e); }
+          try { doc = await FM.openDoc(m, it.file); } catch (e) { if (e.read) { it.why = 'unreadable'; throw e; } throw FM.openError(e); }
           if (!doc.asPDF()) throw new Error('Not a valid PDF file'); // a web page or picture saved as .pdf opens, but no tool can use it
           if (doc.needsPassword()) {
             it.locked = true;
@@ -248,7 +278,7 @@
         } catch (e) {
           // Each reason has its own advice (PROBLEMS). What the engine says about a broken page means nothing to a visitor.
           const err = it.why ? e : FM.openError(e);
-          it.why = it.why || (/too big/.test(err.message) ? 'too-big' : 'damaged');
+          it.why = it.why || (/too big/.test(err.message) ? 'too-big' : await FM.whyDamaged(it.file));
           it.error = it.why === 'engine' || it.why === 'unreadable' || it.why === 'over-2gb' ? PROBLEMS[it.why] : err.message;
         } finally {
           // Closed at once: every file left open here took its whole size from the engine's 2 GB.
@@ -362,7 +392,7 @@
         let doc = null; let page = null; let pix = null;
         try {
           const m = await FM.mupdf();
-          doc = m.Document.openDocument(new Uint8Array(await it.file.arrayBuffer()), 'application/pdf');
+          doc = await FM.openDoc(m, it.file);
           page = doc.loadPage(0);
           const s = 300 / Math.max(it.size0[0], it.size0[1]);
           pix = page.toPixmap(m.Matrix.scale(s, s), m.ColorSpace.DeviceRGB, false, true);
@@ -378,10 +408,11 @@
       if (!fresh.length) { toast(o.accept === 'pdf' ? 'No PDF files there.' : 'No images there.'); return; }
       if (!o.multiple) { items.forEach(drop); items = []; fresh.length = 1; }
       items.push(...fresh);
+      runError = '';
       showWork();
       render();
       // The button waits until every file is read: before, a click during reading ran only the files read so far.
-      loading++;
+      loading++; story.added = Date.now();
       setLoading();
       try {
         for (const [k, it] of fresh.entries()) {
@@ -399,11 +430,14 @@
     let loading = 0;
     // Under the files: why a file did not open and what to do about it.
     let noteBox = null; let noteHtml = '';
+    let runError = ''; // the last run failed: what it said stays on the page, with a button to tell us
     function showProblems() {
       const bad = items.filter((it) => it.error && PROBLEMS[it.why]);
       const kinds = [...new Set(bad.map((it) => it.why))];
       const html = kinds.map((w) => `<p>${esc(PROBLEMS[w])}</p>${w === 'locked' ? '<a class="btn" href="unlock.html"><span>Open Unlock PDF</span></a>' : ''}`).join('')
-        + (kinds.length && items.some((it) => !it.error) ? '<p>Files with a problem will be left out.</p>' : '');
+        + (kinds.length && items.some((it) => !it.error) ? '<p>Files with a problem will be left out.</p>' : '')
+        + (runError ? `<p>${esc(runError)}</p>` : '')
+        + (runError || kinds.some((w) => w !== 'locked') ? '<button type="button" class="btn" data-feedback="problem"><span>Tell us about this problem</span></button>' : '');
       if (html === noteHtml) return;
       noteHtml = html;
       if (!noteBox) { noteBox = document.createElement('div'); noteBox.className = 'kit-problem'; noteBox.setAttribute('role', 'status'); els.list.after(noteBox); }
@@ -573,6 +607,7 @@
       progress(done, total, text) {
         story.pct = Math.round((100 * done) / Math.max(1, total));
         $('kitBar').style.width = story.pct + '%';
+        running.beat();
         if (text != null) $('kitBusyText').textContent = text;
       },
       yield: yieldUI,
@@ -597,6 +632,7 @@
         const v = o.validate(good);
         if (v !== true) { toast(v); log('blocked-options'); return; }
       }
+      runError = ''; showProblems();
       setBusy(true, o.busyTitle || 'Working…');
       log('run');
       const files = good.map((x) => x.file.name + x.file.size).join('|'); const opts = optionsNow();
@@ -605,13 +641,14 @@
         for (const k of Object.keys(opts)) if (opts[k] !== story.opts[k]) story.changed.add(k);
       }
       Object.assign(story, { runs: story.runs + 1, files, opts, pct: 0, kind: '',  from: Date.now() });
-      told = false;
+      told = false; running.beat(true);
       const t0 = performance.now();
       try {
         const res = await o.run(good, ui);
         outputs = res.map((x) => ({ ...x, blob: x.blob || new Blob([x.bytes], { type: x.type || 'application/octet-stream' }) }));
         outputs.forEach((x) => { delete x.bytes; });
         if (!outputs.length) throw new Error(o.emptyMessage || 'Nothing was made. Check the options.');
+        running.end();
         showDone(good, performance.now() - t0);
         story.state = 'ready-not-downloaded';
         log('done');
@@ -619,7 +656,11 @@
         console.error(e);
         story.state = 'failed';
         setBusy(false);
-        toast((e && e.message) || String(e), 'error');
+        runError = (e && e.message) || String(e);
+        if (/alloc|out of memory/i.test(runError)) runError = PROBLEMS['too-big']; // "realloc (827430261 bytes) failed" helps nobody
+        running.end();
+        toast(runError, 'error');
+        showProblems();
         // Shows in the usage sheet as e.g. "pdf2word-error-password-protected", so failed runs can be counted.
         log('error-' + String((e && (e.log || e.message)) || e || 'unknown').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40));
       }

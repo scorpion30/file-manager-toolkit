@@ -38,8 +38,11 @@
       const n = src.countPages();
       const start = out.countPages();
       const map = out.newGraftMap();
+      // A big file is moved out of the engine's memory as its pages arrive, not only at its end.
+      const each = big ? Math.max(1, Math.floor((150e6 * n) / Math.max(1, it.file.size))) : 0;
       for (let p = 0; p < n; p++) {
         map.graftPage(-1, src, p);
+        if (big && p % each === each - 1) { await big.take(); ui.progress((k + (p + 1) / n) * 0.9, items.length); await ui.yield(); }
         if (p % 25 === 24) await ui.yield();
       }
       let inner = [];

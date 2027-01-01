@@ -1593,3 +1593,7 @@
 1592|Este archivo pesa más de 2 GB, lo máximo que puede abrir un navegador. Guárdalo en partes más pequeñas y añade las partes.
 1593|Tu conexión a internet es lenta: los archivos de lectura aún se están descargando. Mantén esta página abierta.
 1594|Los archivos de lectura no terminaron de descargarse. Comprueba tu conexión a internet e inténtalo de nuevo.
+1595|Un archivo de aquí no está completo: la descarga o la copia se detuvo antes del final. Descárgalo o cópialo de nuevo y añade el archivo nuevo.
+1596|Un archivo de aquí está vacío. Descárgalo o cópialo de nuevo y añade el archivo nuevo.
+1597|Un archivo de aquí no es un PDF, aunque su nombre termine en .pdf. Ábrelo en el programa de origen y guárdalo como PDF.
+1598|Cuéntanos este problema

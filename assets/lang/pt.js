@@ -1595,7 +1595,11 @@
    "Open Unlock PDF": "Abrir Desbloquear PDF",
    "This file is bigger than 2 GB, the most a browser can open. Save it as smaller parts, then add the parts.": "Este arquivo tem mais de 2 GB, o máximo que um navegador consegue abrir. Salve-o em partes menores e adicione as partes.",
    "Your internet connection is slow: the reading files are still downloading. Keep this page open.": "Sua conexão com a internet está lenta: os arquivos de leitura ainda estão sendo baixados. Mantenha esta página aberta.",
-   "The reading files did not finish downloading. Check your internet connection, then try again.": "Os arquivos de leitura não terminaram de baixar. Verifique sua conexão com a internet e tente novamente."
+   "The reading files did not finish downloading. Check your internet connection, then try again.": "Os arquivos de leitura não terminaram de baixar. Verifique sua conexão com a internet e tente novamente.",
+   "A file here is not complete: the download or the copy stopped before the end. Download it or copy it again, then add the new file.": "Um arquivo aqui não está completo: o download ou a cópia parou antes do fim. Baixe-o ou copie-o novamente e adicione o novo arquivo.",
+   "A file here is empty. Download it or copy it again, then add the new file.": "Um arquivo aqui está vazio. Baixe-o ou copie-o novamente e adicione o novo arquivo.",
+   "A file here is not a PDF, although its name ends in .pdf. Open it in the program it came from and save it as PDF.": "Um arquivo aqui não é um PDF, embora o nome termine em .pdf. Abra-o no programa de origem e salve-o como PDF.",
+   "Tell us about this problem": "Conte-nos sobre este problema"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 arquivos prontos"],
