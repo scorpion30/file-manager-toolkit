@@ -792,6 +792,13 @@ const assetsOf = (file, lang) => (lang === 'en' ? '' : '../') + up(file) + 'asse
 
 const ADSENSE = 'ca-pub-3538487117000150';
 
+// New Year 2027 greeting (assets/fmt-new-year.js): the file is asked for only from 1 to 7 January 2027 on the visitor's
+// own date, or with ?newyear=1, and after the page is read. To remove it: delete this, its line in seoBlock and the file.
+const NEW_YEAR = (assets) => '<script>(function(){try{var d=new Date();'
+  + 'if(!(d.getFullYear()==2027&&d.getMonth()==0&&d.getDate()<8)&&!/[?&]newyear=1(&|$)/.test(location.search))return;'
+  + '["click","keydown","change","drop"].forEach(function(n){addEventListener(n,function(){window.FMused=1},true)});addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");'
+  + `s.src="${assets}fmt-new-year.js";document.head.appendChild(s)})}catch(e){}})()</script>`;
+
 function seoBlock(page, lang, desc, jsonLd) {
   const p = page[lang];
   const assets = assetsOf(page.file, lang);
@@ -828,6 +835,7 @@ function seoBlock(page, lang, desc, jsonLd) {
     `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>`,
     `<script src="${assets}analytics.js" defer></script>`,
     `<script src="${assets}backend.js" defer></script>`,
+    NEW_YEAR(assets),
     ...(jsonLd || []).map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`),
   ];
   return `<!-- seo:start -->\n  ${lines.join('\n  ')}\n  <!-- seo:end -->`;
