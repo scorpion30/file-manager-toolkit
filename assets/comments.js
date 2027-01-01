@@ -81,7 +81,7 @@
         else f.comments.push(c);
       }
     } catch (e) {
-      f.error = e.message;
+      f.error = FM.noteProblem(e.message);
       f.comments = [];
     }
   }

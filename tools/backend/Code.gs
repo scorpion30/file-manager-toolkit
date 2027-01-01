@@ -127,7 +127,7 @@ function doPost(e) {
       const place = [clip(data.country, 60), clip(data.city, 60), clip(data.tz, 40)].map(safe);
       const details = safe(clip(data.details, 900));
       const wrong = (b, d) => plainProblems(String(b).split(/\s+/).map((t) => t.split(':').pop()).filter(Boolean), String(d)).length > 0;
-      problem = !/^test/.test(String(data.visitor)) && wrong(buttons, details);
+      problem = wrong(buttons, details);
       if (us.getRange(1, 14).getValue() === '') {
         us.getRange(1, 1, 1, USAGE_HEADERS.length).setValues([USAGE_HEADERS]).setFontWeight('bold');
       }
@@ -516,7 +516,8 @@ function problemsReport(ss, rows, stamp, fmt) {
 function advice(what, keys, details) {
   const t = what.join(' | '); const out = [];
   const say = (re, text) => { if (re.test(t)) out.push(text); };
-  say(/Fault in the page/, 'عطل في كود الموقع نفسه: لازم يتصلح. اسم الملف والرسالة مكتوبين جنبه.');
+  say(/\(load: not loaded/, 'ملف من ملفات الموقع أو محرك خارجي منزلش عنده: النت وقع أو في مانع.');
+  say(/Fault in the page itself \((?!load: not loaded)/, 'عطل في كود الموقع نفسه: لازم يتصلح. اسم الملف والرسالة مكتوبين جنبه.');
   say(/memory|too big/i, 'الملفات أكبر من ذاكرة المتصفح. شوف الحجم في Files.');
   say(/over 2 GB/, 'ملف واحد أكبر من 2 جيجا، وده أقصى حد. الحل إنه يقسمه.');
   say(/is damaged/, 'الملف تالف ومش بيتفتح. لو اتكرر مع ناس كتير يبقى العيب من الموقع.');

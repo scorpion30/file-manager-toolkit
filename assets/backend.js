@@ -94,6 +94,11 @@
     window.FMlog(key);
   };
   addEventListener('error', (e) => { if (e.message) noteBreak(e.message, e.filename); });
+  // A script of the page or an engine (PDF, Excel, OCR) that did not load: blocked, or the internet dropped.
+  addEventListener('error', (e) => {
+    const src = (e.target && e.target.tagName === 'SCRIPT' && e.target.src) || '';
+    if (src && (src.includes(location.host + '/') || /jsdelivr|unpkg|cdnjs/.test(src))) noteBreak('not loaded ' + src.split('?')[0].split('/').pop(), location.host + '/assets/load.js');
+  }, true);
   addEventListener('unhandledrejection', (e) => { const r = e.reason; if (r && r.name !== 'AbortError') noteBreak(r.message || r, r.stack || ''); });
 
   // What kind of document a tool worked on and how the run went ("typed arabic tables=2 took=4s"): counts only,

@@ -53,6 +53,7 @@
   }
 
   function toast(msg, kind = '') {
+    FM.noteToast(msg, kind);
     const el = document.createElement('div');
     el.className = 'toast ' + kind;
     el.textContent = msg;
@@ -568,14 +569,14 @@
     // or changing only upper/lower case) go through a temporary name first.
     for (const [i, f] of viaTemp.entries()) {
       const tmp = `~fm-${stamp}-${i}${f.ext}`;
-      try { await moveTo(f, tmp); temps.set(f.id, tmp); } catch (e) { failed.push([f, e.message]); }
+      try { await moveTo(f, tmp); temps.set(f.id, tmp); } catch (e) { failed.push([f, FM.noteProblem(e.message)]); }
     }
     for (const f of direct) {
       try {
         await moveTo(f, newFullName(f));
         done.push({ id: f.id, prevBase: f.base });
         f.base = f.newBase;
-      } catch (e) { failed.push([f, e.message]); }
+      } catch (e) { failed.push([f, FM.noteProblem(e.message)]); }
     }
     for (const f of viaTemp) {
       if (!temps.has(f.id)) continue;
@@ -584,7 +585,7 @@
         done.push({ id: f.id, prevBase: f.base });
         f.base = f.newBase;
       } catch (e) {
-        failed.push([f, e.message]);
+        failed.push([f, FM.noteProblem(e.message)]);
         try { await moveTo(f, fullName(f)); } catch { /* left on its temporary name */ }
       }
     }
@@ -655,7 +656,7 @@
     const removed = new Set();
     const failed = [];
     for (const f of list) {
-      try { await f.dirHandle.removeEntry(f.handle.name); removed.add(f.id); } catch (e) { failed.push(fullName(f) + ': ' + e.message); }
+      try { await f.dirHandle.removeEntry(f.handle.name); removed.add(f.id); } catch (e) { { FM.noteProblem('Could not delete a file'); failed.push(fullName(f) + ': ' + e.message); }; }
     }
     state.files = state.files.filter((f) => !removed.has(f.id));
     state.undo = null;

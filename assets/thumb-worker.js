@@ -7,7 +7,7 @@ self.onmessage = async (e) => {
     if (!engine) engine = import(lib);
     const m = await engine;
     // A big file is read piece by piece (see fileStream in common.js), not put whole in this worker's memory.
-    const rd = file.size > 200e6 ? new FileReaderSync() : null;
+    const rd = file.size > 700e6 ? new FileReaderSync() : null;
     const from = rd ? new m.Stream({
       fileSize: () => file.size, close() {},
       read(mem, addr, n, pos) { const b = new Uint8Array(rd.readAsArrayBuffer(file.slice(pos, pos + n))); mem.set(b, addr); return b.length; },

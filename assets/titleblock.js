@@ -209,7 +209,7 @@
       try {
         Object.assign(row, await PdfRead.readAreas(await FM.fileOf(f), rects, opts));
       } catch (e) {
-        row.error = e.message;
+        row.error = FM.noteProblem(e.message);
         log(`${f.name}: ${e.message}`, 'bad');
       }
       state.rows.push(row);
@@ -405,15 +405,15 @@
     };
     // Names already used by another file in the batch go through a temporary name first.
     for (const [i, it] of viaTemp.entries()) {
-      try { await moveTo(it.f, `~fm-${stamp}-${i}${it.f.ext}`); it.temp = true; } catch (e) { failed.push([it.f.name, e.message]); }
+      try { await moveTo(it.f, `~fm-${stamp}-${i}${it.f.ext}`); it.temp = true; } catch (e) { failed.push([it.f.name, FM.noteProblem(e.message)]); }
     }
     for (const it of direct) {
-      try { await moveTo(it.f, it.target + it.f.ext); finish(it); } catch (e) { failed.push([it.f.name, e.message]); }
+      try { await moveTo(it.f, it.target + it.f.ext); finish(it); } catch (e) { failed.push([it.f.name, FM.noteProblem(e.message)]); }
     }
     for (const it of viaTemp) {
       if (!it.temp) continue;
       try { await moveTo(it.f, it.target + it.f.ext); finish(it); } catch (e) {
-        failed.push([it.f.name, e.message]);
+        failed.push([it.f.name, FM.noteProblem(e.message)]);
         try { await moveTo(it.f, it.f.name); } catch { /* left on its temporary name */ }
       }
     }

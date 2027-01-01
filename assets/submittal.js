@@ -147,7 +147,7 @@
 
   $('sbSave').addEventListener('click', () => {
     if (!cur) return;
-    if (!cur.title.trim()) { $('sbTitle').focus(); FM.toast(T('Type what the submittal is first.')); return; }
+    if (!cur.title.trim()) { $('sbTitle').focus(); FM.toast(T('Type what the submittal is first.'), 'hint'); return; }
     const isNew = !S.list.includes(cur);
     if (isNew) S.list.push(cur);
     save(); drawList();
@@ -251,7 +251,7 @@
   ];
   const dateCell = (s) => (isFinite(toMs(s)) ? new Date(toMs(s)) : null);
   $('sbXlsx').addEventListener('click', async () => {
-    if (!S.list.length) { FM.toast(T('Add at least one submittal first.')); return; }
+    if (!S.list.length) { FM.toast(T('Add at least one submittal first.'), 'hint'); return; }
     const ExcelJS = await FM.excel();
     const wb = new ExcelJS.Workbook();
     wb.calcProperties.fullCalcOnLoad = true;
@@ -363,7 +363,7 @@
           if (map.title && score >= 3 && (!best || score > best.score)) best = { ws, r, map, score };
         }
       });
-      if (!best) { FM.toast(T('No submittal register found in that file. The first rows need headers like Title, Spec section, Status.')); return; }
+      if (!best) { FM.toast(T('No submittal register found in that file. The first rows need headers like Title, Spec section, Status.'), 'hint'); return; }
       const out = [];
       for (let i = best.r + 1; i <= best.ws.rowCount; i++) {
         const row = best.ws.getRow(i);
@@ -381,7 +381,7 @@
       }
       const dk = ['sub', 'ret', 'need', 'rel']; // all date columns together, so one 04/25/2026 settles the order for the file
       FM.readDates(dk.flatMap((k) => out.map((r) => r[k]))).forEach((v, i) => { out[i % out.length][dk[Math.floor(i / out.length)]] = v; });
-      if (!out.length) { FM.toast(T('That sheet has headers but no submittals under them.')); return; }
+      if (!out.length) { FM.toast(T('That sheet has headers but no submittals under them.'), 'hint'); return; }
       if (S.list.length && !confirm(`${T('Replace the')} ${S.list.length} ${T('lines here with the')} ${out.length} ${T('from the file?')}`)) return;
       const seq = {};
       for (const r of out) { const s = r.spec.trim(); if (!r.n) r.n = (seq[s] = (seq[s] || out.filter((x) => x.spec.trim() === s).reduce((mx, x) => Math.max(mx, x.n || 0), 0)) + 1); }

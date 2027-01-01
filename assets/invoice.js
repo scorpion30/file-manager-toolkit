@@ -161,6 +161,7 @@
     $('sLogo').value = '';
     if (!f) return;
     const img = new Image();
+    img.onerror = () => { if (window.FM) FM.toast('Could not read that photo.', 'error'); };
     img.onload = () => {
       const k = Math.min(1, 400 / Math.max(img.width, img.height));
       const cv = document.createElement('canvas');

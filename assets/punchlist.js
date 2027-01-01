@@ -61,7 +61,7 @@
   const blank = () => ({ id: Date.now() + Math.random(), n: 0, loc: '', trade: '', desc: '', fix: '', pri: 'Normal', found: today(), due: '', status: 'Open', fixed: '', ver: '', verDate: '', notes: '', photos: [] });
   let S = { proj: '', projNo: '', by: '', days: '7', list: [] };
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, list: Array.isArray(saved.list) ? saved.list : [] }; } catch { /* ignore */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { FM.toast(T('This browser is out of space for the list. Download the Excel now.')); } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { FM.toast(T('This browser is out of space for the list. Download the Excel now.'), 'hint'); } };
   let cur = null;
   let filter = 'all';
   let tradeF = '';
@@ -133,7 +133,7 @@
     if (!k || !cur) return;
     if (k === 'fixed') { cur.status = 'Ready to check'; if (!cur.fixed) cur.fixed = today(); }
     if (k === 'close') {
-      if (!cur.ver.trim()) { $('plVer').focus(); FM.toast(T('Type who checked the fix first. An item is closed only after a check.')); return; }
+      if (!cur.ver.trim()) { $('plVer').focus(); FM.toast(T('Type who checked the fix first. An item is closed only after a check.'), 'hint'); return; }
       cur.status = 'Closed'; if (!cur.verDate) cur.verDate = today(); if (!cur.fixed) cur.fixed = cur.verDate;
     }
     if (k === 'reopen') { cur.status = 'Open'; cur.verDate = ''; cur.fixed = ''; }
@@ -200,7 +200,7 @@
   // ---------------------------------------------------------------- save, new, delete
   $('plSave').addEventListener('click', () => {
     if (!cur) return;
-    if (!cur.desc.trim()) { $('plDesc').focus(); FM.toast(T('Type what is wrong first.')); return; }
+    if (!cur.desc.trim()) { $('plDesc').focus(); FM.toast(T('Type what is wrong first.'), 'hint'); return; }
     const isNew = !S.list.includes(cur);
     if (isNew) S.list.push(cur);
     save(); drawList();
@@ -314,7 +314,7 @@
     log('punch-pdf-trade');
   });
   $('plPrintAll').addEventListener('click', async () => {
-    if (!S.list.length) { FM.toast(T('Add at least one item first.')); return; }
+    if (!S.list.length) { FM.toast(T('Add at least one item first.'), 'hint'); return; }
     const list = [...S.list].sort((a, b) => a.loc.localeCompare(b.loc) || a.n - b.n);
     const c = { open: list.filter((r) => r.status !== 'Closed').length, late: list.filter(isLate).length, done: list.filter((r) => r.status === 'Closed').length };
     const html = `<section class="pp-page">${pageHead(T('Punch list'), `<b>${c.open}</b> ${esc(T('open'))} · <b>${c.late}</b> ${esc(T('overdue'))} · <b>${c.done}</b> ${esc(T('closed'))}<br>${esc(T('Printed'))} <span dir="ltr">${esc(nice(today()))}</span>`)}
@@ -328,7 +328,7 @@
     ['Status', 15], ['Date fixed', 13], ['Checked by', 16], ['Date checked', 13], ['Days open', 10], ['Flag', 18], ['Notes', 26], ['Photo', 22], ['Photos', 8]];
   const dateCell = (s) => (isFinite(toMs(s)) ? new Date(toMs(s)) : null);
   $('plXlsx').addEventListener('click', async () => {
-    if (!S.list.length) { FM.toast(T('Add at least one item first.')); return; }
+    if (!S.list.length) { FM.toast(T('Add at least one item first.'), 'hint'); return; }
     FM.toast(T('Making the Excel…'));
     const ExcelJS = await FM.excel();
     const wb = new ExcelJS.Workbook();
@@ -434,7 +434,7 @@
           if (map.desc && score >= 2 && (!best || score > best.score)) best = { ws, r, map, score };
         }
       });
-      if (!best) { FM.toast(T('No punch list found in that file. The first rows need headers like Location, Description, Trade, Status.')); return; }
+      if (!best) { FM.toast(T('No punch list found in that file. The first rows need headers like Location, Description, Trade, Status.'), 'hint'); return; }
       const out = [];
       for (let i = best.r + 1; i <= best.ws.rowCount; i++) {
         const row = best.ws.getRow(i);
@@ -451,7 +451,7 @@
       }
       const dk = ['found', 'due', 'fixed', 'verDate']; // all date columns together, so one 04/25/2026 settles the order for the file
       FM.readDates(dk.flatMap((k) => out.map((r) => r[k]))).forEach((v, i) => { out[i % out.length][dk[Math.floor(i / out.length)]] = v; });
-      if (!out.length) { FM.toast(T('That sheet has headers but no items under them.')); return; }
+      if (!out.length) { FM.toast(T('That sheet has headers but no items under them.'), 'hint'); return; }
       if (S.list.length && !confirm(`${T('Replace the')} ${S.list.length} ${T('items here with the')} ${out.length} ${T('from the file?')}`)) return;
       let n = out.reduce((m, r) => Math.max(m, r.n || 0), 0);
       for (const r of out) if (!r.n) r.n = ++n;

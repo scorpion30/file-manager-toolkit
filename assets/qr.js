@@ -55,7 +55,7 @@
       qr.make();
       last = { qr, n: qr.getModuleCount(), data };
     } catch {
-      last = null; draw(); note('Too much text for one QR code. Make it shorter.', true); return;
+      last = null; draw(); note(window.FM ? FM.noteProblem('Too much text for one QR code. Make it shorter.') : 'Too much text for one QR code. Make it shorter.', true); return;
     }
     draw();
     const fg = $('qFg').value, bg = $('qBg').value;
@@ -124,6 +124,7 @@
     const f = $('qLogo').files[0]; if (!f) return;
     const img = new Image();
     img.onload = () => { logo = img; $('qLogoDel').hidden = false; build(); };
+    img.onerror = () => { if (window.FM) FM.toast('Could not read that photo.', 'error'); };
     img.src = URL.createObjectURL(f);
   });
   $('qLogoDel').addEventListener('click', () => { logo = null; $('qLogo').value = ''; $('qLogoDel').hidden = true; build(); });
@@ -138,6 +139,6 @@
   });
 
   note('Loading…');
-  (window.FM ? FM.loadScript(LIB) : Promise.reject(new Error('no FM'))).then(build).catch(() => note('Could not load a required library. Check your internet connection.', true));
+  (window.FM ? FM.loadScript(LIB) : Promise.reject(new Error('no FM'))).then(build).catch(() => note(window.FM ? FM.noteProblem('Could not load a required library. Check your internet connection.') : 'Could not load a required library. Check your internet connection.', true));
   window.__qr = { payload, build, svg };
 })();

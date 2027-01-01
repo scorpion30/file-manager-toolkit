@@ -220,7 +220,7 @@
         } catch (e) {
           f.status = 'error';
           f.statusClass = 'bad';
-          state.results.push({ fileId: f.id, name: f.file.name, values: rects.map(() => ''), ocr: rects.map(() => false), error: e.message });
+          state.results.push({ fileId: f.id, name: f.file.name, values: rects.map(() => ''), ocr: rects.map(() => false), error: FM.noteProblem(e.message) });
           log(`(${n + 1}/${state.files.length}) ${f.file.name}: ${e.message}`, 'bad');
         }
         $('progress').value = n + 1;

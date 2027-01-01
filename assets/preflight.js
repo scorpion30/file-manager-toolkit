@@ -307,7 +307,7 @@
         r.pages = out.pages;
       } catch (e) {
         r.failed = true;
-        r.problems.push(`Could not open: ${e.message}`);
+        r.problems.push(`Could not open: ${FM.noteProblem(e.message)}`);
       }
       state.results.push(r);
       $('progress').value = i + 1;

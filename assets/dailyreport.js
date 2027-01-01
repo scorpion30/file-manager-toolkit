@@ -66,7 +66,7 @@
   const blank = () => ({ id: Date.now() + Math.random(), date: today(), sky: 'Clear sky', hi: '', lo: '', wHrs: '', wNote: '', crews: [crew()], work: '', delay: '', dHrs: '', deliv: '', visit: '', equip: '', safe: 'none', safeNote: '', notes: '', photos: [] });
   let S = { proj: '', projNo: '', by: '', unit: '°F', days: [] };
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) S = { ...S, ...saved, days: Array.isArray(saved.days) ? saved.days : [] }; } catch { /* ignore */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { FM.toast(T('This browser is out of space for the reports. Download the Excel now.')); } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { FM.toast(T('This browser is out of space for the reports. Download the Excel now.'), 'hint'); } };
   let cur = null;
 
   const workers = (d) => d.crews.reduce((s, c) => s + (c.same ? 0 : num(c.n)), 0);
@@ -244,8 +244,8 @@
     log('daily-copy');
   });
   $('drSave').addEventListener('click', () => {
-    if (!isFinite(toMs(cur.date))) { $('drDate').focus(); FM.toast(T('Pick the report date first.')); return; }
-    if (S.days.find((d) => d !== cur && d.date === cur.date)) { FM.toast(T('There is already a report for this date. Open it from the log below instead.')); return; }
+    if (!isFinite(toMs(cur.date))) { $('drDate').focus(); FM.toast(T('Pick the report date first.'), 'hint'); return; }
+    if (S.days.find((d) => d !== cur && d.date === cur.date)) { FM.toast(T('There is already a report for this date. Open it from the log below instead.'), 'hint'); return; }
     cur.crews = cur.crews.filter((c, i) => (c.same ? (c.task || '').trim() || num(c.h) : used(c)) || i === 0);
     const isNew = !S.days.includes(cur);
     if (isNew) S.days.push(cur);
@@ -333,7 +333,7 @@
     ['Work done', 48], ['Delays and problems', 30], ['Crew-hours lost', 10], ['Deliveries', 24], ['Visitors and inspections', 24], ['Equipment on site', 22], ['Safety', 13], ['Safety notes', 24], ['Notes', 26], ['Photos', 8]];
   const dateCell = (s) => (isFinite(toMs(s)) ? new Date(toMs(s)) : null);
   $('drXlsx').addEventListener('click', async () => {
-    if (!S.days.length) { FM.toast(T('Save at least one day first.')); return; }
+    if (!S.days.length) { FM.toast(T('Save at least one day first.'), 'hint'); return; }
     const ExcelJS = await FM.excel();
     const wb = new ExcelJS.Workbook();
     wb.calcProperties.fullCalcOnLoad = true;
@@ -423,7 +423,7 @@
       await wb.xlsx.load(await f.arrayBuffer());
       let logWs = null, mpWs = null;
       wb.eachSheet((ws) => { const m = headMap(ws); if (!logWs && H(m, 'Date') && H(m, 'Work done')) logWs = ws; else if (!mpWs && H(m, 'Date') && H(m, 'Company')) mpWs = ws; });
-      if (!logWs) { FM.toast(T('No daily log found in that file. Open an Excel log downloaded from this page.')); return; }
+      if (!logWs) { FM.toast(T('No daily log found in that file. Open an Excel log downloaded from this page.'), 'hint'); return; }
       const m = headMap(logWs);
       const g = (row, ...k) => { const c = H(m, ...k); return c ? cellText(row.getCell(c).value) : ''; };
       const out = new Map();
@@ -447,7 +447,7 @@
       }
       const days = [...out.values()];
       for (const d of days) if (!d.crews.length) d.crews.push(crew());
-      if (!days.length) { FM.toast(T('That sheet has headers but no days under them.')); return; }
+      if (!days.length) { FM.toast(T('That sheet has headers but no days under them.'), 'hint'); return; }
       if (S.days.length && !confirm(`${T('Replace the')} ${S.days.length} ${T('days here with the')} ${days.length} ${T('from the file?')}`)) return;
       await photoClear(); cache.clear();
       S.days = days; save(); drawList(); edit(blank());

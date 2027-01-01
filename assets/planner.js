@@ -1117,9 +1117,9 @@
   $('mpSaveFile').onclick = () => { FM.savePlanFile('fmt-money-planner', S, T('Money plan')); log('mp-savefile'); };
   $('mpOpenFile').onclick = async () => {
     let d;
-    try { d = await FM.openPlanFile('fmt-money-planner'); } catch { alert(T('This file is not a Money Planner file from this page.')); return; }
+    try { d = await FM.openPlanFile('fmt-money-planner'); } catch { alert(FM.noteProblem(T('This file is not a Money Planner file from this page.'))); return; }
     if (!d) return;
-    if (!(d && Array.isArray(d.items))) { alert(T('This file is not a Money Planner file from this page.')); return; }
+    if (!(d && Array.isArray(d.items))) { alert(FM.noteProblem(T('This file is not a Money Planner file from this page.'))); return; }
     snap(); S = norm(d); pending = null; path = []; save(); render(); log('mp-openfile');
   };
 

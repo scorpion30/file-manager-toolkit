@@ -212,7 +212,7 @@
         else await copyInto(f, dir, name);
         done.push([folderLabel(f.folder) + '/' + f.name, destBase.name + '/' + folderName + '/' + name]);
       } catch (e) {
-        failed.push([f.name, e.message]);
+        failed.push([f.name, FM.noteProblem(e.message)]);
       }
     }
 

@@ -226,6 +226,7 @@
           pickSheet(list, ws.name);
           state.lists.push(list);
         } catch (err) {
+          FM.noteProblem('Could not read the Excel list');
           FM.toast(L(`Could not read ${file.name}`, `ماقدرناش نقرأ ${file.name}`), 'error');
         }
       }

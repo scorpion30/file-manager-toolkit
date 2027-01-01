@@ -111,7 +111,7 @@
 
   $('rfSave').addEventListener('click', () => {
     if (!cur) return;
-    if (!cur.subj.trim() && !cur.q.trim()) { $('rfSubj').focus(); FM.toast(T('Type the subject or the question first.')); return; }
+    if (!cur.subj.trim() && !cur.q.trim()) { $('rfSubj').focus(); FM.toast(T('Type the subject or the question first.'), 'hint'); return; }
     const isNew = !S.list.includes(cur);
     if (isNew) S.list.push(cur);
     save(); drawList();
@@ -191,7 +191,7 @@
     if (!cur) return;
     const { subj, body } = emailText(cur);
     try { await navigator.clipboard.writeText(`${subj}\n\n${body}`); FM.toast(T('Copied. Paste it into a new email: the first line is the subject.')); }
-    catch { FM.toast(T('Could not copy. Your browser blocked it.')); }
+    catch { FM.toast(T('Could not copy. Your browser blocked it.'), 'hint'); }
     log('rfi-email');
   });
 
@@ -242,7 +242,7 @@
   ];
   const dateCell = (s) => (isFinite(toMs(s)) ? new Date(toMs(s)) : null); // UTC midnight = the same calendar day in Excel
   $('rfXlsx').addEventListener('click', async () => {
-    if (!S.list.length) { FM.toast(T('Add at least one RFI first.')); return; }
+    if (!S.list.length) { FM.toast(T('Add at least one RFI first.'), 'hint'); return; }
     const ExcelJS = await FM.excel();
     const wb = new ExcelJS.Workbook();
     wb.calcProperties.fullCalcOnLoad = true;
@@ -351,7 +351,7 @@
           if ((map.subj || map.q) && score >= 3 && (!best || score > best.score)) best = { ws, r, map, score };
         }
       });
-      if (!best) { FM.toast(T('No RFI log found in that file. The first rows need headers like Subject, Question, Status.')); return; }
+      if (!best) { FM.toast(T('No RFI log found in that file. The first rows need headers like Subject, Question, Status.'), 'hint'); return; }
       const out = [];
       for (let i = best.r + 1; i <= best.ws.rowCount; i++) {
         const row = best.ws.getRow(i);
@@ -370,7 +370,7 @@
       }
       const dk = ['sent', 'due', 'ansOn']; // all date columns together, so one 04/25/2026 settles the order for the file
       FM.readDates(dk.flatMap((k) => out.map((r) => r[k]))).forEach((v, i) => { out[i % out.length][dk[Math.floor(i / out.length)]] = v; });
-      if (!out.length) { FM.toast(T('That sheet has headers but no RFIs under them.')); return; }
+      if (!out.length) { FM.toast(T('That sheet has headers but no RFIs under them.'), 'hint'); return; }
       if (S.list.length && !confirm(`${T('Replace the')} ${S.list.length} ${T('RFIs here with the')} ${out.length} ${T('from the file?')}`)) return;
       let n = 0;
       for (const r of out) { if (!r.n || out.some((x) => x !== r && x.n === r.n && out.indexOf(x) < out.indexOf(r))) r.n = 0; n = Math.max(n, r.n); }

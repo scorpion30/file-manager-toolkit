@@ -1179,9 +1179,9 @@
   $('ppSaveFile').onclick = () => { FM.savePlanFile('fmt-project-planner', S, S.name || T('Project plan')); log('pp-savefile'); };
   $('ppOpenFile').onclick = async () => {
     let d;
-    try { d = await FM.openPlanFile('fmt-project-planner'); } catch { alert(T('This file is not a Project Planner file from this page.')); return; }
+    try { d = await FM.openPlanFile('fmt-project-planner'); } catch { alert(FM.noteProblem(T('This file is not a Project Planner file from this page.'))); return; }
     if (!d) return;
-    if (!(d && Array.isArray(d.items))) { alert(T('This file is not a Project Planner file from this page.')); return; }
+    if (!(d && Array.isArray(d.items))) { alert(FM.noteProblem(T('This file is not a Project Planner file from this page.'))); return; }
     snap(); S = norm(d); path = []; save(); render(); log('pp-openfile');
   };
 

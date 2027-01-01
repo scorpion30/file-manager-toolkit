@@ -125,6 +125,7 @@
         const area = PdfView.toPageRect(page, view.rects[0]);
         await fn(f, doc, page, area, i);
       } catch (e) {
+        FM.noteProblem(e.message);
         f.status = 'error';
         f.statusClass = 'bad';
         log(`(${i + 1}/${state.files.length}) ${f.file.name}: ERROR - ${e.message}`, 'bad');
@@ -375,6 +376,7 @@
       const chars = PdfView.pageChars(page);
       const matches = findMatches(chars, find, $('matchCase').checked, area);
       if (!matches.length) {
+        FM.noteToast('No matches');
         f.status = '0';
         f.statusClass = 'bad';
         log(`(${i + 1}/${state.files.length}) ${f.file.name}: no matches. ${noMatchMessage(chars, area).replace(/^0 match\(es\)\. /, '')}`, 'bad');

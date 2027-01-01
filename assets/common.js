@@ -54,19 +54,26 @@
   function noteMessage(msg, as = 'said-') {
     let t = String(msg || '').replace(/^.*\.\w{2,5}: /, '').replace(/[“"'«‘].*?[”"'»’]/g, '');
     if (!/^(Could not (read|split)|Export failed)/.test(t)) t = t.split(': ')[0];
-    if (/\.[a-z]{3,5}\b/i.test(t) || /[\\/]/.test(t)) return;
+    if (/[^\s(“]\.[a-z]{3,5}\b/i.test(t) || /[\\/]/.test(t)) return;
     const key = t.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
     if (!key || noted.has(key) || noted.size > 7) return;
     noted.add(key);
     log(as + key);
   }
-  function toast(msg, kind = '') {
-    ensureChrome();
+  /** For an error that is shown in a list or a window of its own, not as a message: notes it and gives the text back. */
+  const noteProblem = (msg) => { noteMessage(msg); return msg; };
+  /** Notes a message as it is shown. Rename has its own messages and calls this too. */
+  function noteToast(msg, kind = '') {
     if (kind === 'error') noteMessage(msg);
+    else if (kind === 'hint') noteMessage(msg, 'hint-');
     // Not an error, but the visitor cannot go on as they tried ("No PDF files there.", "needs Chrome or Edge").
     else if (!kind && /^(No |Drop |Could not|Choose |Add |Access |Your browser|This browser|That |Nothing found|Wait )|needs Chrome/.test(msg)) noteMessage(msg, 'hint-');
+  }
+  function toast(msg, kind = '') {
+    ensureChrome();
+    noteToast(msg, kind);
     const el = document.createElement('div');
-    el.className = 'toast ' + kind;
+    el.className = 'toast ' + (kind === 'hint' ? '' : kind);
     el.textContent = msg;
     $('toasts').appendChild(el);
     setTimeout(() => el.remove(), kind === 'error' ? 7000 : 4000);
@@ -501,8 +508,8 @@
   /** A big file for the PDF engine, read from the disk piece by piece when the engine asks. The engine has 2 GB of
    *  memory in all, and a file put in whole left no room to work: one PDF of over about 1 GB could never be merged.
    *  The engine cannot wait for an answer, so each piece is read with a request that does not return until it is done. */
-  const BIG_FILE = 200e6;
-  const PIECE = 4 * 1024 * 1024;
+  const BIG_FILE = 700e6; // below this the whole file is faster (0.6 s against 6 s for 25,000 pages) and still fits
+  const PIECE = 1024 * 1024;
   function readPiece(file, from, to) {
     const url = URL.createObjectURL(file.slice(from, to));
     try {
@@ -528,7 +535,7 @@
         let b = kept.get(k);
         if (b) kept.delete(k); else b = readPiece(file, k * PIECE, Math.min(file.size, (k + 1) * PIECE));
         kept.set(k, b);
-        if (kept.size > 6) kept.delete(kept.keys().next().value);
+        if (kept.size > 24) kept.delete(kept.keys().next().value);
         const at = pos - k * PIECE;
         const part = b.subarray(at, Math.min(b.length, at + size));
         mem.set(part, addr);
@@ -571,10 +578,10 @@
     } catch (e) {
       if (e.read) { noteFile('unreadable'); throw new Error('Your browser could not read a file. Save it on your device first, then add it again.'); }
       const err = openError(e);
-      noteFile(/too big/.test(err.message) ? 'too-big' : 'damaged');
+      noteFile(/too big/.test(err.message) ? 'too-big' : await whyDamaged(file));
       throw err;
     }
-    if (!doc.asPDF()) { doc.destroy(); noteFile('damaged'); throw new Error('Not a valid PDF file'); }
+    if (!doc.asPDF()) { doc.destroy(); noteFile(await whyDamaged(file)); throw new Error('Not a valid PDF file'); }
     if (doc.needsPassword()) { doc.destroy(); noteFile('locked'); throw new Error('Password-protected. Unlock it first with Unlock PDF.'); }
     return doc.asPDF();
   }
@@ -894,7 +901,7 @@
     wizard,
     openPdf, wireDropzone, choosePdfFiles, choosePdfFolder,
     $, esc, collator, canDirectAccess, splitName, formatBytes,
-    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, ocrEngine, readers, kept, openError, openDoc, whyDamaged, MAX_FILE, OVER_2GB, ENGINE_WAIT, downloadBlob,
+    LIBS, toast, dialog, loadScript, excel, jszip, mupdf, tesseract, ocrEngine, readers, kept, noteProblem, noteToast, openError, openDoc, whyDamaged, MAX_FILE, OVER_2GB, ENGINE_WAIT, downloadBlob,
     scanDirectory, scanFileList, pickFolder, ensurePermission, fileOf,
     extensionFilter, chooseFolders, inScope,
     safeSheetName, styleHeaderRow, excelDate, downloadWorkbook,

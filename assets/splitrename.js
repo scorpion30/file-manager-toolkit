@@ -147,7 +147,7 @@
       try {
         Object.assign(row, await PdfRead.readPage(state.doc.loadPage(i), rects, opts));
       } catch (e) {
-        row.error = e.message;
+        row.error = FM.noteProblem(e.message);
         log(`Page ${i + 1}: ${e.message}`, 'bad');
       }
       state.pages.push(row);
