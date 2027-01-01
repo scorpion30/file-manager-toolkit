@@ -183,7 +183,7 @@
         await photoPut(id, data);
         cache.set(id, data);
         r.photos.push(id);
-      } catch (err) { console.error(err); FM.toast(T('Could not read that photo.')); }
+      } catch (err) { console.error(err); FM.toast(T('Could not read that photo.'), 'error'); }
     }
     if (S.list.includes(r)) { save(); drawList(); }
     thumbs(); check();
@@ -461,7 +461,7 @@
       log('punch-open');
     } catch (err) {
       console.error(err);
-      FM.toast(T('Could not read that file. Save it as .xlsx and try again.'));
+      FM.toast(T('Could not read that file. Save it as .xlsx and try again.'), 'error');
     }
   });
 

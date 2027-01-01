@@ -65,9 +65,15 @@
     if (key && actions.length < 60) actions.push(key);
   }, { capture: true });
   // Tools note milestones too (e.g. 'list:sample-export'), shown with the buttons in the sheet.
+  // A problem goes to the sheet about a second after it happens, not when the visitor leaves: most people write nothing.
+  const PROBLEM = /(^|-)(error|blocked|said|hint|js|stuck|lastrun|engine-slow|rate-down)(-|$)|(^|-)file-./;
+  let soon = 0;
+  const sendSoon = () => { clearTimeout(soon); soon = setTimeout(() => logVisit(), 1200); };
   window.FMlog = (key) => {
+    // Also a run that ends while the visitor looks at another tab: without this it stayed "waiting" in the sheet.
+    if (PROBLEM.test(key) || document.visibilityState === 'hidden') sendSoon();
     // Problems are noted even after many clicks.
-    if (actions.length < (/(^|-)(error|file|blocked|said|js)-/.test(key) ? 80 : 60)) actions.push(page + ':' + key);
+    if (actions.length < (PROBLEM.test(key) ? 80 : 60)) actions.push(page + ':' + key);
     // A tool just finished on the visitor's own files: ask one quick question.
     // Kit tools log '<tool>-download', '<tool>-save-folder'; others 'download', 'own-rename', 'invoice-pdf', 'excel'…
     // Runs on the example files ('sample-…') do not count.
@@ -94,7 +100,19 @@
   // so a problem can be understood without asking the visitor. Kept for the last three runs on the page.
   const signals = [];
   window.FMsignal = (text) => { signals.push(String(text).slice(0, 260)); if (signals.length > 3) signals.shift(); };
-  const details = () => { let st = ''; try { st = (window.FMstate && window.FMstate()) || ''; } catch { /* ignore */ } return [...signals, st].filter(Boolean).join(' | ').slice(0, 900); };
+  // Browser, system and screen: some faults happen only in one of them.
+  const env = (() => {
+    const u = navigator.userAgent;
+    const b = [['edge', /Edg(?:A|iOS)?\/(\d+)/], ['opera', /OPR\/(\d+)/], ['samsung', /SamsungBrowser\/(\d+)/], ['firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['chrome', /(?:Chrome|CriOS)\/(\d+)/], ['safari', /Version\/(\d+).*Safari/]].find((x) => x[1].test(u));
+    const os = /iPhone|iPad/.test(u) ? 'ios' : /Android/.test(u) ? 'android' : /Windows/.test(u) ? 'windows' : /Mac OS/.test(u) ? 'mac' : /Linux|CrOS/.test(u) ? 'linux' : 'other';
+    return `on=${b ? b[0] + b[1].exec(u)[1] : 'other'}/${os}${/FBAN|FBAV|Instagram|; wv\)/.test(u) ? '/inside-an-app' : ''} screen=${screen.width}x${screen.height}`;
+  })();
+  const details = (always) => {
+    let st = ''; try { st = (window.FMstate && window.FMstate()) || ''; } catch { /* ignore */ }
+    const list = [...signals, st].filter(Boolean);
+    if (list.length || always || actions.some((a) => PROBLEM.test(a.split(':').pop()))) list.push(env);
+    return list.join(' | ').slice(0, 900);
+  };
 
   let srcTag = '';
   try {
@@ -131,11 +149,12 @@
   // backend updates the row: a tool that finishes after the visitor switched tabs still shows "done".
   const visit = Math.random().toString(36).slice(2, 12);
   let lastSent = '';
+  let wrote = false;
   function logVisit() {
     if (local || noLog) return;
     const acts = actions.join(' ');
     // Sent again when the buttons changed, or when the country arrived after the first send.
-    const more = details();
+    const more = details(wrote);
     const key = acts + '|' + geo.country + '|' + more;
     if (lastSent && key === lastSent) return;
     lastSent = key;
@@ -229,6 +248,7 @@
       if (!ENDPOINT) { note.textContent = T.off; return; }
       sendBtn.disabled = true;
       note.textContent = T.sending;
+      wrote = true; logVisit(); // what they were doing when they wrote goes with the message
       const ok = await send({ kind: 'feedback', type: select.value, message: text, name: name.value.trim(), email: mail, page, lang, visitor });
       sendBtn.disabled = false;
       if (!ok) { note.textContent = T.failed; return; }

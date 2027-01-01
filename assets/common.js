@@ -51,18 +51,20 @@
   // Error messages people saw, for the usage sheet: the fixed words only. Anything that could be a file's or a
   // folder's name (before the first ": ", in quotes, or with an ending such as .pdf) is left out.
   const noted = new Set();
-  function noteMessage(msg) {
+  function noteMessage(msg, as = 'said-') {
     let t = String(msg || '').replace(/^.*\.\w{2,5}: /, '').replace(/[“"'«‘].*?[”"'»’]/g, '');
     if (!/^(Could not (read|split)|Export failed)/.test(t)) t = t.split(': ')[0];
     if (/\.[a-z]{3,5}\b/i.test(t) || /[\\/]/.test(t)) return;
     const key = t.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
     if (!key || noted.has(key) || noted.size > 7) return;
     noted.add(key);
-    log('said-' + key);
+    log(as + key);
   }
   function toast(msg, kind = '') {
     ensureChrome();
     if (kind === 'error') noteMessage(msg);
+    // Not an error, but the visitor cannot go on as they tried ("No PDF files there.", "needs Chrome or Edge").
+    else if (!kind && /^(No |Drop |Could not|Choose |Add |Access |Your browser|This browser|That |Nothing found|Wait )|needs Chrome/.test(msg)) noteMessage(msg, 'hint-');
     const el = document.createElement('div');
     el.className = 'toast ' + kind;
     el.textContent = msg;

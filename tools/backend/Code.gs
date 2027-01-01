@@ -24,7 +24,7 @@ const REPEAT = 'Repeat visitors';
 const P2W = 'PDF to Word';
 const PROBLEMS = 'Problems';
 // What a visitor saw go wrong, as the site notes it: never a finished job, whatever words it has in it.
-const WENT_WRONG = /^(?:[a-z0-9]+-)?(?:error|blocked|said|js|engine-slow|lastrun|file-(?:damaged|cut|empty|notpdf|too-big|over-2gb|unreadable|locked|engine|heic|picture|other))(?:-|$)/;
+const WENT_WRONG = /^(?:[a-z0-9]+-)?(?:error|blocked|said|hint|js|stuck|engine-slow|lastrun|file-(?:damaged|cut|empty|notpdf|too-big|over-2gb|unreadable|locked|engine|heic|picture|other))(?:-|$)/;
 // Countries worth reaching (big English and Arabic audiences): the Countries tab lists those with no visitors yet.
 const KEY_COUNTRIES = ['United States', 'United Kingdom', 'Canada', 'Australia', 'India', 'Pakistan', 'Philippines', 'Nigeria',
   'South Africa', 'Kenya', 'Malaysia', 'Singapore', 'Ireland', 'New Zealand', 'Germany', 'France', 'Brazil', 'Indonesia',
@@ -100,7 +100,8 @@ function doPost(e) {
     return ContentService.createTextOutput('bad json');
   }
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  lock.waitLock(20000);
+  let problem = false; // something went wrong: the Problems tab is written again right away
   try {
     const ss = SpreadsheetApp.getActive();
     if (data.kind === 'feedback') {
@@ -111,12 +112,13 @@ function doPost(e) {
         clip(data.page, 100), clip(data.lang, 5), clip(data.visitor, 20), '', '', ''];
       sheet(ss, FEEDBACK, FEEDBACK_HEADERS).appendRow(row.map(safe));
       notifyOwner(row);
+      problem = data.type === 'problem';
     } else if (data.kind === 'reply-seen') {
       replySeen(data);
     } else if (data.kind === 'usage') {
       const page = clip(data.page, 100);
       const name = pageName(page);
-      const buttons = clip(data.actions, 1500).split(/\s+/).filter(Boolean).map((a) => name + ':' + a).join(' ');
+      const buttons = clip(data.actions, 3000).split(/\s+/).filter(Boolean).map((a) => name + ':' + a).join(' ');
       const us = sheet(ss, USAGE, USAGE_HEADERS);
       const seconds = Math.min(Number(data.seconds) || 0, 86400);
       // A page sends its row again each time it is hidden (so a run that finishes after a tab switch is not
@@ -124,6 +126,8 @@ function doPost(e) {
       const visit = clip(data.visit, 20).replace(/[^\w]/g, '');
       const place = [clip(data.country, 60), clip(data.city, 60), clip(data.tz, 40)].map(safe);
       const details = safe(clip(data.details, 900));
+      const wrong = (b, d) => plainProblems(String(b).split(/\s+/).map((t) => t.split(':').pop()).filter(Boolean), String(d)).length > 0;
+      problem = !/^test/.test(String(data.visitor)) && wrong(buttons, details);
       if (us.getRange(1, 14).getValue() === '') {
         us.getRange(1, 1, 1, USAGE_HEADERS.length).setValues([USAGE_HEADERS]).setFontWeight('bold');
       }
@@ -135,11 +139,14 @@ function doPost(e) {
           for (let i = n - 1; i >= 0; i--) {
             if (ids[i][0] === visit) {
               const row = last - n + 1 + i;
+              const was = us.getRange(row, 7, 1, 8).getValues()[0];
+              if (was[0] === safe(buttons) && was[7] === details) problem = false; // nothing new
+              else if (!problem) problem = wrong(was[0], was[7]); // it ended well after all: the row leaves the tab
               us.getRange(row, 6, 1, 2).setValues([[seconds, safe(buttons)]]);
               if (details) us.getRange(row, 14).setValue(details);
               // The country often arrives with the second send (the location lookup takes a moment).
               if (place[0] && us.getRange(row, 11).getValue() === '') us.getRange(row, 11, 1, 3).setValues([place]);
-              return ContentService.createTextOutput('ok');
+              return finish(problem, lock);
             }
           }
         }
@@ -149,10 +156,36 @@ function doPost(e) {
         clip(data.referrer, 100), data.mobile ? 'yes' : 'no', visit].map(safe).concat(place, [details]));
       reportsTrigger();
     }
+    return finish(problem, lock);
   } finally {
     lock.releaseLock();
   }
+}
+
+/** The row is saved: others may write now. After a problem, the Problems tab is written again at once. */
+function finish(problem, lock) {
+  if (problem) {
+    SpreadsheetApp.flush();
+    lock.releaseLock();
+    try { problemsNow(); } catch (err) { console.warn('problems tab', err); }
+  }
   return ContentService.createTextOutput('ok');
+}
+
+/** Writes the Problems tab from the last visits. Two at the same moment wait for each other. */
+function problemsNow() {
+  const own = LockService.getDocumentLock();
+  if (!own.tryLock(25000)) return; // the hourly refresh writes it
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const us = ss.getSheetByName(USAGE);
+    const last = us.getLastRow();
+    const n = Math.min(last - 1, 4000);
+    const tz = ss.getSpreadsheetTimeZone();
+    const fmt = (d) => Utilities.formatDate(d, tz, 'yyyy-MM-dd HH:mm');
+    problemsReport(ss, us.getRange(last - n + 1, 1, n, 14).getValues(), 'Updated ' + fmt(new Date()) + ' · written again the moment a visitor has a problem', fmt);
+    SpreadsheetApp.flush();
+  } finally { own.releaseLock(); }
 }
 
 /** Replies typed for one visitor number: only what that person wrote and our answer to it. */
@@ -414,30 +447,101 @@ function refreshReports() {
   problemsReport(ss, rows, stamp, fmt);
 }
 
-/** "Problems": every visit of the last 30 days, in any tool, where something went wrong, in plain words, newest first. */
+/**
+ * "Problems": every visit of the last 30 days, in any tool, where something went wrong, newest first: what happened,
+ * what it means and what to look at, the files, the steps, and what the visitor wrote if they wrote anything.
+ */
 function problemsReport(ss, rows, stamp, fmt) {
   const since = Date.now() - 30 * 86400000;
   const kinds = {}; const tools = {}; const list = [];
-  for (const r of rows) {
-    if (!(r[0] instanceof Date) || r[0].getTime() < since || /^test/.test(String(r[1]))) continue;
-    const keys = String(r[6] || '').split(/\s+/).map((t) => t.split(':').pop()).filter(Boolean);
+  const toolOf = (p) => String(p || '').replace(/^[a-z]{2}\//, '');
+  const steps = (r) => String(r[6] || '').split(/\s+/).map((t) => t.split(':').pop()).filter(Boolean);
+  const good = (keys) => keys.some((k) => !WENT_WRONG.test(k) && /(^|-)(done|download|save-folder)$/.test(k));
+  // Messages sent as "problem" belong to the visit they were written in (the same visitor and tool, within an hour).
+  const fb = ss.getSheetByName(FEEDBACK);
+  const wrote = {};
+  const notes = (fb && fb.getLastRow() > 1 ? fb.getRange(2, 1, fb.getLastRow() - 1, 8).getValues() : [])
+    .filter((m) => m[0] instanceof Date && m[0].getTime() >= since && m[1] === 'problem' && !/^test/.test(String(m[7])));
+  for (const m of notes) {
+    let best = -1; let gap = 3600000;
+    rows.forEach((r, i) => {
+      if (!(r[0] instanceof Date) || String(r[1]) !== String(m[7]) || toolOf(r[3]) !== toolOf(pageName(m[5]))) return;
+      const d = Math.abs(r[0].getTime() - m[0].getTime());
+      if (d < gap) { gap = d; best = i; }
+    });
+    if (best >= 0) wrote[best] = (wrote[best] ? wrote[best] + ' / ' : '') + String(m[2]).slice(0, 300);
+    else list.push([m[0], toolOf(pageName(m[5])), 'Wrote to us about a problem', advice(['Wrote to us'], [], ''), 'not known', String(m[2]).slice(0, 300), '', '', '', '', '', String(m[7]), '']);
+  }
+  rows.forEach((r, i) => {
+    if (!(r[0] instanceof Date) || r[0].getTime() < since) return;
+    if (/^test/.test(String(r[1])) && r[0].getTime() < Date.now() - 600000) return; // a test shows for 10 minutes
+    const keys = steps(r);
     const details = String(r[13] || '');
     const what = plainProblems(keys, details);
-    if (!what.length) continue;
-    const tool = String(r[3] || '').replace(/^[a-z]{2}\//, '');
-    const ok = keys.some((k) => !WENT_WRONG.test(k) && /(^|-)(done|download|save-folder)$/.test(k));
+    if (wrote[i]) what.push('Wrote to us about a problem');
+    if (!what.length) return;
+    const tool = toolOf(r[3]);
+    let result = good(keys) ? 'yes' : 'NO';
+    if (result === 'NO') {
+      const later = rows.find((x) => x[0] instanceof Date && String(x[1]) === String(r[1]) && toolOf(x[3]) === tool && x[0] > r[0] && x[0].getTime() < r[0].getTime() + 86400000 && good(steps(x)));
+      if (later) result = 'yes, later (' + fmt(later[0]).slice(11) + ')';
+      else if (what.every((w) => /^Saw a hint|^Added files|^The run before/.test(w))) result = 'did not run it';
+    }
     what.forEach((w) => { const k = w.replace(/ \(.*/, ''); (kinds[k] = kinds[k] || {})[r[1]] = 1; });
     (tools[tool] = tools[tool] || {})[r[1]] = 1;
-    list.push([r[0], tool, what.join(' + '), ok ? 'yes' : 'NO', String(r[10] || ''), r[8] === 'yes' ? 'phone' : 'computer', Number(r[5]) || 0, String(r[1] || ''), details.slice(0, 400)]);
-  }
+    const part = (name) => (details.match(new RegExp('(?:^|\\s)' + name + '=(\\S+)')) || [])[1] || '';
+    const files = [part('files') && part('files') + ' file(s), ' + part('total') + ' in all, biggest ' + part('biggest'), part('pages') && part('pages') + ' pages'].filter(Boolean).join(', ');
+    const device = (r[8] === 'yes' || /device=phone/.test(details) ? 'phone' : 'computer') + (part('on') ? ' · ' + part('on').replace(/\//g, ' ') : '') + (part('device') ? ' · ' + part('device').split('/').slice(1).join(' ') : '');
+    list.push([r[0], tool, what.join(' + '), advice(what, keys, details), result, wrote[i] || '', String(r[10] || ''), device, files, Number(r[5]) || 0,
+      keys.map((k) => k.replace(/^(pdf2word|kit)-?/, '')).join(' → ').slice(0, 300), String(r[1] || ''), details.slice(0, 500)]);
+  });
   list.sort((a, b) => b[0] - a[0]);
   list.forEach((x) => { x[0] = fmt(x[0]); });
   const people = (o) => Object.keys(o).map((k) => [k, Object.keys(o[k]).length]).sort((a, b) => b[1] - a[1]);
   writeTab(ss, PROBLEMS, stamp, [
-    ['Each visit with a problem, last 30 days', ['When', 'Tool', 'What happened', 'Got a result in the end', 'Country', 'Device', 'Seconds on page', 'Visitor', 'Details'], list.slice(0, 300), 'NO = this person left without a result: look at these first.'],
+    ['Each visit with a problem, last 30 days', ['When', 'Tool', 'What happened', 'المعنى والحل', 'Got a result in the end', 'What they wrote', 'Country', 'Device', 'Files', 'Seconds on page', 'Steps', 'Visitor', 'Details'], list.slice(0, 300), 'NO = this person left without a result: look at these first.'],
     ['What went wrong', ['Problem', 'People'], people(kinds), ''],
     ['By tool', ['Tool', 'People'], people(tools), ''],
   ]);
+  const sh = ss.getSheetByName(PROBLEMS);
+  const n = Math.min(300, list.length);
+  sh.getRange(5, 1, Math.max(1, sh.getMaxRows() - 4), sh.getMaxColumns()).setBackground(null);
+  if (!n) return;
+  sh.getRange(5, 3, n, 2).setWrap(true); sh.getRange(5, 6, n, 1).setWrap(true); sh.setColumnWidth(3, 260); sh.setColumnWidth(4, 380);
+  sh.getRange(5, 1, n, 13).setVerticalAlignment('top')
+    .setBackgrounds(list.slice(0, n).map((x) => Array(13).fill(x[4] === 'NO' ? '#fdecec' : null)));
+}
+
+/** What a problem means and where to look, for the owner. */
+function advice(what, keys, details) {
+  const t = what.join(' | '); const out = [];
+  const say = (re, text) => { if (re.test(t)) out.push(text); };
+  say(/Fault in the page/, 'عطل في كود الموقع نفسه: لازم يتصلح. اسم الملف والرسالة مكتوبين جنبه.');
+  say(/memory|too big/i, 'الملفات أكبر من ذاكرة المتصفح. شوف الحجم في Files.');
+  say(/over 2 GB/, 'ملف واحد أكبر من 2 جيجا، وده أقصى حد. الحل إنه يقسمه.');
+  say(/is damaged/, 'الملف تالف ومش بيتفتح. لو اتكرر مع ناس كتير يبقى العيب من الموقع.');
+  say(/not complete/, 'الملف ناقص: التنزيل عنده وقف في النص. المشكلة من الملف.');
+  say(/is empty|not really a PDF|Not a real picture/, 'الملف نفسه مش سليم. المشكلة من الملف.');
+  say(/could not read the file/, 'المتصفح مقدرش يقرا الملف: غالبًا اتنقل أو اتغير أو على درايف مش متنزل.');
+  say(/has a password|password/, 'الملف عليه باسورد. الموقع بيوجهه لأداة Unlock PDF.');
+  say(/engine|Slow internet/i, 'محرك القراءة منزلش أو بطيء: النت عنده ضعيف أو محجوب.');
+  say(/Nothing moved/, 'الشغل وقف أكتر من 3 دقايق من غير تقدم. لو اتكرر يبقى لازم نصلحه.');
+  say(/browser closed the page/, 'المتصفح قفل الصفحة وهي شغالة: غالبًا الذاكرة خلصت.');
+  say(/Left while waiting/, 'خرج أو غيّر التاب والشغل لسه ماشي: غالبًا بطء. شوف النسبة والوقت.');
+  say(/files were being read/, 'خرج والملفات لسه بتتقرا: غالبًا ملفات كبيرة.');
+  say(/never pressed/, 'ضاف الملفات ومضغطش الزرار: يا إما غيّر رأيه، يا إما الخطوة مش واضحة.');
+  say(/Options not complete|Saw a hint/, 'الموقع طلب منه حاجة قبل ما يكمل (مكتوبة جنبه).');
+  say(/Pressed No/, 'خلص بس النتيجة معجبتوش.');
+  if (/Wrote to us/.test(t) && !out.length) {
+    const ran = keys.some((k) => /(^|-)run$/.test(k));
+    out.push(ran ? 'كتب لنا مشكلة والأداة اشتغلت عنده من غير خطأ: شوف كلامه والنتيجة.' : !keys.length && !details ? 'كتب لنا مشكلة، وما اتسجلش إنه شغّل الأداة في الزيارة دي (زيارة قديمة: اختيار الملف ما كانش بيتسجل).' : 'كتب لنا مشكلة قبل ما يشغّل الأداة: شوف الخطوات.');
+  }
+  if (/^Error|\| Error/.test(t) && !out.length) out.push('خطأ أثناء الشغل: الرسالة مكتوبة جنبه. لازم نجربه ونصلحه.');
+  if (keys.some((k) => /^pdf2word-run$/.test(k)) && /Pressed No|Wrote to us|Left while/.test(t)) {
+    const x = explainRun(keys.map((k) => k.replace(/^pdf2word-/, '')), details, true, true, 0);
+    if (x.what.length || /Wrote/.test(t)) { const w = x.why.filter((v, i, a) => a.indexOf(v) === i); if (w.length) out.push('السبب المحتمل: ' + w.join(', ')); }
+  }
+  return out.join(' ') || 'شوف الرسالة والخطوات.';
 }
 
 /** The problems of one visit in plain words. */
@@ -446,23 +550,27 @@ function plainProblems(keys, details) {
     'too-big': 'File too big for the browser', 'over-2gb': 'File over 2 GB', unreadable: 'Browser could not read the file', locked: 'File has a password',
     engine: 'PDF engine did not load', heic: 'iPhone HEIC photo', picture: 'Not a real picture', other: 'File did not open' };
   const out = []; const add = (t) => { if (out.indexOf(t) < 0) out.push(t); };
-  const failed = keys.some((k) => /(^|-)error-/.test(k));
+  const failed = keys.some((k) => /(^|-)error-/.test(k)); const hints = [];
   for (const k of keys) {
     let m;
-    if ((m = k.match(/(?:^|-)error-(.+)$/)) && !/^(js|said)-/.test(k)) add('Error (' + (/alloc|memory/.test(m[1]) ? 'browser ran out of memory' : m[1].replace(/-/g, ' ')) + ')');
+    if ((m = k.match(/(?:^|-)error-(.+)$/)) && !/^(js|said|hint)-/.test(k)) add('Error (' + (/alloc|memory/.test(m[1]) ? 'browser ran out of memory' : m[1].replace(/-/g, ' ')) + ')');
     else if ((m = k.match(/^js-([a-z0-9]+)-(.+)$/))) add('Fault in the page itself (' + m[1] + ': ' + m[2].replace(/-/g, ' ') + ')');
     else if ((m = k.match(/^said-(.+)$/))) { if (!failed) add('Saw a message (' + m[1].replace(/-/g, ' ') + ')'); }
     else if ((m = k.match(/(?:^|-)(?:file|blocked)-(.+)$/)) && FILES[m[1]]) add(FILES[m[1]]);
     else if (/(^|-)blocked-options$/.test(k)) add('Options not complete');
     else if (/engine-slow$/.test(k)) add('Slow internet: reading files still downloading');
+    else if (/(^|-)stuck$/.test(k)) add('Nothing moved for 3 minutes');
+    else if ((m = k.match(/^hint-(.+)$/))) hints.push(m[1].replace(/-/g, ' '));
     else if (/lastrun-crashed$/.test(k)) add('The run before this one: the browser closed the page');
     else if (/^rate-down$/.test(k)) add('Pressed No');
   }
+  // A hint is normal on the way to a result. It is a problem only when they got none.
+  if (hints.length && !keys.some((k) => /(^|-)(done|download|save-folder|export|xlsx|excel)$/.test(k))) add('Saw a hint (' + hints.join(', ') + ')');
   const wait = details.match(/(?:^|\s)waiting=(\d+)%-after-(\d+)s/);
   if (wait) add('Left while waiting (at ' + wait[1] + '% after ' + wait[2] + ' s)');
   const reading = details.match(/(?:^|\s)reading-after-(\d+)s/);
   if (reading) add('Left while the files were being read (after ' + reading[1] + ' s)');
-  if (/(^|\s)added-not-run(\s|$)/.test(details)) add('Added files but never pressed the button');
+  if (/(^|\s)added-not-run(\s|$)/.test(details) && !out.some((w) => /^File|^Browser|^iPhone|^Not a|^PDF engine/.test(w))) add('Added files but never pressed the button');
   return out;
 }
 

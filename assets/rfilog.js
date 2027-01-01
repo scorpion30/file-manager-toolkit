@@ -382,7 +382,7 @@
       log('rfi-open');
     } catch (err) {
       console.error(err);
-      FM.toast(T('Could not read that file. Save it as .xlsx and try again.'));
+      FM.toast(T('Could not read that file. Save it as .xlsx and try again.'), 'error');
     }
   });
 

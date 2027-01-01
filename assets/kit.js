@@ -230,6 +230,7 @@
     // in this browser while it works, and the next page that opens says how far it got and whether the visitor left
     // ("left") or the page died ("crashed"). A mark that still moves belongs to another open tab.
     const RUN = 'fm-run';
+    const STUCK = 180000;
     const running = (() => {
       let last = 0;
       const save = (left) => { try { localStorage.setItem(RUN, JSON.stringify({ tool: o.key, pct: story.pct, s: Math.round((Date.now() - story.from) / 1000), files: filesNow(), t: Date.now(), left })); } catch { /* storage blocked */ } };
@@ -408,6 +409,7 @@
       if (!fresh.length) { toast(o.accept === 'pdf' ? 'No PDF files there.' : 'No images there.'); return; }
       if (!o.multiple) { items.forEach(drop); items = []; fresh.length = 1; }
       items.push(...fresh);
+      log('added');
       runError = '';
       showWork();
       render();
@@ -607,6 +609,7 @@
       progress(done, total, text) {
         story.pct = Math.round((100 * done) / Math.max(1, total));
         $('kitBar').style.width = story.pct + '%';
+        if (story.pct + '|' + text !== story.seen) { story.seen = story.pct + '|' + text; story.moved = Date.now(); }
         running.beat();
         if (text != null) $('kitBusyText').textContent = text;
       },
@@ -642,18 +645,22 @@
       }
       Object.assign(story, { runs: story.runs + 1, files, opts, pct: 0, kind: '',  from: Date.now() });
       told = false; running.beat(true);
+      story.moved = Date.now(); story.seen = '';
+      // Nothing has moved for 3 minutes: noted once in a run, while it is still going on.
+      const watch = setInterval(() => { if (busy && Date.now() - story.moved > STUCK) { clearInterval(watch); log('stuck'); } }, 15000);
       const t0 = performance.now();
       try {
         const res = await o.run(good, ui);
         outputs = res.map((x) => ({ ...x, blob: x.blob || new Blob([x.bytes], { type: x.type || 'application/octet-stream' }) }));
         outputs.forEach((x) => { delete x.bytes; });
         if (!outputs.length) throw new Error(o.emptyMessage || 'Nothing was made. Check the options.');
-        running.end();
+        running.end(); clearInterval(watch);
         showDone(good, performance.now() - t0);
         story.state = 'ready-not-downloaded';
         log('done');
       } catch (e) {
         console.error(e);
+        clearInterval(watch);
         story.state = 'failed';
         setBusy(false);
         runError = (e && e.message) || String(e);
@@ -746,6 +753,9 @@
       input.type = 'file';
       input.accept = acc.input;
       input.multiple = o.multiple;
+      // Each step is noted, so a visitor who never got to a run shows where they stopped.
+      log('choose');
+      input.addEventListener('cancel', () => log('choose-closed'));
       input.addEventListener('change', () => { if (input.files.length) addFiles([...input.files].map((file) => ({ file }))); });
       input.click();
     }

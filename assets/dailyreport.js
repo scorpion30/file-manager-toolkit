@@ -215,7 +215,7 @@
         const data = await shrink(await readFile(f), 1600);
         const id = `dp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         await photoPut(id, data); cache.set(id, data); d.photos.push(id);
-      } catch (err) { console.error(err); FM.toast(T('Could not read that photo.')); }
+      } catch (err) { console.error(err); FM.toast(T('Could not read that photo.'), 'error'); }
     }
     if (S.days.includes(d)) { save(); drawList(); }
     thumbs();
@@ -455,7 +455,7 @@
       log('daily-open');
     } catch (err) {
       console.error(err);
-      FM.toast(T('Could not read that file. Save it as .xlsx and try again.'));
+      FM.toast(T('Could not read that file. Save it as .xlsx and try again.'), 'error');
     }
   });
 
