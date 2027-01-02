@@ -86,7 +86,7 @@ export const TOOLS = [
   { href: 'split.html', cat: 'organize', icon: 'split', name: 'Split PDF', desc: 'By page ranges, every few pages, file size or bookmarks.', drop: 'pdf' },
   { href: 'rotate.html', cat: 'organize', icon: 'rotate', name: 'Rotate PDF', desc: 'Turn pages the right way in many files at once, or only the landscape ones.', drop: 'pdf' },
   { href: 'unlock.html', cat: 'security', icon: 'unlock', name: 'Unlock PDF', desc: 'Remove the password and restrictions from PDFs you can open.', drop: 'pdf' },
-  { href: 'protect.html', cat: 'security', icon: 'protect', name: 'Protect PDF', desc: 'Add a password, and choose whether people can print, copy or edit.', drop: 'pdf' },
+  { href: 'protect.html', cat: 'security', icon: 'protect', name: 'Protect PDF', desc: 'Add a password, or remove hidden data (metadata) before you send a PDF.', drop: 'pdf' },
   { href: 'watermark.html', cat: 'edit', icon: 'watermark', name: 'Add Watermark', desc: 'Stamp text in any language, or a logo, on every page.', drop: 'pdf' },
   { href: 'page-numbers.html', cat: 'edit', icon: 'numbers', name: 'Add Page Numbers', desc: 'Page numbers or Bates numbers, on many PDFs at once.', drop: 'pdf' },
   { href: 'pages.html', cat: 'organize', icon: 'pages', name: 'Organize Pages', desc: 'See every page. Drag to reorder, rotate, delete or add blank pages.', drop: 'pdf' },

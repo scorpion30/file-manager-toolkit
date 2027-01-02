@@ -36,7 +36,7 @@ How anyone can check that nothing is uploaded: open a tool, open the browser Dev
 ## PDF security
 
 - [Unlock PDF](https://filemanagertoolkit.com/unlock.html): Remove the password and restrictions from PDFs you can open.
-- [Protect PDF](https://filemanagertoolkit.com/protect.html): Add a password, and choose whether people can print, copy or edit.
+- [Protect PDF](https://filemanagertoolkit.com/protect.html): Add a password, or remove hidden data (metadata) before you send a PDF.
 
 ## File tools
 

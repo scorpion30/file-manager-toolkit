@@ -1597,3 +1597,36 @@
 1596|Buradaki bir dosya boş. Yeniden indirin veya kopyalayın, sonra yeni dosyayı ekleyin.
 1597|Buradaki bir dosya, adı .pdf ile bitse de PDF değil. Geldiği programda açın ve PDF olarak kaydedin.
 1598|Bu sorunu bize bildirin
+1599|Parola ekleyin ya da PDF'yi göndermeden önce gizli verileri (meta veriler) kaldırın.
+1600|PDF'leri parolayla kilitleyin ya da göndermeden önce gizli verilerini temizleyin.
+1601|Yapılacak işlem
+1602|Parola ekle
+1603|Gizli verileri kaldır
+1604|Adlar, tarihler ve kullanılan program
+1605|Ekli dosyalar
+1606|Yorumlar ve işaretlemeler
+1607|Dosyanın içinde saklanan eski sürümler her zaman kaldırılır.
+1608|Bir PDF'de neler gizlidir?
+1609|Dosyayı hazırlayanın adı, program ve tarihler, bir fotoğrafın çekildiği yer, yorumlar, ekli dosyalar ve bazen aynı dosyanın eski sürümleri. Sizinkinde ne olduğunu görmek ve kaldırmak için “Gizli verileri kaldır” seçeneğini seçin.
+1610|Neleri kaldırmaz?
+1611|Sayfanın parçası olan her şey: siyah kutunun altındaki metin, beyaz metin ve kapalı katmanlar. Sayfada yazan adlar da kalır. Dosya değiştiği için dijital imza geçerliliğini yitirir.
+1612|PDF dosyalarına AES-256 şifrelemeyle parola ekleyin ya da göndermeden önce gizli verileri kaldırın: yazar, tarihler, yorumlar ve ekli dosyalar. Aynı anda çok dosya. Hiçbir şey yüklenmez.
+1613|Bu dosyalarda bulunanlar
+1614|Gizli bir şey bulunamadı.
+1615|Gizli veriler aranıyor…
+1616|Burada dosyaların yalnızca bir kısmı kontrol edildi. Hepsi temizlenir.
+1617|Bazı katmanlar kapalı. Üzerlerindekiler dosyada kalır.
+1618|Buradaki bir dijital imza geçerliliğini yitirecek.
+1619|Yazar
+1620|Program
+1621|Yorum yazarı
+1622|Tarihler ve program bilgileri
+1623|Kamera verisi veya not içeren fotoğraflar
+1624|Eski sürümler
+1625|temizlendi
+1626|gizli bir şey yok
+1627|Kaldırılacakları işaretleyin.
+1628|Sayfalar aynı görünür. Yeni dosyalar temizlikten sonra yeniden kontrol edildi.
+1629|Kaldırılanlar
+1630|Dosyada kalanlar
+1631|Bir dosyadaki bazı gizli veriler kaldırılamadı. Hiçbir şey kaydedilmedi.

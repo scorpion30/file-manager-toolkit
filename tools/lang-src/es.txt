@@ -1597,3 +1597,36 @@
 1596|Un archivo de aquí está vacío. Descárgalo o cópialo de nuevo y añade el archivo nuevo.
 1597|Un archivo de aquí no es un PDF, aunque su nombre termine en .pdf. Ábrelo en el programa de origen y guárdalo como PDF.
 1598|Cuéntanos este problema
+1599|Añade una contraseña o quita los datos ocultos (metadatos) antes de enviar un PDF.
+1600|Bloquea tus PDF con una contraseña o quítales los datos ocultos antes de enviarlos.
+1601|Qué hacer
+1602|Añadir una contraseña
+1603|Quitar los datos ocultos
+1604|Nombres, fechas y programa usado
+1605|Archivos adjuntos
+1606|Comentarios y marcas
+1607|Las versiones anteriores guardadas dentro del archivo siempre se quitan.
+1608|¿Qué hay oculto en un PDF?
+1609|El nombre de quien lo hizo, el programa y las fechas, el lugar donde se tomó una foto, comentarios, archivos adjuntos y a veces versiones anteriores del mismo archivo. Elige «Quitar los datos ocultos» para ver qué contiene el tuyo y quitarlo.
+1610|¿Qué no quita?
+1611|Lo que forma parte de la página: texto bajo un recuadro negro, texto blanco y capas desactivadas. Los nombres escritos en la página también se quedan. Una firma digital deja de ser válida, porque el archivo ha cambiado.
+1612|Añade una contraseña a tus PDF con cifrado AES-256 o quita los datos ocultos antes de enviarlos: autor, fechas, comentarios y archivos adjuntos. Muchos archivos a la vez. No se sube nada.
+1613|Encontrado en estos archivos
+1614|No se encontró nada oculto.
+1615|Buscando datos ocultos…
+1616|Aquí solo se revisó una parte de los archivos. Se limpian todos.
+1617|Hay capas desactivadas. Su contenido se queda en el archivo.
+1618|Una firma digital de estos archivos dejará de ser válida.
+1619|Autor
+1620|Programa
+1621|Autor de los comentarios
+1622|Fechas y datos del programa
+1623|Fotos con datos de la cámara o notas
+1624|Versiones anteriores
+1625|limpiado
+1626|nada oculto
+1627|Marca lo que quieres quitar.
+1628|Las páginas se ven igual. Los archivos nuevos se revisaron otra vez después de limpiarlos.
+1629|Quitado
+1630|Sigue en el archivo
+1631|No se pudieron quitar algunos datos ocultos de un archivo. No se guardó nada.

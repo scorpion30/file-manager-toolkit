@@ -17,10 +17,9 @@
     await P.slimVectors(m, doc, { decimals, onProgress: onProgress && ((d, n) => onProgress(d, n, 'drawings')), yieldEvery: yieldFn });
     await P.compressImages(m, doc, { dpi, quality, gray, onProgress: onProgress && ((d, n) => onProgress(d, n, 'pictures')), yieldEvery: yieldFn });
     if (meta) {
-      const trailer = doc.getTrailer();
-      trailer.delete('Info');
-      const rootObj = trailer.get('Root');
-      if (rootObj && !rootObj.isNull()) rootObj.delete('Metadata');
+      const rootObj = doc.getTrailer().get('Root');
+      if (rootObj && !rootObj.isNull()) { rootObj.put('Metadata', doc.newNull()); rootObj.delete('Metadata'); }
+      doc.getTrailer().delete('Info'); // read again: the first edit makes a new trailer, and a delete on the old one is lost
     }
     return doc.saveToBuffer(P.SAVE).asUint8Array().slice();
   }

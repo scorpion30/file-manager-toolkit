@@ -1597,3 +1597,36 @@
 1596|Satu file di sini kosong. Unduh atau salin lagi, lalu tambahkan file yang baru.
 1597|Satu file di sini bukan PDF, walaupun namanya berakhiran .pdf. Buka di program asalnya dan simpan sebagai PDF.
 1598|Beri tahu kami tentang masalah ini
+1599|Tambahkan kata sandi, atau hapus data tersembunyi (metadata) sebelum mengirim PDF.
+1600|Kunci PDF dengan kata sandi, atau bersihkan data tersembunyinya sebelum dikirim.
+1601|Yang ingin dilakukan
+1602|Tambahkan kata sandi
+1603|Hapus data tersembunyi
+1604|Nama, tanggal, dan program yang dipakai
+1605|Berkas terlampir
+1606|Komentar dan coretan
+1607|Versi lama yang tersimpan di dalam berkas selalu dihapus.
+1608|Apa yang tersembunyi di dalam PDF?
+1609|Nama pembuatnya, program dan tanggalnya, lokasi pengambilan foto, komentar, berkas terlampir, dan kadang versi lama dari berkas yang sama. Pilih “Hapus data tersembunyi” untuk melihat isi PDF Anda dan menghapusnya.
+1610|Apa yang tidak dihapus?
+1611|Apa pun yang menjadi bagian halaman: teks di bawah kotak hitam, teks putih, dan layer yang dimatikan. Nama yang tertulis di halaman juga tetap ada. Tanda tangan digital tidak lagi sah karena berkasnya berubah.
+1612|Tambahkan kata sandi ke PDF dengan enkripsi AES-256, atau hapus data tersembunyi sebelum dikirim: penulis, tanggal, komentar, dan berkas terlampir. Banyak berkas sekaligus. Tidak ada yang diunggah.
+1613|Ditemukan di berkas ini
+1614|Tidak ada data tersembunyi.
+1615|Mencari data tersembunyi…
+1616|Hanya sebagian berkas yang diperiksa di sini. Semuanya tetap dibersihkan.
+1617|Ada layer yang dimatikan. Isinya tetap ada di berkas.
+1618|Tanda tangan digital di sini tidak akan sah lagi.
+1619|Penulis
+1620|Program
+1621|Penulis komentar
+1622|Tanggal dan detail program
+1623|Foto dengan data kamera atau catatan
+1624|Versi lama
+1625|dibersihkan
+1626|tidak ada data tersembunyi
+1627|Centang yang ingin dihapus.
+1628|Tampilan halaman tetap sama. Berkas baru diperiksa lagi setelah dibersihkan.
+1629|Dihapus
+1630|Masih ada di berkas
+1631|Sebagian data tersembunyi tidak bisa dihapus dari sebuah berkas. Tidak ada yang disimpan.

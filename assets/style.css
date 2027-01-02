@@ -2931,3 +2931,11 @@ label.mp-ck { display: inline-flex; align-items: center; gap: 5px; font-size: 12
 /* Arrows to put files in order, where there is no mouse to drag them. */
 .kf-move { display: none !important; }
 @media (pointer: coarse) { .kf-move { display: inline-flex !important; align-items: center; justify-content: center; } .kf-move[disabled] { opacity: .35; } .kit-file .kf-btns { opacity: 1; } .kit-file .kf-btns button { width: 36px; height: 36px; } }
+
+/* Protect PDF: hidden data */
+.clean-opts { display: flex; flex-direction: column; gap: 14px; }
+.clean-opts[hidden] { display: none; }
+.found { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.found li { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere; }
+.found b { unicode-bidi: isolate; }
+.clean-report { max-width: 520px; margin: 14px auto 0; display: grid; gap: 14px; text-align: start; }

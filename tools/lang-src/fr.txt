@@ -1597,3 +1597,36 @@
 1596|Un fichier ici est vide. Téléchargez-le ou copiez-le à nouveau, puis ajoutez le nouveau fichier.
 1597|Un fichier ici n'est pas un PDF, même si son nom se termine par .pdf. Ouvrez-le dans le programme d'origine et enregistrez-le en PDF.
 1598|Signalez-nous ce problème
+1599|Ajoutez un mot de passe, ou supprimez les données cachées (métadonnées) avant d'envoyer un PDF.
+1600|Verrouillez vos PDF avec un mot de passe, ou retirez leurs données cachées avant de les envoyer.
+1601|Que faire
+1602|Ajouter un mot de passe
+1603|Supprimer les données cachées
+1604|Noms, dates et logiciel utilisé
+1605|Fichiers joints
+1606|Commentaires et annotations
+1607|Les anciennes versions gardées dans le fichier sont toujours supprimées.
+1608|Que cache un PDF ?
+1609|Le nom de son auteur, le logiciel et les dates, le lieu où une photo a été prise, des commentaires, des fichiers joints et parfois d'anciennes versions du même fichier. Choisissez « Supprimer les données cachées » pour voir ce que contient le vôtre et l'enlever.
+1610|Qu'est-ce qui n'est pas supprimé ?
+1611|Tout ce qui fait partie de la page : le texte sous un cadre noir, le texte blanc et les calques désactivés. Les noms écrits sur la page restent aussi. Une signature numérique n'est plus valable, car le fichier a changé.
+1612|Ajoutez un mot de passe à vos PDF avec le chiffrement AES-256, ou supprimez les données cachées avant de les envoyer : auteur, dates, commentaires et fichiers joints. Plusieurs fichiers à la fois. Rien n'est envoyé en ligne.
+1613|Trouvé dans ces fichiers
+1614|Aucune donnée cachée trouvée.
+1615|Recherche de données cachées…
+1616|Seule une partie des fichiers a été vérifiée ici. Ils seront tous nettoyés.
+1617|Certains calques sont désactivés. Leur contenu reste dans le fichier.
+1618|Une signature numérique présente ici ne sera plus valable.
+1619|Auteur
+1620|Logiciel
+1621|Auteur des commentaires
+1622|Dates et détails du logiciel
+1623|Photos avec données d'appareil ou notes
+1624|Anciennes versions
+1625|nettoyé
+1626|aucune donnée cachée
+1627|Cochez ce qu'il faut supprimer.
+1628|Les pages ont le même aspect. Les nouveaux fichiers ont été revérifiés après le nettoyage.
+1629|Supprimé
+1630|Toujours dans le fichier
+1631|Des données cachées n'ont pas pu être supprimées d'un fichier. Rien n'a été enregistré.

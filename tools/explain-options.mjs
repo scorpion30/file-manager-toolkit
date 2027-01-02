@@ -73,6 +73,7 @@ export const OPTIONS = {
         <li><b>Skip pages that already have text:</b> pages that are already searchable are left as they are, which saves time on mixed PDFs.</li>${result}`),
 
   'protect.html': ul(`${files()}
+        <li><b>What to do: Add a password</b> locks the PDF. <b>Remove hidden data</b> shows what each PDF holds besides its pages, and takes out what you tick.</li>
         <li><b>Password</b> and <b>Type it again:</b> the password people need to open the PDF. <b>Show the password</b> lets you check what you typed.</li>
         <li><b>People who open it can:</b> tick what is allowed: <b>Print</b>, <b>Copy text and images</b>, <b>Add comments and fill forms</b>, and <b>Edit, and add or remove pages</b>.</li>
         <li><b>More options → Owner password:</b> a second password that lets you change these permissions later. Leave it empty and a random one is used.</li>${result}`),

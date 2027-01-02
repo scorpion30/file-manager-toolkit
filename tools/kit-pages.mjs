@@ -216,20 +216,27 @@ const PAGES = [
   {
     file: 'protect.html', script: 'protect.js', cat: 'security', icon: 'protect',
     title: 'Protect PDF with a Password (AES-256), Free, No Upload | File Manager Toolkit',
-    desc: 'Add a password to PDF files with AES-256 encryption, and choose whether people can print, copy or edit. Many files at once. Your files and passwords never leave your computer.',
-    h1: 'Protect PDF', sub: 'Lock PDFs with a password, and choose what people can do with them.',
+    desc: 'Add a password to PDF files with AES-256 encryption, or remove hidden data before you send them: author, dates, comments and attached files. Many files at once. Nothing is uploaded.',
+    h1: 'Protect PDF', sub: 'Lock PDFs with a password, or clean the hidden data out of them before you send them.',
     pick: 'Select PDF files', runLabel: 'Protect PDF',
     options: [
-      opt('Password', '<input type="password" id="pw1" autocomplete="new-password" placeholder="Password"><input type="password" id="pw2" autocomplete="new-password" placeholder="Type it again"><label class="check"><input type="checkbox" id="showPw"> Show the password</label>'),
+      opt('What to do', seg('job', [['lock', 'Add a password', null, true], ['clean', 'Remove hidden data', null]])),
+      `<div id="cleanOpts" class="clean-opts" hidden>
+        ${opt('Remove', '<label class="check"><input type="checkbox" id="cInfo" checked> Names, dates and program used</label><label class="check"><input type="checkbox" id="cFiles" checked> Attached files</label><label class="check"><input type="checkbox" id="cNotes"> Comments and markups</label><p class="hint">Older versions kept inside the file are always removed.</p>')}
+        <div class="opt" id="cleanFound" role="status"></div>
+      </div>`,
+      '<div id="lockOpts" class="clean-opts">' + opt('Password', '<input type="password" id="pw1" autocomplete="new-password" placeholder="Password"><input type="password" id="pw2" autocomplete="new-password" placeholder="Type it again"><label class="check"><input type="checkbox" id="showPw"> Show the password</label>'),
       opt('People who open it can', '<label class="check"><input type="checkbox" id="pPrint" checked> Print</label><label class="check"><input type="checkbox" id="pCopy" checked> Copy text and images</label><label class="check"><input type="checkbox" id="pAnnot" checked> Add comments and fill forms</label><label class="check"><input type="checkbox" id="pEdit"> Edit, and add or remove pages</label>'),
       `<details class="more"><summary>More options</summary><div>
         ${opt('Encryption', seg('enc', [['aes-256', 'AES-256', 'recommended', true], ['aes-128', 'AES-128', 'older readers']]))}
         ${opt('Owner password', '<input type="password" id="pwOwner" autocomplete="new-password" placeholder="Optional"><p class="hint">Lets you change the permissions later. Without it, a random one is used.</p>')}
-      </div></details>`,
+      </div></details></div>`,
     ],
     howto: ['<b>Select your PDFs</b>, or a folder.', '<b>Type a password</b> and choose what people may do: print, copy, edit.', '<b>Protect</b> and download. The PDFs ask for the password when opened.'],
     faq: [
       ['Is my password sent anywhere?', 'No. The files are encrypted in your browser. Neither the files nor the password leave your computer.'],
+      ['What is hidden in a PDF?', 'The name of the person who made it, the program and the dates, the place where a photo was taken, comments, attached files, and sometimes older versions of the same file. Choose “Remove hidden data” to see what yours holds and take it out.'],
+      ['What does it not remove?', 'Anything that is part of the page: text under a black box, white text, and layers that are switched off. Names written on the page stay too. A digital signature stops being valid, because the file has changed.'],
       ['How strong is the protection?', 'AES-256, the strongest encryption PDF supports. Use a long password: it cannot be recovered if you forget it.'],
     ],
   },

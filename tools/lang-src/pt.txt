@@ -1597,3 +1597,36 @@
 1596|Um arquivo aqui está vazio. Baixe-o ou copie-o novamente e adicione o novo arquivo.
 1597|Um arquivo aqui não é um PDF, embora o nome termine em .pdf. Abra-o no programa de origem e salve-o como PDF.
 1598|Conte-nos sobre este problema
+1599|Adicione uma senha ou remova os dados ocultos (metadados) antes de enviar um PDF.
+1600|Bloqueie seus PDFs com senha ou retire os dados ocultos antes de enviá-los.
+1601|O que fazer
+1602|Adicionar uma senha
+1603|Remover dados ocultos
+1604|Nomes, datas e programa usado
+1605|Arquivos anexados
+1606|Comentários e marcações
+1607|As versões antigas guardadas no arquivo são sempre removidas.
+1608|O que fica oculto em um PDF?
+1609|O nome de quem o criou, o programa e as datas, o local onde uma foto foi tirada, comentários, arquivos anexados e, às vezes, versões antigas do mesmo arquivo. Escolha “Remover dados ocultos” para ver o que o seu contém e retirar.
+1610|O que não é removido?
+1611|Tudo o que faz parte da página: texto sob uma tarja preta, texto branco e camadas desativadas. Os nomes escritos na página também ficam. Uma assinatura digital deixa de ser válida, porque o arquivo mudou.
+1612|Adicione senha a PDFs com criptografia AES-256 ou remova os dados ocultos antes de enviá-los: autor, datas, comentários e arquivos anexados. Vários arquivos de uma vez. Nada é enviado para servidores.
+1613|Encontrado nestes arquivos
+1614|Nada oculto foi encontrado.
+1615|Procurando dados ocultos…
+1616|Aqui só parte dos arquivos foi verificada. Todos são limpos.
+1617|Há camadas desativadas. O conteúdo delas fica no arquivo.
+1618|Uma assinatura digital aqui deixará de ser válida.
+1619|Autor
+1620|Programa
+1621|Autor dos comentários
+1622|Datas e dados do programa
+1623|Fotos com dados da câmera ou notas
+1624|Versões antigas
+1625|limpo
+1626|nada oculto
+1627|Marque o que remover.
+1628|As páginas continuam iguais. Os novos arquivos foram verificados de novo após a limpeza.
+1629|Removido
+1630|Ainda no arquivo
+1631|Não foi possível remover alguns dados ocultos de um arquivo. Nada foi salvo.
