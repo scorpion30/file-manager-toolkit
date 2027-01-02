@@ -1630,3 +1630,6 @@
 1629|Dihapus
 1630|Masih ada di berkas
 1631|Sebagian data tersembunyi tidak bisa dihapus dari sebuah berkas. Tidak ada yang disimpan.
+1632|Satu file di sini adalah file Word, Excel, atau PowerPoint, walaupun namanya berakhiran .pdf. Buka di program itu dan simpan sebagai PDF, atau cukup kembalikan akhiran yang benar: .docx, .xlsx, atau .pptx.
+1633|Satu file di sini adalah gambar, walaupun namanya berakhiran .pdf. Ubah akhirannya menjadi .jpg atau .png, lalu jadikan PDF dengan alat gambar ke PDF.
+1634|Satu file di sini adalah halaman web, bukan PDF: situsnya menyimpan halaman, bukan filenya. Unduh filenya lagi, lalu tambahkan yang baru.

@@ -1632,7 +1632,10 @@
    "The pages look the same. The new files were checked again after cleaning.": "पेज पहले जैसे ही दिखते हैं। साफ़ करने के बाद नई फ़ाइलें फिर से जाँची गईं।",
    "Removed": "हटाया गया",
    "Still in the file": "फ़ाइल में अब भी है",
-   "Some hidden data could not be removed from a file. Nothing was saved.": "एक फ़ाइल से कुछ छिपा डेटा नहीं हटाया जा सका। कुछ भी सहेजा नहीं गया।"
+   "Some hidden data could not be removed from a file. Nothing was saved.": "एक फ़ाइल से कुछ छिपा डेटा नहीं हटाया जा सका। कुछ भी सहेजा नहीं गया।",
+   "A file here is a Word, Excel or PowerPoint file, although its name ends in .pdf. Open it in that program and save it as PDF, or only put back the right ending: .docx, .xlsx or .pptx.": "यहाँ एक फ़ाइल Word, Excel या PowerPoint की है, हालाँकि उसका नाम .pdf पर खत्म होता है। उसे उसी प्रोग्राम में खोलकर PDF के रूप में सेव करें, या केवल सही एक्सटेंशन वापस लगाएँ: .docx, .xlsx या .pptx।",
+   "A file here is a picture, although its name ends in .pdf. Change the ending to .jpg or .png, then turn it into a PDF with Images to PDF.": "यहाँ एक फ़ाइल तस्वीर है, हालाँकि उसका नाम .pdf पर खत्म होता है। एक्सटेंशन बदलकर .jpg या .png करें, फिर तस्वीरों से PDF वाले टूल से उसे PDF बनाएँ।",
+   "A file here is a web page, not a PDF: the site saved its page instead of the file. Download the file again, then add the new one.": "यहाँ एक फ़ाइल PDF नहीं, वेब पेज है: साइट ने फ़ाइल की जगह अपना पेज सेव किया। फ़ाइल फिर से डाउनलोड करें, फिर नई फ़ाइल जोड़ें।"
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 फ़ाइलें तैयार हैं"],

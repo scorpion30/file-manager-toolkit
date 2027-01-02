@@ -147,6 +147,9 @@
     cut: 'A file here is not complete: the download or the copy stopped before the end. Download it or copy it again, then add the new file.',
     empty: 'A file here is empty. Download it or copy it again, then add the new file.',
     notpdf: 'A file here is not a PDF, although its name ends in .pdf. Open it in the program it came from and save it as PDF.',
+    'notpdf-office': 'A file here is a Word, Excel or PowerPoint file, although its name ends in .pdf. Open it in that program and save it as PDF, or only put back the right ending: .docx, .xlsx or .pptx.',
+    'notpdf-picture': 'A file here is a picture, although its name ends in .pdf. Change the ending to .jpg or .png, then turn it into a PDF with Images to PDF.',
+    'notpdf-web': 'A file here is a web page, not a PDF: the site saved its page instead of the file. Download the file again, then add the new one.',
     'too-big': 'This file is too big for the memory of this browser. Close other tabs, or use fewer files at a time.',
     'over-2gb': FM.OVER_2GB,
     engine: 'The PDF reader did not load. Check your internet connection, then reload the page.',
@@ -154,6 +157,17 @@
     picture: 'A file here is not a picture that can be opened: it is damaged, or it has the wrong ending. Save it again as JPG or PNG, then add the new file.',
     unreadable: 'Your browser could not read a file. Save it on your device first, then add it again.',
   };
+
+  /** What a file with a wrong .pdf ending really is, from its first bytes: '-office', '-picture', '-web', or '' when not known. */
+  async function realKind(file) {
+    try {
+      const t = new TextDecoder('latin1').decode(await file.slice(0, 1024).arrayBuffer());
+      if (/^\xd0\xcf\x11\xe0/.test(t) || (/^PK\x03\x04/.test(t) && /\[Content_Types\]|_rels\/|docProps\/|word\/|xl\/|ppt\//.test(t))) return '-office';
+      if (/^(\xff\xd8\xff|\x89PNG|GIF8|II\*\0|MM\0\*|RIFF[^]{4}WEBP)/.test(t) || /^[^]{4}ftyp(hei|hev|mif1|msf1|avif)/.test(t)) return '-picture';
+      if (/^\s*(<!doctype html|<html|<head|<script)/i.test(t.replace(/^\xef\xbb\xbf/, ''))) return '-web';
+    } catch { /* not known */ }
+    return '';
+  }
 
   /** '' when the file starts like a picture; 'heic' (and this browser cannot show it) or 'picture' when it does not. */
   async function pictureProblem(file) {
@@ -259,7 +273,7 @@
           let m;
           try { m = await FM.mupdf(); } catch (e) { it.why = 'engine'; throw e; }
           if (it.file.size > FM.MAX_FILE) { it.why = 'over-2gb'; throw new Error(FM.OVER_2GB); }
-          try { doc = await FM.openDoc(m, it.file); } catch (e) { if (e.read) { it.why = 'unreadable'; throw e; } throw FM.openError(e); }
+          try { doc = await FM.openDoc(m, it.file, true); } catch (e) { if (e.read) { it.why = 'unreadable'; throw e; } throw FM.openError(e); }
           if (!doc.asPDF()) throw new Error('Not a valid PDF file'); // a web page or picture saved as .pdf opens, but no tool can use it
           if (doc.needsPassword()) {
             it.locked = true;
@@ -282,6 +296,7 @@
           // Each reason has its own advice (PROBLEMS). What the engine says about a broken page means nothing to a visitor.
           const err = it.why ? e : FM.openError(e);
           it.why = it.why || (/too big/.test(err.message) ? 'too-big' : await FM.whyDamaged(it.file));
+          if (it.why === 'notpdf') it.why += await realKind(it.file);
           it.error = it.why === 'engine' || it.why === 'unreadable' || it.why === 'over-2gb' ? PROBLEMS[it.why] : err.message;
         } finally {
           // Closed at once: every file left open here took its whole size from the engine's 2 GB.
@@ -404,7 +419,7 @@
         let doc = null; let page = null; let pix = null;
         try {
           const m = await FM.mupdf();
-          doc = await FM.openDoc(m, it.file);
+          doc = await FM.openDoc(m, it.file, true);
           page = doc.loadPage(0);
           const s = 300 / Math.max(it.size0[0], it.size0[1]);
           pix = page.toPixmap(m.Matrix.scale(s, s), m.ColorSpace.DeviceRGB, false, true);
@@ -693,6 +708,8 @@
       }
     });
     // A visitor who leaves or switches tabs while a run is still working (noted once per run).
+    // A phone stops the page while it is out of sight: that time is not the tool standing still.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') story.moved = Date.now(); });
     document.addEventListener('visibilitychange', () => { if (busy && !told && document.visibilityState === 'hidden') { told = true; log('hidden-busy'); } }, { capture: true });
 
     // ----- result -----

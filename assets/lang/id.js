@@ -1632,7 +1632,10 @@
    "The pages look the same. The new files were checked again after cleaning.": "Tampilan halaman tetap sama. Berkas baru diperiksa lagi setelah dibersihkan.",
    "Removed": "Dihapus",
    "Still in the file": "Masih ada di berkas",
-   "Some hidden data could not be removed from a file. Nothing was saved.": "Sebagian data tersembunyi tidak bisa dihapus dari sebuah berkas. Tidak ada yang disimpan."
+   "Some hidden data could not be removed from a file. Nothing was saved.": "Sebagian data tersembunyi tidak bisa dihapus dari sebuah berkas. Tidak ada yang disimpan.",
+   "A file here is a Word, Excel or PowerPoint file, although its name ends in .pdf. Open it in that program and save it as PDF, or only put back the right ending: .docx, .xlsx or .pptx.": "Satu file di sini adalah file Word, Excel, atau PowerPoint, walaupun namanya berakhiran .pdf. Buka di program itu dan simpan sebagai PDF, atau cukup kembalikan akhiran yang benar: .docx, .xlsx, atau .pptx.",
+   "A file here is a picture, although its name ends in .pdf. Change the ending to .jpg or .png, then turn it into a PDF with Images to PDF.": "Satu file di sini adalah gambar, walaupun namanya berakhiran .pdf. Ubah akhirannya menjadi .jpg atau .png, lalu jadikan PDF dengan alat gambar ke PDF.",
+   "A file here is a web page, not a PDF: the site saved its page instead of the file. Download the file again, then add the new one.": "Satu file di sini adalah halaman web, bukan PDF: situsnya menyimpan halaman, bukan filenya. Unduh filenya lagi, lalu tambahkan yang baru."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 file siap"],

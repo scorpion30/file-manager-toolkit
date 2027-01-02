@@ -1632,7 +1632,10 @@
    "The pages look the same. The new files were checked again after cleaning.": "As páginas continuam iguais. Os novos arquivos foram verificados de novo após a limpeza.",
    "Removed": "Removido",
    "Still in the file": "Ainda no arquivo",
-   "Some hidden data could not be removed from a file. Nothing was saved.": "Não foi possível remover alguns dados ocultos de um arquivo. Nada foi salvo."
+   "Some hidden data could not be removed from a file. Nothing was saved.": "Não foi possível remover alguns dados ocultos de um arquivo. Nada foi salvo.",
+   "A file here is a Word, Excel or PowerPoint file, although its name ends in .pdf. Open it in that program and save it as PDF, or only put back the right ending: .docx, .xlsx or .pptx.": "Um arquivo aqui é do Word, Excel ou PowerPoint, embora o nome termine em .pdf. Abra-o nesse programa e salve-o como PDF, ou apenas coloque de volta a extensão certa: .docx, .xlsx ou .pptx.",
+   "A file here is a picture, although its name ends in .pdf. Change the ending to .jpg or .png, then turn it into a PDF with Images to PDF.": "Um arquivo aqui é uma imagem, embora o nome termine em .pdf. Mude a extensão para .jpg ou .png e transforme-a em PDF com a ferramenta de imagens para PDF.",
+   "A file here is a web page, not a PDF: the site saved its page instead of the file. Download the file again, then add the new one.": "Um arquivo aqui é uma página da web, não um PDF: o site salvou a página em vez do arquivo. Baixe o arquivo de novo e adicione o novo."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 arquivos prontos"],

@@ -1630,3 +1630,6 @@
 1629|Removido
 1630|Ainda no arquivo
 1631|Não foi possível remover alguns dados ocultos de um arquivo. Nada foi salvo.
+1632|Um arquivo aqui é do Word, Excel ou PowerPoint, embora o nome termine em .pdf. Abra-o nesse programa e salve-o como PDF, ou apenas coloque de volta a extensão certa: .docx, .xlsx ou .pptx.
+1633|Um arquivo aqui é uma imagem, embora o nome termine em .pdf. Mude a extensão para .jpg ou .png e transforme-a em PDF com a ferramenta de imagens para PDF.
+1634|Um arquivo aqui é uma página da web, não um PDF: o site salvou a página em vez do arquivo. Baixe o arquivo de novo e adicione o novo.

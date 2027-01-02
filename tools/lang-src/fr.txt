@@ -1630,3 +1630,6 @@
 1629|Supprimé
 1630|Toujours dans le fichier
 1631|Des données cachées n'ont pas pu être supprimées d'un fichier. Rien n'a été enregistré.
+1632|Un fichier ici est un fichier Word, Excel ou PowerPoint, même si son nom se termine par .pdf. Ouvrez-le dans ce programme et enregistrez-le en PDF, ou remettez simplement la bonne extension : .docx, .xlsx ou .pptx.
+1633|Un fichier ici est une image, même si son nom se termine par .pdf. Changez l'extension en .jpg ou .png, puis convertissez-la en PDF avec l'outil images en PDF.
+1634|Un fichier ici est une page web, pas un PDF : le site a enregistré sa page au lieu du fichier. Téléchargez le fichier à nouveau, puis ajoutez le nouveau.

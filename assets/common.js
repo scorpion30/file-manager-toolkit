@@ -509,7 +509,6 @@
    *  memory in all, and a file put in whole left no room to work: one PDF of over about 1 GB could never be merged.
    *  The engine cannot wait for an answer, so each piece is read with a request that does not return until it is done. */
   const BIG_FILE = 700e6; // below this the whole file is faster (0.6 s against 6 s for 25,000 pages) and still fits
-  const PIECE = 1024 * 1024;
   function readPiece(file, from, to) {
     const url = URL.createObjectURL(file.slice(from, to));
     try {
@@ -524,18 +523,29 @@
       return b;
     } finally { URL.revokeObjectURL(url); }
   }
+  /** Pieces of 64 KB, and up to 4 MB at a time once the engine reads straight on: opening a PDF needs only its index
+   *  and a few small parts, so a file on a slow network drive opens without waiting for all of it. The last 32 MB
+   *  read are kept. */
+  const PIECE = 65536;
   function fileStream(m, file) {
-    const kept = new Map(); // the last few pieces: the index at the end and the page being read
+    const kept = new Map(); // piece number -> bytes
+    let next = -1; let run = 1;
+    const load = (k) => {
+      run = k === next ? Math.min(run * 2, 64) : 1;
+      const from = k * PIECE;
+      const b = readPiece(file, from, Math.min(file.size, from + run * PIECE));
+      for (let i = 0; i * PIECE < b.length; i++) kept.set(k + i, b.subarray(i * PIECE, (i + 1) * PIECE));
+      next = k + run;
+      while (kept.size > 512) kept.delete(kept.keys().next().value);
+      return kept.get(k);
+    };
     return new m.Stream({
       fileSize: () => file.size,
       close() { kept.clear(); },
       read(mem, addr, size, pos) {
         if (pos >= file.size) return 0;
         const k = Math.floor(pos / PIECE);
-        let b = kept.get(k);
-        if (b) kept.delete(k); else b = readPiece(file, k * PIECE, Math.min(file.size, (k + 1) * PIECE));
-        kept.set(k, b);
-        if (kept.size > 24) kept.delete(kept.keys().next().value);
+        const b = kept.get(k) || load(k);
         const at = pos - k * PIECE;
         const part = b.subarray(at, Math.min(b.length, at + size));
         mem.set(part, addr);
@@ -543,9 +553,11 @@
       },
     });
   }
-  /** Opens a PDF: a big one piece by piece, any other whole. Throws an error with .read when the file itself cannot be read. */
-  async function openDoc(m, file) {
-    if (file.size > BIG_FILE) {
+  /** Opens a PDF: a big one piece by piece, any other whole. With `look` (only to count the pages or draw the first
+   *  one) every file over 2 MB is read piece by piece: 51 files of 8 GB in all took a visitor 17 minutes to add.
+   *  Throws an error with .read when the file itself cannot be read. */
+  async function openDoc(m, file, look) {
+    if (file.size > (look ? 2e6 : BIG_FILE)) {
       let ok = false;
       try { readPiece(file, 0, 16); ok = true; } catch { /* read whole below */ }
       if (ok) {

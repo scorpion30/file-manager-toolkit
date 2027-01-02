@@ -1630,3 +1630,6 @@
 1629|Quitado
 1630|Sigue en el archivo
 1631|No se pudieron quitar algunos datos ocultos de un archivo. No se guardó nada.
+1632|Un archivo de aquí es de Word, Excel o PowerPoint, aunque su nombre termine en .pdf. Ábrelo en ese programa y guárdalo como PDF, o solo vuelve a ponerle la terminación correcta: .docx, .xlsx o .pptx.
+1633|Un archivo de aquí es una imagen, aunque su nombre termine en .pdf. Cambia la terminación a .jpg o .png y conviértela en PDF con la herramienta de imágenes a PDF.
+1634|Un archivo de aquí es una página web, no un PDF: el sitio guardó su página en lugar del archivo. Descarga el archivo otra vez y añade el nuevo.

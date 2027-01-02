@@ -1630,3 +1630,6 @@
 1629|Kaldırılanlar
 1630|Dosyada kalanlar
 1631|Bir dosyadaki bazı gizli veriler kaldırılamadı. Hiçbir şey kaydedilmedi.
+1632|Buradaki bir dosya, adı .pdf ile bitse de bir Word, Excel veya PowerPoint dosyası. O programda açıp PDF olarak kaydedin ya da yalnızca doğru uzantıyı geri koyun: .docx, .xlsx veya .pptx.
+1633|Buradaki bir dosya, adı .pdf ile bitse de bir resim. Uzantısını .jpg veya .png yapın, sonra resimden PDF'e aracıyla PDF'e çevirin.
+1634|Buradaki bir dosya PDF değil, bir web sayfası: site dosya yerine kendi sayfasını kaydetmiş. Dosyayı yeniden indirin, sonra yenisini ekleyin.

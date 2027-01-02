@@ -1632,7 +1632,10 @@
    "The pages look the same. The new files were checked again after cleaning.": "Sayfalar aynı görünür. Yeni dosyalar temizlikten sonra yeniden kontrol edildi.",
    "Removed": "Kaldırılanlar",
    "Still in the file": "Dosyada kalanlar",
-   "Some hidden data could not be removed from a file. Nothing was saved.": "Bir dosyadaki bazı gizli veriler kaldırılamadı. Hiçbir şey kaydedilmedi."
+   "Some hidden data could not be removed from a file. Nothing was saved.": "Bir dosyadaki bazı gizli veriler kaldırılamadı. Hiçbir şey kaydedilmedi.",
+   "A file here is a Word, Excel or PowerPoint file, although its name ends in .pdf. Open it in that program and save it as PDF, or only put back the right ending: .docx, .xlsx or .pptx.": "Buradaki bir dosya, adı .pdf ile bitse de bir Word, Excel veya PowerPoint dosyası. O programda açıp PDF olarak kaydedin ya da yalnızca doğru uzantıyı geri koyun: .docx, .xlsx veya .pptx.",
+   "A file here is a picture, although its name ends in .pdf. Change the ending to .jpg or .png, then turn it into a PDF with Images to PDF.": "Buradaki bir dosya, adı .pdf ile bitse de bir resim. Uzantısını .jpg veya .png yapın, sonra resimden PDF'e aracıyla PDF'e çevirin.",
+   "A file here is a web page, not a PDF: the site saved its page instead of the file. Download the file again, then add the new one.": "Buradaki bir dosya PDF değil, bir web sayfası: site dosya yerine kendi sayfasını kaydetmiş. Dosyayı yeniden indirin, sonra yenisini ekleyin."
   },
   patterns: [
     [/^(\d+) files are ready$/, "$1 dosya hazır"],

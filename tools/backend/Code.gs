@@ -522,7 +522,7 @@ function advice(what, keys, details) {
   say(/over 2 GB/, 'ملف واحد أكبر من 2 جيجا، وده أقصى حد. الحل إنه يقسمه.');
   say(/is damaged/, 'الملف تالف ومش بيتفتح. لو اتكرر مع ناس كتير يبقى العيب من الموقع.');
   say(/not complete/, 'الملف ناقص: التنزيل عنده وقف في النص. المشكلة من الملف.');
-  say(/is empty|not really a PDF|Not a real picture/, 'الملف نفسه مش سليم. المشكلة من الملف.');
+  say(/is empty|not really a PDF|File is really|Not a real picture/, 'الملف نفسه مش سليم. المشكلة من الملف.');
   say(/could not read the file/, 'المتصفح مقدرش يقرا الملف: غالبًا اتنقل أو اتغير أو على درايف مش متنزل.');
   say(/has a password|password/, 'الملف عليه باسورد. الموقع بيوجهه لأداة Unlock PDF.');
   say(/engine|Slow internet/i, 'محرك القراءة منزلش أو بطيء: النت عنده ضعيف أو محجوب.');
@@ -547,7 +547,7 @@ function advice(what, keys, details) {
 
 /** The problems of one visit in plain words. */
 function plainProblems(keys, details) {
-  const FILES = { damaged: 'File is damaged', cut: 'File is not complete (download stopped)', empty: 'File is empty', notpdf: 'File is not really a PDF',
+  const FILES = { damaged: 'File is damaged', cut: 'File is not complete (download stopped)', empty: 'File is empty', notpdf: 'File is not really a PDF', 'notpdf-office': 'File is really Word, Excel or PowerPoint', 'notpdf-picture': 'File is really a picture', 'notpdf-web': 'File is really a web page',
     'too-big': 'File too big for the browser', 'over-2gb': 'File over 2 GB', unreadable: 'Browser could not read the file', locked: 'File has a password',
     engine: 'PDF engine did not load', heic: 'iPhone HEIC photo', picture: 'Not a real picture', other: 'File did not open' };
   const out = []; const add = (t) => { if (out.indexOf(t) < 0) out.push(t); };

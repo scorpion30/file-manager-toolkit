@@ -1630,5 +1630,8 @@
  "The pages look the same. The new files were checked again after cleaning.",
  "Removed",
  "Still in the file",
- "Some hidden data could not be removed from a file. Nothing was saved."
+ "Some hidden data could not be removed from a file. Nothing was saved.",
+ "A file here is a Word, Excel or PowerPoint file, although its name ends in .pdf. Open it in that program and save it as PDF, or only put back the right ending: .docx, .xlsx or .pptx.",
+ "A file here is a picture, although its name ends in .pdf. Change the ending to .jpg or .png, then turn it into a PDF with Images to PDF.",
+ "A file here is a web page, not a PDF: the site saved its page instead of the file. Download the file again, then add the new one."
 ]
