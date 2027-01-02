@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "days": 30,
  "tools": [
   "pdf-to-word.html",
@@ -7,6 +7,6 @@
   "merge.html",
   "remove-bg.html",
   "comments.html",
-  "preflight.html"
+  "rename.html"
  ]
 }
